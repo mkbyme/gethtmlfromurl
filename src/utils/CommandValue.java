@@ -1,0 +1,141 @@
+package utils;
+
+import java.io.File;
+import java.util.ResourceBundle;
+
+import mkgethtml.Config;
+
+public class CommandValue {
+	static String HTML_HEAD_O = "";
+	static String HTML_HEAD_C = "";
+	static String HTML_C = "";
+	static String HTML_ANCHOR_O = "";
+	static String HTML_ANCHOR_C = "";
+	static String HTML_ID_O = "";
+	static String HTML_ID_C = "";
+	static String unnameChapter = "Chapter ";
+	static String signalChapterBegin = "MKI";
+	static String HTML_EBOOK_O = "";
+	static String HTML_EBOOK_CREATOR_O = "";
+	static String HTML_EBOOK_P_C = "";
+	static String HTML_EBOOK_CONVERTER_O = "";
+	static String HTML_EBOOK_STORY_O = "";
+	static String HTML_EBOOK_AUTHOR_O = "";
+	static String HTML_EBOOK_STATUS_O = "";
+	static String HTML_EBOOK_SOURCE_O = "";
+	static String HTML_EBOOK_INTRO_O = "";
+	static String HTML_EBOOK_C = "";
+
+	static Boolean isInit = false;
+	static ResourceBundle bundle;
+
+	public static String sourceForceDirectLink = "http://master.dl.sourceforge.net/project/gethtmlfromurl/";
+	public static String releaseJSONLink = "https://sourceforge.net/projects/gethtmlfromurl/best_release.json";
+	public static String configDataPath = "ghfuConfig.data";
+	public static String appTitle = "GetTextFromHtml-V";
+	public static String appVersion = "1.2.6";
+
+	// Before using Method of CommandValue has STRING LOAD FROM FILE
+	// Should call this method 1st
+	public static void initValue() {
+		bundle = ResourceBundle.getBundle("utils.commandValue");
+		HTML_HEAD_O = bundle.getString("HTML_HEAD_O");
+		HTML_HEAD_C = bundle.getString("HTML_HEAD_C");
+		HTML_C = bundle.getString("HTML_C");
+		HTML_ANCHOR_O = bundle.getString("HTML_ANCHOR_O");
+		HTML_ANCHOR_C = bundle.getString("HTML_ANCHOR_C");
+		HTML_ID_O = bundle.getString("HTML_ID_O");
+		HTML_ID_C = bundle.getString("HTML_ID_C");
+
+		HTML_EBOOK_O = bundle.getString("HTML_EBOOK_O");
+
+		HTML_EBOOK_CREATOR_O = bundle.getString("HTML_EBOOK_CREATOR_O");
+		HTML_EBOOK_P_C = bundle.getString("HTML_EBOOK_P_C");
+		HTML_EBOOK_CONVERTER_O = bundle.getString("HTML_EBOOK_CONVERTER_O");
+		HTML_EBOOK_SOURCE_O = bundle.getString("HTML_EBOOK_SOURCE_O");
+		HTML_EBOOK_AUTHOR_O = bundle.getString("HTML_EBOOK_AUTHOR_O");
+		HTML_EBOOK_STORY_O = bundle.getString("HTML_EBOOK_STORY_O");
+		HTML_EBOOK_STATUS_O = bundle.getString("HTML_EBOOK_STATUS_O");
+		HTML_EBOOK_INTRO_O = bundle.getString("HTML_EBOOK_INTRO_O");
+
+		HTML_EBOOK_C = bundle.getString("HTML_EBOOK_C");
+	}
+
+	public static String getAppName() {
+		return appTitle + appVersion;
+	}
+
+	public static String getHtmlOpenString(String title) {
+		return HTML_HEAD_O + title + HTML_HEAD_C + "<style>body{line-height:" + Config.get("LINE-HEIGHT") + "pt;}</style>";
+	}
+
+	public static String getHtmpCloseString() {
+		return HTML_ID_C;
+	}
+
+	public static String getAnchorIDandTitle(int anchorID, String title) {
+		return HTML_ANCHOR_O + anchorID + "\">" + title + HTML_ANCHOR_C;
+	}
+
+	public static String getIDandTitleString(int id, String title) {
+		return HTML_ID_O + id + "\">" + title + HTML_ID_C;
+	}
+
+	public static String getEbookInfoOpen() {
+		return HTML_EBOOK_O;
+	}
+
+	public static String getEbookInfoClose() {
+		return HTML_EBOOK_C;
+	}
+
+	public static String getEbookCreatorHTML(String creatorName) {
+		return HTML_EBOOK_CREATOR_O + creatorName + HTML_EBOOK_P_C;
+	}
+
+	public static String getEbookConverterHTML(String converterName) {
+		return HTML_EBOOK_CONVERTER_O + converterName + HTML_EBOOK_P_C;
+	}
+
+	public static String getEbookSourceHTML(String source) {
+		return HTML_EBOOK_SOURCE_O + source + HTML_EBOOK_P_C;
+	}
+
+	public static String getEbookStoryNameHTML(String storyName) {
+		return HTML_EBOOK_STORY_O + storyName + HTML_EBOOK_P_C;
+	}
+
+	public static String getEbookAuthorHTML(String author) {
+		return HTML_EBOOK_AUTHOR_O + author + HTML_EBOOK_P_C;
+	}
+
+	public static String getEbookStatusHTML(String status) {
+		return HTML_EBOOK_STATUS_O + status + HTML_EBOOK_P_C;
+	}
+
+	public static String getEbookDescriptionHTML(String info) {
+		return HTML_EBOOK_INTRO_O + info + HTML_EBOOK_P_C;
+	}
+
+	public static String getChapterNameWithSignal(int id, String title) {
+		if (title.trim().isEmpty())
+			return signalChapterBegin + id + " " + unnameChapter + id;
+		return signalChapterBegin + id + " " + title;
+	}
+
+	public static int getNumThread() {
+		return (int) Config.get("MAXCONNECTION");
+	}
+
+	public static File getAppJARFile() {
+		return new File(System.getProperty("java.class.path"));
+	}
+
+	public static String getDownloadLinkConfigFile() {
+		return sourceForceDirectLink + configDataPath;
+	}
+
+	public static String getJarPath() {
+		return Config.class.getProtectionDomain().getCodeSource().getLocation().getHost();
+	}
+}

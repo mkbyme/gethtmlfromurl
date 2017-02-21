@@ -1,0 +1,166 @@
+package main;
+
+import java.awt.EventQueue;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.util.ResourceBundle;
+
+import javax.swing.GroupLayout;
+import javax.swing.GroupLayout.Alignment;
+import javax.swing.JButton;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JSpinner;
+import javax.swing.LayoutStyle.ComponentPlacement;
+import javax.swing.SpinnerNumberModel;
+import javax.swing.UIManager;
+import javax.swing.UnsupportedLookAndFeelException;
+import javax.swing.border.EmptyBorder;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import org.eclipse.wb.swing.FocusTraversalOnArray;
+import java.awt.Component;
+
+public class DownloadRange extends JFrame {
+
+	/**
+	 * 
+	 */
+	private static final long serialVersionUID = 1L;
+	private JPanel contentPane;
+	public static int start = 0;
+	public static int end = 0;
+	public static Boolean visiable = false;
+	public static Boolean setComplete = false;
+
+	public JSpinner spinnerEnd;
+	public JSpinner spinnerStart;
+
+	public static void SetValue(int start, int end, Boolean visable) {
+		DownloadRange.start = start;
+		DownloadRange.end = end;
+		DownloadRange.visiable = visable;
+		setComplete = false;
+	}
+
+	/**
+	 * Launch the application.
+	 */
+	public static void main(String[] args) {
+		EventQueue.invokeLater(new Runnable() {
+			public void run() {
+				try {
+					DownloadRange frame = new DownloadRange();
+					frame.setVisible(true);
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+			}
+		});
+	}
+
+	/**
+	 * Create the frame.
+	 */
+	public DownloadRange() {
+		addWindowListener(new WindowAdapter() {
+			@Override
+			public void windowClosing(WindowEvent arg0) {
+				if ((int) spinnerEnd.getValue() < (int) spinnerStart.getValue()) {
+					DownloadRange.start = -1;
+					int confirm = JOptionPane.showOptionDialog(null,
+							"Chương Kết Thúc phải >= Chương Bắt Đầu\r\n(Mặc định sẽ tải tất cả)", "Chú ý",
+							JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null,
+							new String[] { "Nhập Lại", "Bỏ Qua" }, "No");
+					if (confirm == JOptionPane.NO_OPTION) {
+						setVisible(false);
+						DownloadRange.setComplete = true;
+					}
+
+				} else {
+					DownloadRange.start = (int) spinnerStart.getValue();
+					DownloadRange.end = (int) spinnerEnd.getValue();
+					setVisible(false);
+					DownloadRange.setComplete = true;
+				}
+
+			}
+		});
+		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+		setAlwaysOnTop(true);
+		setTitle(ResourceBundle.getBundle("main.messages").getString("DownloadRange.this.title")); //$NON-NLS-1$ //$NON-NLS-2$
+		setResizable(false);
+		setBounds(100, 100, 287, 106);
+		try {
+			UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");
+		} catch (ClassNotFoundException | InstantiationException | IllegalAccessException
+				| UnsupportedLookAndFeelException e2) {
+			// TODO Auto-generated catch block
+			e2.printStackTrace();
+		}
+		contentPane = new JPanel();
+		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
+		setContentPane(contentPane);
+
+		spinnerStart = new JSpinner();
+		spinnerStart.setFocusCycleRoot(true);
+		spinnerStart.setModel(new SpinnerNumberModel(new Integer(1), new Integer(1), null, new Integer(1)));
+
+		JLabel lblNewLabel = new JLabel(
+				ResourceBundle.getBundle("main.messages").getString("DownloadRange.lblNewLabel.text")); //$NON-NLS-1$ //$NON-NLS-2$
+
+		JLabel lblTo = new JLabel(ResourceBundle.getBundle("main.messages").getString("DownloadRange.lblTo.text")); //$NON-NLS-1$ //$NON-NLS-2$
+
+		spinnerEnd = new JSpinner();
+		spinnerEnd.setFocusTraversalPolicyProvider(true);
+		spinnerEnd.setFocusCycleRoot(true);
+		spinnerEnd.setModel(new SpinnerNumberModel(new Integer(2), new Integer(2), null, new Integer(1)));
+
+		JButton btnDownload = new JButton(
+				ResourceBundle.getBundle("main.messages").getString("DownloadRange.btnDownload.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		btnDownload.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				DownloadRange.setComplete = false;
+				DownloadRange.start = (int) spinnerStart.getValue();
+				DownloadRange.end = (int) spinnerEnd.getValue();
+
+				if (DownloadRange.end < DownloadRange.start) {
+					JOptionPane.showMessageDialog(null, "Chương Kết Thúc phải lớn hơn Chương Bắt Đầu");
+					return;
+				}
+				DownloadRange.setComplete = true;
+				setVisible(false);
+
+			}
+		});
+		GroupLayout gl_contentPane = new GroupLayout(contentPane);
+		gl_contentPane.setHorizontalGroup(gl_contentPane.createParallelGroup(Alignment.LEADING)
+				.addGroup(gl_contentPane.createSequentialGroup().addContainerGap()
+						.addGroup(gl_contentPane
+								.createParallelGroup(Alignment.LEADING).addComponent(lblNewLabel).addComponent(lblTo))
+						.addGap(25)
+						.addGroup(gl_contentPane.createParallelGroup(Alignment.LEADING, false).addComponent(spinnerEnd)
+								.addComponent(spinnerStart, GroupLayout.DEFAULT_SIZE, 103, Short.MAX_VALUE))
+						.addPreferredGap(ComponentPlacement.RELATED, 41, Short.MAX_VALUE).addComponent(btnDownload)));
+		gl_contentPane.setVerticalGroup(gl_contentPane.createParallelGroup(Alignment.LEADING)
+				.addGroup(gl_contentPane.createSequentialGroup().addContainerGap()
+						.addGroup(gl_contentPane.createParallelGroup(Alignment.BASELINE).addComponent(lblNewLabel)
+								.addComponent(spinnerStart, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
+										GroupLayout.PREFERRED_SIZE)
+								.addComponent(btnDownload))
+						.addPreferredGap(ComponentPlacement.RELATED)
+						.addGroup(gl_contentPane.createParallelGroup(Alignment.BASELINE).addComponent(lblTo)
+								.addComponent(spinnerEnd, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
+										GroupLayout.PREFERRED_SIZE))
+						.addContainerGap(29, Short.MAX_VALUE)));
+		contentPane.setLayout(gl_contentPane);
+		contentPane.setFocusTraversalPolicy(new FocusTraversalOnArray(new Component[]{spinnerStart, spinnerEnd, btnDownload}));
+		setFocusTraversalPolicy(new FocusTraversalOnArray(new Component[]{spinnerStart, spinnerEnd, btnDownload}));
+
+		// default when create frame
+		DownloadRange.setComplete = false;
+		DownloadRange.visiable = true;
+	}
+}

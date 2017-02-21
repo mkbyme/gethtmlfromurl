@@ -1,0 +1,167 @@
+package thread;
+
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.io.OutputStreamWriter;
+import java.nio.file.Path;
+import java.nio.file.Paths;
+
+import mkgethtml.Config;
+import mkgethtml.GetHtmlCsMix;
+import mkgethtml.GetHtmlCss;
+import models.Chapter;
+import utils.CommandValue;
+
+/**
+ * @author Adminz
+ *
+ */
+public class MutilDownload implements Runnable {
+
+	int start;
+	int end;
+	int type;
+	int threadID;
+	String fileName;
+	String cssChapterTitle = "";
+	String cssChapterContent = "";
+	String cssRemoveContent = "";
+	Boolean isChapterLinkAsolute = true;
+	Boolean isEnableChapterSign = false;
+	Boolean isForumType = false;
+	Thread t = null;
+	Path pHead, pContent, pIndex;
+	OutputStreamWriter oswHead = null, oswContent = null, oswIndex = null;
+	TAuto tAuto;
+
+	public MutilDownload(int start, int end, int id, String fileName, int type, TAuto tAuto) {
+		this.start = start;
+		this.end = end;
+		this.fileName = fileName;
+		this.type = type;// 1 auto ; 0 - manual
+		this.threadID = id;
+		this.tAuto = tAuto;
+		t = new Thread(this);
+
+		pHead = Paths.get(tAuto.storyTempFolder, "AH" + threadID + fileName);
+		pContent = Paths.get(tAuto.storyTempFolder, "C" + threadID + fileName);
+		pIndex = Paths.get(tAuto.storyTempFolder, "INDEX" + threadID + ".txt");
+		try {
+			oswHead = new OutputStreamWriter(new FileOutputStream(pHead.toString(), true),
+					Config.get("ENCODING").toString());
+			oswContent = new OutputStreamWriter(new FileOutputStream(pContent.toString(), true),
+					Config.get("ENCODING").toString());
+			oswIndex = new OutputStreamWriter(new FileOutputStream(pIndex.toFile(), false));
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+
+	}
+
+	@Override
+	public void run() {
+		cssChapterTitle = tAuto.p.getCssQueryGetChapterTitle();
+		cssChapterContent = tAuto.p.getCssQueryGetChapterContent();
+		cssRemoveContent = tAuto.p.getCssFilter();
+		isChapterLinkAsolute = tAuto.p.getIsChapterLinkAsolute();
+		isEnableChapterSign = tAuto.p.getIsEnableChapterSign();
+		isForumType = tAuto.p.getIsForumType();
+
+		try {
+			for (int i = start; i < end; i++) {
+				Chapter c = new Chapter();
+				// forum type
+				if (isForumType) {
+					c = GetHtmlCsMix.getChapterTitleAndContentOfForum(i, tAuto.listChapter.get(i), cssChapterTitle,
+							cssChapterContent, cssRemoveContent, isEnableChapterSign);
+				}
+				// sstruyen.com (specs host)
+				else if (tAuto.p.getPageCode().contains("sstruyen.com"))
+					c = GetHtmlCsMix.getChapterTitleAndContentSSTruyen(i, tAuto.listChapter.get(i), cssChapterTitle,
+							cssChapterContent, isEnableChapterSign);
+				// default (all)
+				else
+					c = GetHtmlCss.getChapterTitleAndContent(i, tAuto.listChapter.get(i), cssChapterTitle,
+							cssChapterContent, cssRemoveContent, isEnableChapterSign);
+				if (!c.getTitle().isEmpty()) {
+					if (isForumType)
+						oswHead.write(c.getTitle());
+					else
+						oswHead.write(CommandValue.getAnchorIDandTitle(i, c.getTitle()));
+				}
+
+				oswContent.write(c.getContent());
+
+				oswIndex = new OutputStreamWriter(new FileOutputStream(pIndex.toFile(), false));
+				oswIndex.write(String.valueOf(i));
+				oswIndex.close();
+
+				tAuto.updateUICount(c.getTitle(), threadID, i);
+				Thread.sleep(10);
+
+			}
+		} catch (IOException | InterruptedException e) {
+			try {
+				if (oswHead != null)
+					oswHead.close();
+			} catch (IOException e1) {
+				e1.printStackTrace();
+			}
+			try {
+				if (oswContent != null)
+					oswContent.close();
+			} catch (IOException e1) {
+				e1.printStackTrace();
+			}
+			try {
+				if (oswIndex != null)
+					oswIndex.close();
+			} catch (IOException e1) {
+				e1.printStackTrace();
+			}
+			e.printStackTrace();
+			tAuto.log.append(e.getMessage());
+			tAuto.log.setCaretPosition(tAuto.log.getDocument().getLength());
+		} finally {
+			try {
+				if (oswHead != null)
+					oswHead.close();
+			} catch (IOException e1) {
+				e1.printStackTrace();
+			}
+			try {
+				if (oswContent != null)
+					oswContent.close();
+			} catch (IOException e1) {
+				e1.printStackTrace();
+			}
+			try {
+				if (oswIndex != null)
+					oswIndex.close();
+			} catch (IOException e1) {
+				e1.printStackTrace();
+			}
+			tAuto.checkFinish();
+		}
+	}
+
+	/**
+	 * Start thread
+	 */
+	public void start() {
+		t = new Thread(this);
+		t.start();
+	}
+
+	/**
+	 * pause or stop thread.
+	 */
+	public void cancel() {
+		if (t != null) {
+			t.checkAccess();
+			t.interrupt();
+			t = null;
+		}
+	}
+
+}

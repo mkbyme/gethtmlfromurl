@@ -1,0 +1,749 @@
+package main;
+
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.EventQueue;
+import java.awt.Font;
+import java.awt.GridLayout;
+import java.awt.HeadlessException;
+import java.awt.Toolkit;
+import java.awt.datatransfer.Clipboard;
+import java.awt.datatransfer.DataFlavor;
+import java.awt.datatransfer.StringSelection;
+import java.awt.datatransfer.UnsupportedFlavorException;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.ItemEvent;
+import java.awt.event.ItemListener;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.io.File;
+import java.io.IOException;
+import java.net.MalformedURLException;
+import java.net.URI;
+import java.net.URISyntaxException;
+import java.net.URL;
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.Locale;
+import java.util.ResourceBundle;
+
+import javax.swing.ImageIcon;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JComboBox;
+import javax.swing.JFileChooser;
+import javax.swing.JFrame;
+import javax.swing.JLabel;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JPopupMenu;
+import javax.swing.JProgressBar;
+import javax.swing.JScrollPane;
+import javax.swing.JSeparator;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.ScrollPaneConstants;
+import javax.swing.SwingConstants;
+import javax.swing.UIManager;
+import javax.swing.UnsupportedLookAndFeelException;
+import javax.swing.border.TitledBorder;
+import javax.swing.filechooser.FileNameExtensionFilter;
+
+import com.jgoodies.forms.layout.ColumnSpec;
+import com.jgoodies.forms.layout.FormLayout;
+import com.jgoodies.forms.layout.FormSpecs;
+import com.jgoodies.forms.layout.RowSpec;
+
+import mkgethtml.Config;
+import mkgethtml.GetHtmlCss;
+import models.PageConfig;
+import thread.TAuto;
+import utils.CheckUpdate;
+import utils.CommandValue;
+
+public class UI {
+	public JFrame jfrmUiGetHtml;
+	private JTextField txtURL;
+	JComboBox<PageConfig> cboPageConfigList;
+	JProgressBar progressBar;
+	JLabel lblStatus;
+	TAuto tAuto;
+	JButton btnCancel;
+	JButton btnDownload;
+	JButton btnResume;
+	JTextArea txtLog;
+	JPopupMenu popupMenu;
+	JCheckBox chckbxAddEbookInfo;
+	JCheckBox chckbxDownloadFrom;
+	JButton btnHelp;
+	PageConfig p;
+	CopyRightInfo cri;
+
+	/**
+	 * Launch the application.
+	 * 
+	 * @throws IOException
+	 */
+	public static void main(String[] args) throws IOException {
+
+		CommandValue.initValue();
+
+		System.setProperty("file.encoding", "UTF-8");
+
+		EventQueue.invokeLater(new Runnable() {
+			public void run() {
+				Main.window.jfrmUiGetHtml.setVisible(true);
+			}
+		});
+	}
+
+	CheckUpdate checkUpdate(Boolean isCheckOnly) throws IOException {
+		CheckUpdate check = new CheckUpdate();
+		if (!check.isUpdated() && !isCheckOnly) {
+			Update frameUpdate = null;
+			if (!check.isAppUpdated) {
+				frameUpdate = new Update(
+						"Cập nhật phần mềm - Hiện tại: " + CommandValue.appVersion + ", Mới nhất: "
+								+ check.jarName.replaceAll("[^\\.\\d]", ""),
+						check.message, "Cập Nhật", "Bỏ Qua", check);
+			} else {
+				frameUpdate = new Update("Cập nhật file dữ liệu[Cập nhật file mới]", check.message, "Cập Nhật",
+						"Bỏ Qua", check);
+
+			}
+			frameUpdate.frmUpdate.setVisible(true);
+		}
+		return check;
+	}
+
+	/**
+	 * Create the application.
+	 */
+	public UI() {
+		initialize();
+	}
+
+	/*
+	 * Load pageconfig from pageconfig.xml to combobox
+	 */
+	void GetListToCombo() {
+		cboPageConfigList.removeAllItems();
+		ArrayList<PageConfig> list = Config.getAll();
+		for (PageConfig pageConfig : list) {
+			if (!pageConfig.getIsManualGet())
+				cboPageConfigList.addItem(pageConfig);
+		}
+	}
+
+	/**
+	 * Get HTML in background Thread and logging
+	 */
+	void doWork() {
+		// check URL protocol http or https only
+		if (!txtURL.getText().toLowerCase().trim().contains("http://")
+				&& !txtURL.getText().toLowerCase().trim().contains("https://")) {
+			JOptionPane.showMessageDialog(null, "Đường dẫn trang nên bắt đầu với http:// hoặc https://");
+			return;
+		}
+
+		try {
+			URL u = new URL(txtURL.getText());
+			// check program can serilizaber this host or not
+			int checkHost = Config.isSupport(u.getHost());
+			if (checkHost == 0) {
+				JOptionPane.showMessageDialog(null,
+						"Nguồn trang: " + u.getHost() + " chưa sẵn có, hãy thử tạo mới thông qua File > Cài Đặt");
+				return;
+			}
+			if (checkHost == -1) {
+
+				if (JOptionPane.showConfirmDialog(null,
+						"Nguồn trang: " + u.getHost() + " chỉ dùng cho thủ công, File>Get Manual HOST"
+								+ "\nMở cửa sổ Get Manual(*)",
+						"Thông báo", JOptionPane.YES_NO_OPTION,
+						JOptionPane.QUESTION_MESSAGE) == JOptionPane.YES_OPTION) {
+					new ManualGetUI(u.getHost()).setVisible(true);
+					return;
+				}
+
+			}
+			// checking url path is former.
+			try {
+				if (!u.toString().equalsIgnoreCase(GetHtmlCss.getRespondLocation(u.toString()))) {
+					JOptionPane.showMessageDialog(null,
+							"Đường dẫn bạn vừa nhập không hợp lệ\n Đường dẫn hợp lệ có dạng http://abc.xy/[../]ten-truyen/\nHãy thử lại");
+					return;
+				}
+			} catch (HeadlessException e) {
+				txtLog.append(e.getMessage());
+				e.printStackTrace();
+			} catch (IOException e) {
+				txtLog.append(e.getMessage());
+				e.printStackTrace();
+			}
+
+			JFileChooser jfc = new JFileChooser();
+			FileNameExtensionFilter filter = new FileNameExtensionFilter("Tệp tin HTML (*.html,*.htm)", "htm", "html");
+			FileNameExtensionFilter filter1 = new FileNameExtensionFilter("Tập tin văn bản(*.txt)", "txt");
+			jfc.addChoosableFileFilter(filter);
+			jfc.addChoosableFileFilter(filter1);
+
+			jfc.setDialogTitle("Chọn đường dẫn lưu tệp tin.");
+			try {
+				String recentFolder = (String) Config.get("RECENT_FOLDER");
+				jfc.setSelectedFile(new File(recentFolder + File.separator + u.getPath()));
+			} catch (Exception e) {
+				jfc.setSelectedFile(new File(u.getPath()));
+			}
+
+			jfc.setFileFilter(filter);
+
+			// check jfc button is APPROVE_OPTION
+			if (jfc.showSaveDialog(null) != JFileChooser.APPROVE_OPTION)
+				return;
+			String path = jfc.getSelectedFile().getPath();
+
+			if (filter.equals(jfc.getFileFilter())) {
+				if (!path.toLowerCase().contains(".html"))
+					path += ".html";
+			} else if (filter1.equals(jfc.getFileFilter()) && !path.toLowerCase().contains(".txt")) {
+				if (!path.toLowerCase().contains(".txt"))
+					path += ".txt";
+			} else
+				path += ".html";
+			
+			// Download Options
+			if (chckbxDownloadFrom.isSelected()) {
+				DownloadRange.visiable = true;
+				chckbxDownloadFrom.setSelected(false);
+			}
+			// save recent folder;
+			Config.put("RECENT_FOLDER", jfc.getSelectedFile().getParentFile().getPath());
+			Config.saveConfig();
+
+			tAuto = new TAuto(btnCancel, btnDownload, btnResume, u.toString(), path, lblStatus, txtLog, progressBar,
+					cri != null ? cri.ebookInfo : "");
+			tAuto.start();
+
+		} catch (MalformedURLException e) {
+			JOptionPane.showMessageDialog(null, e.getMessage());
+		}
+	}
+
+	int countChildWindow = 0;
+
+	/**
+	 * Initialize the contents of the frame.
+	 * 
+	 * @wbp.parser.entryPoint
+	 */
+	private void initialize() {
+		Locale.setDefault(new Locale(Config.get("LANGUAGE").toString()));
+
+		jfrmUiGetHtml = new JFrame();
+		jfrmUiGetHtml.getContentPane().setFocusCycleRoot(true);
+		jfrmUiGetHtml.getContentPane().addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseReleased(MouseEvent arg0) {
+				if (arg0.isPopupTrigger()) {
+					popupMenu.show(arg0.getComponent(), arg0.getX(), arg0.getY());
+				}
+			}
+		});
+		jfrmUiGetHtml.addWindowListener(new WindowAdapter() {
+			@Override
+			public void windowOpened(WindowEvent arg0) {
+				GetListToCombo();
+			}
+
+			@Override
+			public void windowClosing(WindowEvent arg0) {
+				if (!btnDownload.isEnabled()) {
+					int confirm = JOptionPane.showOptionDialog(null, "Đang tải, có muốn thoát", "Đang tải",
+							JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, new String[] { "Yes", "No" },
+							"No");
+					if (confirm == JOptionPane.YES_OPTION)
+						System.exit(0);
+
+				} else
+					System.exit(0);
+			}
+		});
+		jfrmUiGetHtml.setIconImage(Toolkit.getDefaultToolkit().getImage(UI.class.getResource("/resource/box-16.png")));
+		jfrmUiGetHtml.setTitle(CommandValue.getAppName() + " - by Mkbyme");
+		jfrmUiGetHtml.setBounds(100, 100, 602, 459);
+		jfrmUiGetHtml.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+
+		try {
+			UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");
+		} catch (ClassNotFoundException | InstantiationException | IllegalAccessException
+				| UnsupportedLookAndFeelException e2) {
+			// TODO Auto-generated catch block
+			e2.printStackTrace();
+		}
+
+		popupMenu = new JPopupMenu();
+		addPopup(jfrmUiGetHtml, popupMenu);
+
+		JMenuItem mntmPaste = new JMenuItem(ResourceBundle.getBundle("main.messages").getString("UI.mntmPaste.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		mntmPaste.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				try {
+					if (Toolkit.getDefaultToolkit().getSystemClipboard().getData(DataFlavor.stringFlavor).toString()
+							.length() < 2000)
+						txtURL.setText(Toolkit.getDefaultToolkit().getSystemClipboard().getData(DataFlavor.stringFlavor)
+								.toString());
+				} catch (HeadlessException | UnsupportedFlavorException | IOException e) {
+					// TODO Auto-generated catch block
+					e.printStackTrace();
+				}
+			}
+		});
+		mntmPaste.setIcon(new ImageIcon(UI.class.getResource("/resource/Paste-16.png")));
+		popupMenu.add(mntmPaste);
+
+		JMenuItem mntmDownload = new JMenuItem(
+				ResourceBundle.getBundle("main.messages").getString("UI.mntmDownload.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		mntmDownload.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				btnDownload.doClick();
+			}
+		});
+
+		JSeparator separator_3 = new JSeparator();
+		popupMenu.add(separator_3);
+		mntmDownload.setIcon(new ImageIcon(UI.class.getResource("/resource/Down-16.png")));
+		popupMenu.add(mntmDownload);
+
+		JMenuBar menuBar = new JMenuBar();
+		jfrmUiGetHtml.setJMenuBar(menuBar);
+
+		JMenu mnFile = new JMenu(ResourceBundle.getBundle("main.messages").getString("UI.mnFile.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		menuBar.add(mnFile);
+
+		JMenuItem mntmCit = new JMenuItem(ResourceBundle.getBundle("main.messages").getString("UI.mntmCit.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		mntmCit.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				Main.pageConfigManager.setVisible(true);
+			}
+		});
+
+		JMenuItem mntmCaSMi = new JMenuItem(ResourceBundle.getBundle("main.messages").getString("UI.mntmCaSMi.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		mntmCaSMi.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				try {
+					// start jar with agruments (turn on checkupdate and
+					// launcher)
+					Runtime.getRuntime()
+							.exec("java -jar " + CommandValue.getAppJARFile().getAbsolutePath() + " launcher off");
+				} catch (IOException e) {
+					e.printStackTrace();
+				}
+			}
+		});
+		mntmCaSMi.setIcon(new ImageIcon(UI.class.getResource("/resource/box-16.png")));
+		mnFile.add(mntmCaSMi);
+
+		JSeparator separator_2 = new JSeparator();
+		mnFile.add(separator_2);
+		mntmCit.setIcon(new ImageIcon(UI.class.getResource("/resource/Dropbox Filled-16.png")));
+		mnFile.add(mntmCit);
+
+		JMenuItem mntmSetting = new JMenuItem(
+				ResourceBundle.getBundle("main.messages").getString("UI.mntmSetting.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		mntmSetting.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				Main.setting.setVisible(true);
+			}
+		});
+		mntmSetting.setIcon(new ImageIcon(UI.class.getResource("/resource/settings.png")));
+		mnFile.add(mntmSetting);
+
+		JSeparator separator_1 = new JSeparator();
+		mnFile.add(separator_1);
+
+		JMenuItem mntmMannualGet = new JMenuItem(
+				ResourceBundle.getBundle("main.messages").getString("UI.mntmMannualGet.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		mntmMannualGet.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				new ManualGetUI().setVisible(true);
+				// manualGetUI.setVisible(true);
+			}
+		});
+		mntmMannualGet.setIcon(new ImageIcon(UI.class.getResource("/resource/Whole Hand-16.png")));
+		mnFile.add(mntmMannualGet);
+
+		JSeparator separator = new JSeparator();
+		mnFile.add(separator);
+
+		JMenuItem mntmThot = new JMenuItem(ResourceBundle.getBundle("main.messages").getString("UI.mntmThot.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		mntmThot.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				if (!btnDownload.isEnabled()) {
+					int confirm = JOptionPane.showOptionDialog(null, "Đang tải, có muốn thoát", "Đang tải",
+							JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, new String[] { "Yes", "No" },
+							"No");
+					if (confirm == JOptionPane.YES_OPTION)
+						System.exit(0);
+
+				} else
+					System.exit(0);
+			}
+		});
+		mntmThot.setIcon(new ImageIcon(UI.class.getResource("/resource/log-out.png")));
+		mnFile.add(mntmThot);
+
+		JMenu mnAbout = new JMenu(ResourceBundle.getBundle("main.messages").getString("UI.mnAbout.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		menuBar.add(mnAbout);
+
+		JMenuItem mntmTcGi = new JMenuItem(ResourceBundle.getBundle("main.messages").getString("UI.mntmTcGi.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		mntmTcGi.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				JOptionPane.showMessageDialog(null, "code by Mkbyme\nemail: mkbyme@gmail.com\nfacebook: fb.com/mkbyme",
+						"Tác giả", JOptionPane.INFORMATION_MESSAGE);
+			}
+		});
+
+		mntmTcGi.setIcon(new ImageIcon(UI.class.getResource("/resource/copyright.png")));
+		mnAbout.add(mntmTcGi);
+
+		JMenuItem mntmTrGip = new JMenuItem(ResourceBundle.getBundle("main.messages").getString("UI.mntmTrGip.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		mntmTrGip.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				Info i = new Info();
+				i.setAlwaysOnTop(true);
+				i.setAutoRequestFocus(true);
+				i.setVisible(true);
+			}
+		});
+		mntmTrGip.setIcon(new ImageIcon(UI.class.getResource("/resource/information.png")));
+		mnAbout.add(mntmTrGip);
+
+		JMenuItem mntmCheckUpdate = new JMenuItem(
+				ResourceBundle.getBundle("main.messages").getString("UI.mntmCheckUpdate.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		mntmCheckUpdate.setIcon(new ImageIcon(UI.class.getResource("/resource/Available Updates-16.png")));
+		mntmCheckUpdate.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				CheckUpdate check = new CheckUpdate();
+				try {
+					check = checkUpdate(false);
+					if (check.isAppUpdated & check.isConfigUpdated) {
+						JOptionPane.showMessageDialog(null,
+								"Đã là phiên bản mới nhất\n\tThông tin:" + "\nFile name: " + check.jarName
+										+ "\nFile size: " + check.fileSize + "\nDate release: "
+										+ new SimpleDateFormat("HH:mm:ss dd/MM/yyyy").format(check.date));
+					}
+				} catch (HeadlessException | IOException e) {
+					e.printStackTrace();
+				}
+			}
+		});
+		mnAbout.add(mntmCheckUpdate);
+
+		JMenuItem mntmHomePage = new JMenuItem(
+				ResourceBundle.getBundle("main.messages").getString("UI.mntmHomePage.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		mntmHomePage.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				try {
+					java.awt.Desktop.getDesktop().browse(new URI("https://sourceforge.net/projects/gethtmlfromurl/"));
+				} catch (IOException e) {
+					e.printStackTrace();
+				} catch (URISyntaxException e) {
+					e.printStackTrace();
+				}
+			}
+		});
+
+		JSeparator separator_4 = new JSeparator();
+		mnAbout.add(separator_4);
+		mntmHomePage.setIcon(new ImageIcon(UI.class.getResource("/resource/Home-16.png")));
+		mnAbout.add(mntmHomePage);
+
+		JMenuItem mntmFanPage = new JMenuItem(
+				ResourceBundle.getBundle("main.messages").getString("UI.mntmFanPage.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		mntmFanPage.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e2) {
+				try {
+					java.awt.Desktop.getDesktop().browse(new URI("https://www.facebook.com/gethtmlfromurl/?rc=p"));
+				} catch (IOException e) {
+					e.printStackTrace();
+				} catch (URISyntaxException e) {
+					e.printStackTrace();
+				}
+			}
+		});
+		mntmFanPage.setIcon(new ImageIcon(UI.class.getResource("/resource/Facebook-16.png")));
+		mnAbout.add(mntmFanPage);
+
+		JMenu mnHelpLink = new JMenu(ResourceBundle.getBundle("main.messages").getString("UI.mnHelpLink.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		menuBar.add(mnHelpLink);
+
+		JMenuItem mntmHowToUse = new JMenuItem(
+				ResourceBundle.getBundle("main.messages").getString("UI.mntmHowToUse.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		mntmHowToUse.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				try {
+					java.awt.Desktop.getDesktop().browse(new URI("http://forum.truyencv.com/showthread.php?t=2125"));
+				} catch (IOException e) {
+					e.printStackTrace();
+				} catch (URISyntaxException e) {
+					e.printStackTrace();
+				}
+			}
+		});
+		mntmHowToUse.setIcon(new ImageIcon(UI.class.getResource("/resource/box-16.png")));
+		mnHelpLink.add(mntmHowToUse);
+
+		JMenuItem mntmHowToConvert = new JMenuItem(
+				ResourceBundle.getBundle("main.messages").getString("UI.mntmHowToConvert.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		mntmHowToConvert.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e1) {
+				try {
+					java.awt.Desktop.getDesktop().browse(new URI("http://forum.truyencv.com/showthread.php?t=2266"));
+				} catch (IOException e) {
+					e.printStackTrace();
+				} catch (URISyntaxException e) {
+					e.printStackTrace();
+				}
+			}
+		});
+		mntmHowToConvert.setIcon(new ImageIcon(UI.class.getResource("/resource/help-desk-icon.png")));
+		mnHelpLink.add(mntmHowToConvert);
+
+		JMenuItem mntmHowToAdd = new JMenuItem(
+				ResourceBundle.getBundle("main.messages").getString("UI.mntmHowToAdd.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		mntmHowToAdd.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e1) {
+				try {
+					java.awt.Desktop.getDesktop().browse(new URI(
+							"http://forum.truyencv.com/showthread.php?t=2125&page=6&p=31601&viewfull=1#post31601"));
+				} catch (IOException e) {
+					e.printStackTrace();
+				} catch (URISyntaxException e) {
+					e.printStackTrace();
+				}
+			}
+		});
+		mntmHowToAdd.setIcon(new ImageIcon(UI.class.getResource("/resource/Whole Hand-16.png")));
+		mnHelpLink.add(mntmHowToAdd);
+
+		JSeparator separator_5 = new JSeparator();
+		mnHelpLink.add(separator_5);
+
+		JMenuItem menuItem = new JMenuItem(ResourceBundle.getBundle("main.messages").getString("UI.menuItem.text_1")); //$NON-NLS-1$ //$NON-NLS-2$
+		menuItem.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				CheckUpdate check = new CheckUpdate();
+				check.isAppUpdated = true;
+				check.isConfigUpdated = false;
+				check.jarName = CommandValue.getAppJARFile().getName();
+				check.setFileDownloadLink(CommandValue.getDownloadLinkConfigFile());
+				Update frameUpdate = new Update("Tải xuống file config", "Tải xuống tệp tin thiết lập ghfuConfig.data",
+						"Tải Xuống", "Bỏ Qua", check);
+				frameUpdate.frmUpdate.setVisible(true);
+			}
+		});
+		menuItem.setIcon(new ImageIcon(UI.class.getResource("/resource/Dropbox Filled-16.png")));
+		mnHelpLink.add(menuItem);
+
+		JLabel lblUrl = new JLabel(ResourceBundle.getBundle("main.messages").getString("UI.lblUrl.text")); //$NON-NLS-1$ //$NON-NLS-2$
+
+		txtURL = new JTextField();
+		txtURL.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseReleased(MouseEvent arg0) {
+				if (arg0.isPopupTrigger()) {
+					popupMenu.show(arg0.getComponent(), arg0.getX(), arg0.getY());
+				}
+			}
+		});
+
+		txtURL.setColumns(10);
+
+		btnDownload = new JButton(ResourceBundle.getBundle("main.messages").getString("UI.btnDownload.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		btnDownload.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				doWork();
+			}
+		});
+
+		JLabel lblHostHTr = new JLabel(ResourceBundle.getBundle("main.messages").getString("UI.lblHostHTr.text")); //$NON-NLS-1$ //$NON-NLS-2$
+
+		cboPageConfigList = new JComboBox<PageConfig>();
+		cboPageConfigList.addItemListener(new ItemListener() {
+			public void itemStateChanged(ItemEvent arg0) {
+				p = (PageConfig) cboPageConfigList.getSelectedItem();
+				if (p != null)
+					btnHelp.setText(ResourceBundle.getBundle("main.messages").getString("UI.btnHelp.text") + "\""
+							+ p.getPageCode() + "\"");
+			}
+		});
+
+		btnCancel = new JButton(ResourceBundle.getBundle("main.messages").getString("UI.btnCancel.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		btnCancel.setEnabled(false);
+		btnCancel.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				tAuto.cancel();
+				btnResume.setEnabled(true);
+			}
+		});
+
+		btnResume = new JButton(ResourceBundle.getBundle("main.messages").getString("UI.btnResume.text"));
+		btnResume.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				tAuto.start();
+				btnResume.setEnabled(false);
+			}
+		});
+		btnResume.setEnabled(false);
+
+		btnHelp = new JButton(ResourceBundle.getBundle("main.messages").getString("UI.btnHelp.text"));
+		btnHelp.setHorizontalAlignment(SwingConstants.LEFT);
+		btnHelp.setHorizontalTextPosition(SwingConstants.RIGHT);
+		btnHelp.setAutoscrolls(true);
+		btnHelp.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseReleased(MouseEvent arg0) {
+				if (arg0.isPopupTrigger()) {
+					popupMenu.show(arg0.getComponent(), arg0.getX(), arg0.getY());
+				}
+			}
+		});
+		btnHelp.setContentAreaFilled(false);
+		btnHelp.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				String options[] = new String[] { "Sao Chép Link Demo", "Đóng" };
+				if (JOptionPane.showOptionDialog(null, p.getTextGuide(), "Trợ giúp", JOptionPane.YES_NO_OPTION,
+						JOptionPane.INFORMATION_MESSAGE, null, options, options[0]) == JOptionPane.YES_OPTION) {
+					Clipboard c = Toolkit.getDefaultToolkit().getSystemClipboard();
+					c.setContents(new StringSelection(p.getUrlPageTest()), null);
+				}
+			}
+		});
+		btnHelp.setIcon(new ImageIcon(UI.class.getResource("/resource/help-desk-icon.png")));
+
+		JPanel panel_1 = new JPanel();
+		panel_1.setBorder(
+				new TitledBorder(null, ResourceBundle.getBundle("main.messages").getString("UI.panel_1.borderTitle"), //$NON-NLS-1$ //$NON-NLS-2$
+						TitledBorder.LEFT, TitledBorder.TOP, null, null));
+		panel_1.setLayout(new FormLayout(new ColumnSpec[] { ColumnSpec.decode("143px"), },
+				new RowSpec[] { RowSpec.decode("max(20px;default)"), FormSpecs.LINE_GAP_ROWSPEC,
+						RowSpec.decode("max(20px;default)"), }));
+
+		chckbxDownloadFrom = new JCheckBox(
+				ResourceBundle.getBundle("main.messages").getString("UI.chckbxDownloadFrom.text"));
+		panel_1.add(chckbxDownloadFrom, "1, 1, fill, fill");
+		chckbxDownloadFrom.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseReleased(MouseEvent arg0) {
+				if (arg0.isPopupTrigger()) {
+					popupMenu.show(arg0.getComponent(), arg0.getX(), arg0.getY());
+				}
+			}
+		});
+
+		chckbxAddEbookInfo = new JCheckBox(
+				ResourceBundle.getBundle("main.messages").getString("UI.chckbxAddEbookInfo.text"));
+		chckbxAddEbookInfo.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				if (txtURL.getText().trim().equals("")) {
+					JOptionPane.showMessageDialog(null, "Nhập đường dẫn trước");
+					txtURL.requestFocus();
+				} else if (chckbxAddEbookInfo.isSelected()) {
+					cri = new CopyRightInfo(btnDownload);
+					cri.setVisible(true);
+				}
+				chckbxAddEbookInfo.setSelected(false);
+			}
+		});
+		panel_1.add(chckbxAddEbookInfo, "1, 3, fill, fill");
+		chckbxAddEbookInfo.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseReleased(MouseEvent arg0) {
+				if (arg0.isPopupTrigger()) {
+					popupMenu.show(arg0.getComponent(), arg0.getX(), arg0.getY());
+				}
+			}
+		});
+		jfrmUiGetHtml.getContentPane()
+				.setLayout(new FormLayout(
+						new ColumnSpec[] { FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, ColumnSpec.decode("80px"),
+								FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, ColumnSpec.decode("364px:grow"),
+								FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, ColumnSpec.decode("110px"),
+								FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, },
+						new RowSpec[] { FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("23px"),
+								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("23px"),
+								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("25px"),
+								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("74px"),
+								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("23px"),
+								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("24px"),
+								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("155px:grow"),
+								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, }));
+
+		JLabel lblTrngThi = new JLabel(ResourceBundle.getBundle("main.messages").getString("UI.lblTrngThi.text"));
+		jfrmUiGetHtml.getContentPane().add(lblTrngThi, "2, 10, right, default");
+
+		lblStatus = new JLabel(ResourceBundle.getBundle("main.messages").getString("UI.lblStatus.text"));
+		jfrmUiGetHtml.getContentPane().add(lblStatus, "4, 10, 3, 1, fill, center");
+
+		progressBar = new JProgressBar();
+		jfrmUiGetHtml.getContentPane().add(progressBar, "2, 12, 5, 1, fill, fill");
+		progressBar.setPreferredSize(new Dimension(100, 14));
+		jfrmUiGetHtml.getContentPane().add(lblHostHTr, "2, 4, right, center");
+		jfrmUiGetHtml.getContentPane().add(lblUrl, "2, 2, right, center");
+		jfrmUiGetHtml.getContentPane().add(btnHelp, "4, 6, fill, top");
+		jfrmUiGetHtml.getContentPane().add(cboPageConfigList, "4, 4, fill, top");
+		jfrmUiGetHtml.getContentPane().add(txtURL, "4, 2, fill, center");
+		jfrmUiGetHtml.getContentPane().add(panel_1, "4, 8, left, top");
+		jfrmUiGetHtml.getContentPane().add(btnResume, "6, 6, fill, center");
+		jfrmUiGetHtml.getContentPane().add(btnCancel, "6, 4, fill, center");
+		jfrmUiGetHtml.getContentPane().add(btnDownload, "6, 2, fill, center");
+
+		JPanel panel = new JPanel();
+		jfrmUiGetHtml.getContentPane().add(panel, "2, 14, 5, 1, fill, fill");
+		panel.setBorder(
+				new TitledBorder(null, ResourceBundle.getBundle("main.messages").getString("UI.panel.borderTitle"), //$NON-NLS-1$ //$NON-NLS-2$
+						TitledBorder.LEFT, TitledBorder.TOP, null, null));
+		panel.setLayout(new GridLayout(0, 1, 0, 0));
+
+		JScrollPane scrollPane = new JScrollPane();
+		scrollPane.setAutoscrolls(true);
+		scrollPane.setVerticalScrollBarPolicy(ScrollPaneConstants.VERTICAL_SCROLLBAR_ALWAYS);
+		panel.add(scrollPane);
+
+		txtLog = new JTextArea();
+		txtLog.setDisabledTextColor(new Color(255, 255, 255));
+		txtLog.setBackground(Color.GRAY);
+		txtLog.setForeground(Color.GREEN);
+		txtLog.setEditable(false);
+		txtLog.setFont(new Font("SansSerif", Font.PLAIN, 11));
+		scrollPane.setViewportView(txtLog);
+	}
+
+	private static void addPopup(Component component, final JPopupMenu popup) {
+		component.addMouseListener(new MouseAdapter() {
+			public void mousePressed(MouseEvent e) {
+				if (e.isPopupTrigger()) {
+					showMenu(e);
+				}
+			}
+
+			public void mouseReleased(MouseEvent e) {
+				if (e.isPopupTrigger()) {
+					showMenu(e);
+				}
+			}
+
+			private void showMenu(MouseEvent e) {
+				popup.show(e.getComponent(), e.getX(), e.getY());
+			}
+		});
+	}
+}
