@@ -37,6 +37,7 @@ public class GetHtmlCss {
 		huc.setRequestMethod("GET");
 
 		huc.connect();
+
 		return huc.getURL().toString();
 	}
 
@@ -77,9 +78,10 @@ public class GetHtmlCss {
 		Document htmlPage = null;
 
 		try {
-			htmlPage = Jsoup.connect(chapterUrl).userAgent(
-					"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
-					.timeout(10 * 1000).get();
+			htmlPage = Jsoup.connect(chapterUrl)
+					.userAgent(
+							"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
+					.timeout(CommandValue.TIME_OUT * 1000).get();
 		} catch (Exception e) {
 			return back;
 		}

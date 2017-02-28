@@ -197,9 +197,16 @@ public class UI {
 
 			jfc.setDialogTitle("Chọn đường dẫn lưu tệp tin.");
 			try {
-				String recentFolder = (String) Config.get("RECENT_FOLDER");
-				jfc.setSelectedFile(new File(recentFolder + File.separator + u.getPath()));
+				//handing path -> fileName
+				String fileName = u.getPath();
+				if (fileName.charAt(fileName.length() - 1) == '/')
+					fileName = fileName.substring(0, fileName.length() - 1);
+				fileName = fileName.substring(fileName.lastIndexOf("/") + 1);
+
+				String recentFolder = (String) Config.get("RECENT_FOLDER") + File.separator + fileName;
+				jfc.setSelectedFile(new File(recentFolder));
 			} catch (Exception e) {
+				e.printStackTrace();
 				jfc.setSelectedFile(new File(u.getPath()));
 			}
 
@@ -218,7 +225,7 @@ public class UI {
 					path += ".txt";
 			} else
 				path += ".html";
-			
+
 			// Download Options
 			if (chckbxDownloadFrom.isSelected()) {
 				DownloadRange.visiable = true;

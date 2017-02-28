@@ -33,7 +33,10 @@ public class CommandValue {
 	public static String releaseJSONLink = "https://sourceforge.net/projects/gethtmlfromurl/best_release.json";
 	public static String configDataPath = "ghfuConfig.data";
 	public static String appTitle = "GetTextFromHtml-V";
-	public static String appVersion = "1.2.6";
+	public static String appVersion = "1.2.7";
+
+	public static int TIME_OUT = 30;
+	public static int SLEEP_TIME = 25;
 
 	// Before using Method of CommandValue has STRING LOAD FROM FILE
 	// Should call this method 1st
@@ -59,6 +62,15 @@ public class CommandValue {
 		HTML_EBOOK_INTRO_O = bundle.getString("HTML_EBOOK_INTRO_O");
 
 		HTML_EBOOK_C = bundle.getString("HTML_EBOOK_C");
+		// Download Settings
+		try {
+			TIME_OUT = (int) Config.get("TIME_OUT");
+			SLEEP_TIME = (int) Config.get("SLEEP_TIME");
+		} catch (NullPointerException e) {
+			Config.put("TIME_OUT", TIME_OUT);
+			Config.put("SLEEP_TIME", SLEEP_TIME);
+		}
+
 	}
 
 	public static String getAppName() {
@@ -66,7 +78,8 @@ public class CommandValue {
 	}
 
 	public static String getHtmlOpenString(String title) {
-		return HTML_HEAD_O + title + HTML_HEAD_C + "<style>body{line-height:" + Config.get("LINE-HEIGHT") + "pt;}</style>";
+		return HTML_HEAD_O + title + HTML_HEAD_C + "<style>body{line-height:" + Config.get("LINE-HEIGHT")
+				+ "pt;}</style>";
 	}
 
 	public static String getHtmpCloseString() {
@@ -137,5 +150,13 @@ public class CommandValue {
 
 	public static String getJarPath() {
 		return Config.class.getProtectionDomain().getCodeSource().getLocation().getHost();
+	}
+
+	public static void updateDownloadConfig(int timeOut, int sleepTime) {
+		TIME_OUT = timeOut;
+		SLEEP_TIME = sleepTime;
+		Config.put("TIME_OUT", TIME_OUT);
+		Config.put("SLEEP_TIME", SLEEP_TIME);
+		Config.saveConfig();
 	}
 }

@@ -97,7 +97,7 @@ public class MutilDownload implements Runnable {
 				oswIndex.close();
 
 				tAuto.updateUICount(c.getTitle(), threadID, i);
-				Thread.sleep(10);
+				Thread.sleep(CommandValue.SLEEP_TIME);
 
 			}
 		} catch (IOException | InterruptedException e) {

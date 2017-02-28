@@ -43,6 +43,7 @@ import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
 import mkgethtml.Config;
+import utils.CommandValue;
 
 public class Setting extends JDialog {
 
@@ -59,7 +60,7 @@ public class Setting extends JDialog {
 	JPanel panel;
 	JPanel panel_1;
 	private JLabel lblNote;
-	private JSpinner spinner, spinnerLineSpacing;
+	private JSpinner spinner, spinnerLineSpacing, spinner_TimeOut, spinner_SleepTime;
 	Boolean fisrt = true;
 	private JScrollPane scrollPane;
 	String txtTest = "<html><body style=\"line-height:3em;\"><h3>The standard Lorem Ipsum passage, used since the 1500s</h3>"
@@ -76,6 +77,8 @@ public class Setting extends JDialog {
 			+ "consequuntur magni dolores eos qui ratione voluptatem sequi nesciunt.</p></body></html>";
 	final float POINT_TO_EM = 0.0833333333333333F;
 	private JEditorPane txtTestLineSpacing;
+	private JLabel lblapplyForNew;
+	private JLabel lbldiChutTrn;
 
 	/**
 	 * Launch the application.
@@ -114,9 +117,12 @@ public class Setting extends JDialog {
 	void readConfig() {
 		int maxConnection = (int) Config.get("MAXCONNECTION");
 		int lineHeight = 16;
+		int timeOut = 25, sleepTime = 30;
 
 		try {
 			lineHeight = (int) Config.get("LINE-HEIGHT");
+			timeOut = (int) Config.get("TIME_OUT");
+			sleepTime = (int) Config.get("SLEEP_TIME");
 		} catch (Exception e) {
 
 		}
@@ -137,6 +143,8 @@ public class Setting extends JDialog {
 		}
 		spinner.setValue(maxConnection);
 		spinnerLineSpacing.setValue(lineHeight);
+		spinner_TimeOut.setValue(timeOut);
+		spinner_SleepTime.setValue(sleepTime);
 	}
 
 	/**
@@ -170,7 +178,7 @@ public class Setting extends JDialog {
 		});
 		setTitle(ResourceBundle.getBundle("main.messages").getString("Setting.this.title")); //$NON-NLS-1$ //$NON-NLS-2$
 		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
-		setBounds(100, 100, 444, 394);
+		setBounds(100, 100, 444, 401);
 		contentPane = new JPanel();
 		contentPane.setBorder(null);
 		setContentPane(contentPane);
@@ -189,11 +197,19 @@ public class Setting extends JDialog {
 		tabbedPane.addTab(ResourceBundle.getBundle("main.messages").getString("Setting.panel_3.title"), null, panel_3, //$NON-NLS-1$ //$NON-NLS-2$
 				null);
 		panel_3.setLayout(
-				new FormLayout(new ColumnSpec[] { FormSpecs.RELATED_GAP_COLSPEC, ColumnSpec.decode("default:grow"), },
-						new RowSpec[] { FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, FormSpecs.DEFAULT_ROWSPEC,
-								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, FormSpecs.DEFAULT_ROWSPEC,
-								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("default:grow"),
-								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, }));
+				new FormLayout(new ColumnSpec[] {
+				FormSpecs.RELATED_GAP_COLSPEC,
+				ColumnSpec.decode("default:grow"),},
+			new RowSpec[] {
+				FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC,
+				FormSpecs.DEFAULT_ROWSPEC,
+				FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC,
+				FormSpecs.DEFAULT_ROWSPEC,
+				FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC,
+				FormSpecs.DEFAULT_ROWSPEC,
+				FormSpecs.RELATED_GAP_ROWSPEC,
+				FormSpecs.DEFAULT_ROWSPEC,
+				FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC,}));
 
 		panel = new JPanel();
 		panel_3.add(panel, "2, 2, fill, top");
@@ -287,8 +303,11 @@ public class Setting extends JDialog {
 
 		JLabel lblMaxConnection = new JLabel(
 				ResourceBundle.getBundle("main.messages").getString("Setting.lblMaxConnection.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		lblMaxConnection.setToolTipText(
+				ResourceBundle.getBundle("main.messages").getString("Setting.lblMaxConnection.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
 
 		spinner = new JSpinner();
+		spinner.setToolTipText(ResourceBundle.getBundle("main.messages").getString("Setting.spinner.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
 		spinner.addChangeListener(new ChangeListener() {
 			public void stateChanged(ChangeEvent e) {
 				Config.put("MAXCONNECTION", (int) spinner.getValue());
@@ -298,19 +317,60 @@ public class Setting extends JDialog {
 
 		spinner.setModel(new SpinnerNumberModel(1, 1, 8, 1));
 
-		GroupLayout gl_panel_2 = new GroupLayout(panel_2);
-		gl_panel_2.setHorizontalGroup(gl_panel_2.createParallelGroup(Alignment.LEADING)
-				.addGroup(gl_panel_2.createSequentialGroup().addContainerGap().addComponent(lblMaxConnection)
-						.addPreferredGap(ComponentPlacement.UNRELATED)
-						.addComponent(spinner, GroupLayout.PREFERRED_SIZE, 106, GroupLayout.PREFERRED_SIZE)
-						.addContainerGap(77, Short.MAX_VALUE)));
-		gl_panel_2.setVerticalGroup(gl_panel_2.createParallelGroup(Alignment.LEADING)
-				.addGroup(gl_panel_2.createSequentialGroup().addContainerGap()
-						.addGroup(gl_panel_2.createParallelGroup(Alignment.BASELINE).addComponent(lblMaxConnection)
-								.addComponent(spinner, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
-										GroupLayout.PREFERRED_SIZE))
-						.addContainerGap(35, Short.MAX_VALUE)));
-		panel_2.setLayout(gl_panel_2);
+		JLabel lblSleepTime = new JLabel(
+				ResourceBundle.getBundle("main.messages").getString("Setting.lblSleepTime.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		lblSleepTime.setToolTipText(
+				ResourceBundle.getBundle("main.messages").getString("Setting.lblSleepTime.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
+
+		spinner_SleepTime = new JSpinner();
+		spinner_SleepTime.setToolTipText(ResourceBundle.getBundle("main.messages").getString("Setting.spinner_SleepTime.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
+		spinner_SleepTime.addChangeListener(new ChangeListener() {
+			public void stateChanged(ChangeEvent arg0) {
+				CommandValue.updateDownloadConfig((int) spinner_TimeOut.getValue(), (int) spinner_SleepTime.getValue());
+			}
+		});
+		spinner_SleepTime.setModel(new SpinnerNumberModel(new Integer(25), new Integer(10), null, new Integer(5)));
+
+		JLabel lblTimeOut = new JLabel(ResourceBundle.getBundle("main.messages").getString("Setting.lblTimeOut.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		lblTimeOut
+				.setToolTipText(ResourceBundle.getBundle("main.messages").getString("Setting.lblTimeOut.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
+
+		spinner_TimeOut = new JSpinner();
+		spinner_TimeOut.setToolTipText(ResourceBundle.getBundle("main.messages").getString("Setting.spinner_TimeOut.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
+		spinner_TimeOut.addChangeListener(new ChangeListener() {
+			public void stateChanged(ChangeEvent e) {
+				CommandValue.updateDownloadConfig((int) spinner_TimeOut.getValue(), (int) spinner_SleepTime.getValue());
+			}
+		});
+		spinner_TimeOut.setModel(new SpinnerNumberModel(new Integer(30), new Integer(10), null, new Integer(5)));
+		panel_2.setLayout(new FormLayout(new ColumnSpec[] {
+				ColumnSpec.decode("16px"),
+				ColumnSpec.decode("156px"),
+				FormSpecs.LABEL_COMPONENT_GAP_COLSPEC,
+				ColumnSpec.decode("106px:grow"),},
+			new RowSpec[] {
+				FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC,
+				FormSpecs.DEFAULT_ROWSPEC,
+				FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC,
+				FormSpecs.DEFAULT_ROWSPEC,
+				FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC,
+				FormSpecs.DEFAULT_ROWSPEC,
+				FormSpecs.RELATED_GAP_ROWSPEC,
+				FormSpecs.DEFAULT_ROWSPEC,}));
+		panel_2.add(lblSleepTime, "2, 4, fill, center");
+		panel_2.add(spinner_SleepTime, "4, 4, fill, top");
+		panel_2.add(lblTimeOut, "2, 6, fill, center");
+		panel_2.add(spinner_TimeOut, "4, 6, fill, top");
+		panel_2.add(lblMaxConnection, "2, 2, left, center");
+		panel_2.add(spinner, "4, 2, fill, top");
+		
+		lblapplyForNew = new JLabel(ResourceBundle.getBundle("main.messages").getString("Setting.lblapplyForNew.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		lblapplyForNew.setForeground(Color.LIGHT_GRAY);
+		panel_2.add(lblapplyForNew, "2, 8");
+		
+		lbldiChutTrn = new JLabel(ResourceBundle.getBundle("main.messages").getString("Setting.lbldiChutTrn.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		lbldiChutTrn.setForeground(Color.GRAY);
+		panel_3.add(lbldiChutTrn, "2, 8");
 
 		JPanel panel_4 = new JPanel();
 		tabbedPane.addTab(ResourceBundle.getBundle("main.messages").getString("Setting.panel_4.title"), null, panel_4, //$NON-NLS-1$ //$NON-NLS-2$

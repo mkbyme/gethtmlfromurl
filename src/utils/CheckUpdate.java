@@ -12,7 +12,6 @@ import java.nio.file.Paths;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
 import java.util.Date;
-import java.util.HashMap;
 
 import javax.swing.JLabel;
 
@@ -47,7 +46,7 @@ public class CheckUpdate {
 	}
 
 	public Boolean isAppUpdate() {
-		String releaseStr = getStringContentFromURI(CommandValue.releaseJSONLink);
+		String releaseStr = GetFileContent.getStringContentFromURI(CommandValue.releaseJSONLink);
 		// parse JSON, check app update
 		try {
 			JSONObject jsonO = new JSONObject(releaseStr).getJSONObject("release");
@@ -75,21 +74,27 @@ public class CheckUpdate {
 					tc += current * 10;
 					tn += newVer * 10;
 				} else {
-
-					if (newVer < 10) {
+					if (newVer > 10 && current > 10) {
 						tn += newVer;
 						tc += current;
-					} else {
+					} else if (newVer > 10) {
+						tn += newVer / 10;
+						tc += current;
+					} else if(current > 10){
 						tn += newVer;
-						if (current < 10)
-							tc += current * 10;
-						else
-							tc += current;
+						tc += current / 10;
 					}
+					else
+					{
+						tn += newVer;
+						tc += current;
+					}
+
 				}
+
 			}
 			if (tn > tc) {
-				message = getStringContentFromURI(CommandValue.sourceForceDirectLink + "NEWS.txt");
+				message = GetFileContent.getStringContentFromURI(CommandValue.sourceForceDirectLink + "NEWS.txt");
 				return false;
 			}
 
@@ -110,7 +115,7 @@ public class CheckUpdate {
 				jarName = CommandValue.getAppJARFile().getName();
 				fileToDownload = CommandValue.sourceForceDirectLink + CommandValue.configDataPath;
 				fileSize = (onlineLength / 1024) + " Kbs";
-				message = getStringContentFromURI(CommandValue.sourceForceDirectLink + "NEWSHOST.txt");
+				message = GetFileContent.getStringContentFromURI(CommandValue.sourceForceDirectLink + "NEWSHOST.txt");
 
 				return false;
 			}
@@ -120,26 +125,6 @@ public class CheckUpdate {
 			e.printStackTrace();
 		}
 		return true;
-	}
-
-	private String getStringContentFromURI(String url) {
-
-		HashMap<String, String> headers = new HashMap<>();
-		headers.put("Referer", "http://requestmaker.com/");
-		String urlParameters = "url=" + url + "&string=&type=GET";
-		String back = "";
-
-		try {
-			back = mkgethtml.GetHtmlCsMix.getContentFromAjaxRequest("http://requestmaker.com/requester.php",
-					urlParameters, headers);
-		} catch (IOException e) {
-
-			e.printStackTrace();
-		}
-		String arr[] = back.split("\n\r",3);
-		if (arr.length == 3)
-			return arr[2];
-		return back;
 	}
 
 	public void updateApp(JLabel lblStatus) {

@@ -42,7 +42,7 @@ public class GetHtmlCsMix {
 
 		ArrayList<String> listChapter = new ArrayList<>();
 		try {
-			htmlPage = Jsoup.connect(url).userAgent(userAgent).timeout(10 * 1000).get();
+			htmlPage = Jsoup.connect(url).userAgent(userAgent).timeout(CommandValue.TIME_OUT * 1000).get();
 		} catch (Exception e) {
 			return listChapter;
 		}
@@ -81,7 +81,7 @@ public class GetHtmlCsMix {
 		Document htmlPage = null;
 
 		try {
-			htmlPage = Jsoup.connect(chapterUrl).userAgent(userAgent).timeout(10 * 1000).get();
+			htmlPage = Jsoup.connect(chapterUrl).userAgent(userAgent).timeout(CommandValue.TIME_OUT * 1000).get();
 		} catch (Exception e) {
 			return back;
 		}
@@ -208,7 +208,7 @@ public class GetHtmlCsMix {
 			htmlPage = Jsoup.connect(chapterUrl)
 					.userAgent(
 							"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
-					.timeout(10 * 1000).get();
+					.timeout(CommandValue.TIME_OUT * 1000).get();
 		} catch (Exception e) {
 			return back;
 		}

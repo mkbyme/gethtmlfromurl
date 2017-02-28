@@ -59,6 +59,7 @@ public class TAuto implements Runnable {
 	public PageConfig p;
 	public String storyTempFolder = "";
 	final Object lockO = new Object();
+	public static String lineBreak = System.getProperty("line.separator");
 
 	ArrayList<MutilDownload> mutilThread;
 
@@ -403,7 +404,7 @@ public class TAuto implements Runnable {
 							else
 								for (String line : lines) {
 									// line break
-									line = line.replaceAll("<\\/h\\d>|<br\\/?\\s?>|<\\/?p>", "\n\r");
+									line = line.replaceAll("<\\/h\\d>|<br\\/?\\s?>|<\\/?p>", lineBreak);
 									// remove tag
 									line = line.replaceAll("<[^>]*>", "");
 									line = line.replace("&nbsp;", "");
