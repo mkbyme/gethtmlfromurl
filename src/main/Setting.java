@@ -315,7 +315,7 @@ public class Setting extends JDialog {
 			}
 		});
 
-		spinner.setModel(new SpinnerNumberModel(1, 1, 8, 1));
+		spinner.setModel(new SpinnerNumberModel(1, 1, 32, 1));
 
 		JLabel lblSleepTime = new JLabel(
 				ResourceBundle.getBundle("main.messages").getString("Setting.lblSleepTime.text")); //$NON-NLS-1$ //$NON-NLS-2$

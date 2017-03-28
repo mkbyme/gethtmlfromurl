@@ -5,6 +5,8 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
 
+import javax.net.ssl.SSLHandshakeException;
+
 import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
@@ -13,6 +15,7 @@ import org.jsoup.select.Elements;
 import models.Chapter;
 import models.PageConfig;
 import utils.CommandValue;
+import utils.InstallCert;
 
 /**
  * @author Adminz
@@ -28,15 +31,25 @@ import utils.CommandValue;
  */
 public class GetHtmlCss {
 
-	public static String getRespondLocation(String url) throws IOException {
+	public static String getRespondLocation(String url) throws IOException, SSLHandshakeException {
 
 		URL u;
 		HttpURLConnection huc;
 		u = new URL(url);
+
 		huc = (HttpURLConnection) u.openConnection();
 		huc.setRequestMethod("GET");
-
-		huc.connect();
+		try {
+			huc.connect();
+		} catch (SSLHandshakeException e) {
+			try {
+				InstallCert.main(new String[] { u.getHost() });
+				huc.connect();
+				throw new Exception();
+			} catch (Exception e1) {
+				throw new SSLHandshakeException(e.getMessage());
+			}
+		}
 
 		return huc.getURL().toString();
 	}
@@ -128,21 +141,7 @@ public class GetHtmlCss {
 		content.html(sb.toString());
 
 		// remove unwanted content
-		String[] listFilter;
-		try {
-			listFilter = cssRemoveContent.split(";");
-			for (String str : listFilter) {
-				if (!str.isEmpty()) {
-					if (isHtmlAttr(str)) {
-						String attrName = str.substring(str.indexOf("[") + 1, str.length() - 1);
-						content.select(str).removeAttr(attrName);
-					} else
-						content.select(str).remove();
-				}
-			}
-		} catch (Exception e) {
-			System.out.println(e.getMessage());
-		}
+		content = filterHtml(content, cssRemoveContent);
 
 		if (imgs.size() > 0) {
 			back.setContent(CommandValue.getIDandTitleString(id, back.getTitle())
@@ -151,6 +150,46 @@ public class GetHtmlCss {
 			back.setContent(CommandValue.getIDandTitleString(id, back.getTitle()) + content.html());
 
 		return back;
+
+	}
+
+	public static Elements filterHtml(Elements e, String cssRemoveContent) {
+		// remove unwanted content
+		String[] listFilter;
+		try {
+			listFilter = cssRemoveContent.split(";");
+			for (String str : listFilter) {
+				if (!str.isEmpty()) {
+					if (isHtmlAttr(str)) {
+						String attrName = str.substring(str.indexOf("[") + 1, str.length() - 1);
+						e.select(str).removeAttr(attrName);
+					} else
+						e.select(str).remove();
+				}
+			}
+		} catch (Exception e1) {
+			System.out.println(e1.getMessage());
+		}
+		return e;
+	}
+
+	public static Document filterHtml(Document doc, String cssRemoveContent) {
+		String[] listFilter;
+		try {
+			listFilter = cssRemoveContent.split(";");
+			for (String str : listFilter) {
+				if (!str.isEmpty()) {
+					if (isHtmlAttr(str)) {
+						String attrName = str.substring(str.indexOf("[") + 1, str.length() - 1);
+						doc.select(str).removeAttr(attrName);
+					} else
+						doc.select(str).remove();
+				}
+			}
+		} catch (Exception e1) {
+			System.out.println(e1.getMessage());
+		}
+		return doc;
 
 	}
 

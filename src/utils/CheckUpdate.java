@@ -68,21 +68,21 @@ public class CheckUpdate {
 				current = Integer.parseInt(currentVersion[i]);
 				newVer = Integer.parseInt(newVersion[i]);
 				if (i == 0) {
-					tc += current * 100;
-					tn += newVer * 100;
+					tc += current * 10000;
+					tn += newVer * 10000;
 				} else if (i == 1) {
-					tc += current * 10;
-					tn += newVer * 10;
+					tc += current * 1000;
+					tn += newVer * 1000;
 				} else {
 					if (newVer > 10 && current > 10) {
 						tn += newVer;
 						tc += current;
 					} else if (newVer > 10) {
-						tn += newVer / 10;
-						tc += current;
-					} else if(current > 10){
 						tn += newVer;
-						tc += current / 10;
+						tc += current * 10;
+					} else if(current > 10){
+						tn += newVer * 10;
+						tc += current;
 					}
 					else
 					{

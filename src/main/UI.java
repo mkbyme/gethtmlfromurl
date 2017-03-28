@@ -31,6 +31,7 @@ import java.util.ArrayList;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
+import javax.net.ssl.SSLHandshakeException;
 import javax.swing.ImageIcon;
 import javax.swing.JButton;
 import javax.swing.JCheckBox;
@@ -175,18 +176,28 @@ public class UI {
 
 			}
 			// checking url path is former.
+			String urlCheck = u.toString();
 			try {
-				if (!u.toString().equalsIgnoreCase(GetHtmlCss.getRespondLocation(u.toString()))) {
-					JOptionPane.showMessageDialog(null,
-							"Đường dẫn bạn vừa nhập không hợp lệ\n Đường dẫn hợp lệ có dạng http://abc.xy/[../]ten-truyen/\nHãy thử lại");
-					return;
-				}
-			} catch (HeadlessException e) {
+				urlCheck = GetHtmlCss.getRespondLocation(u.toString());
+			} catch (SSLHandshakeException e) {
 				txtLog.append(e.getMessage());
-				e.printStackTrace();
+				txtLog.append("\n-----------------------------");
+				txtLog.append("\nChứng chỉ HOST " + u.getHost() + " chưa có.");
+				txtLog.append("\nĐã thêm vào danh sách cho phép.");
+				txtLog.append("\n-----------------------------");
+				txtLog.append("\nKHỞI ĐỘNG LẠI PHẦN MỀM ĐỂ THỰC THI.");
+				txtLog.append("\n-----------------------------");
+				txtLog.setCaretPosition(txtLog.getText().length());
+				return;
 			} catch (IOException e) {
 				txtLog.append(e.getMessage());
 				e.printStackTrace();
+			}
+
+			if (!u.toString().equalsIgnoreCase(urlCheck)) {
+				JOptionPane.showMessageDialog(null,
+						"Đường dẫn bạn vừa nhập không hợp lệ\n Đường dẫn hợp lệ có dạng http://abc.xy/[../]ten-truyen/\nHãy thử lại");
+				return;
 			}
 
 			JFileChooser jfc = new JFileChooser();
@@ -197,7 +208,7 @@ public class UI {
 
 			jfc.setDialogTitle("Chọn đường dẫn lưu tệp tin.");
 			try {
-				//handing path -> fileName
+				// handing path -> fileName
 				String fileName = u.getPath();
 				if (fileName.charAt(fileName.length() - 1) == '/')
 					fileName = fileName.substring(0, fileName.length() - 1);

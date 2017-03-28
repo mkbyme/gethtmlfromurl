@@ -33,7 +33,7 @@ public class CommandValue {
 	public static String releaseJSONLink = "https://sourceforge.net/projects/gethtmlfromurl/best_release.json";
 	public static String configDataPath = "ghfuConfig.data";
 	public static String appTitle = "GetTextFromHtml-V";
-	public static String appVersion = "1.2.7";
+	public static String appVersion = "1.3.1";
 
 	public static int TIME_OUT = 30;
 	public static int SLEEP_TIME = 25;
@@ -82,8 +82,8 @@ public class CommandValue {
 				+ "pt;}</style>";
 	}
 
-	public static String getHtmpCloseString() {
-		return HTML_ID_C;
+	public static String getHtmlCloseString() {
+		return HTML_C;
 	}
 
 	public static String getAnchorIDandTitle(int anchorID, String title) {

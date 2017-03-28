@@ -222,63 +222,52 @@ public class GetHtmlCsMix {
 
 		// get list img
 		Elements imgs = content.select("img");
-
+		int imgsSize = imgs.size();
 		htmlPage.children().stream().close();
 
 		int startPos = 0, lastPos = -1;
 
-		if (imgs.size() > 0) {
+		if (imgsSize > 0) {
 			sb.append(content.html());
 			for (int i = 0; i < imgs.size(); i++) {
 				lastPos = sb.indexOf("<img", startPos);
 				String strInsert = "<a target=\"_self\" class=\"chapter-img\" href=\""
-						+ imgs.get(i).attr("src").toString() + "\">" + "Xem ảnh " + (i + 1)
-						+ " của chương.</a><br/>";
+						+ imgs.get(i).attr("src").toString() + "\">" + "Xem ảnh " + (i + 1) + " của chương.</a><br/>";
 				if (lastPos > -1) {
 					sb.insert(lastPos, strInsert);
 				}
 				startPos = lastPos + strInsert.length() + 10;
 			}
 			// cast content modifired to Node
-			content.html(sb.toString());
+			htmlPage = Jsoup.parse(sb.toString());
 		}
 
 		// remove unwanted content
-		String[] listFilter;
-		try {
-			listFilter = cssRemoveContent.split(";");
-			for (String str : listFilter) {
-				if (!str.isEmpty()) {
-					if (GetHtmlCss.isHtmlAttr(str)) {
-						String attrName = str.substring(str.indexOf("[") + 1, str.length() - 1);
-						content.select(str).removeAttr(attrName);
-					} else
-						content.select(str).remove();
-				}
-			}
-		} catch (Exception e) {
-			System.out.println(e.getMessage());
-		}
-		sb = new StringBuilder();
-		sb.append(CommandValue.getIDandTitleString(id + 1, ""));
+		if (imgsSize > 0) {
+			htmlPage = GetHtmlCss.filterHtml(htmlPage, cssRemoveContent);
+			content = htmlPage.select("body").first().children();
+		} else
+			content = GetHtmlCss.filterHtml(content, cssRemoveContent);
 
+		sb = new StringBuilder();
 		StringBuilder sbTitle = new StringBuilder();
-		sbTitle.append(CommandValue.getAnchorIDandTitle(id + 1, "Page " + (id + 1)));
+		int spaceID = id * 250 + 5;// space for auto index
+		int i = 0;
 
 		if (imgs.size() > 0) {
 			sb.append("<p style=\"font-size:8pt\"><i>*Chương có nội dung hình ảnh</t></p>");
 		}
-		int spaceID = id * 250 + 5;// space for auto index
-		int i = 0;
+
 		for (Iterator<Element> iterator = content.iterator(); iterator.hasNext();) {
 			Element element = iterator.next();
-			String title = CommandValue.getAnchorIDandTitle(spaceID, "Page " + (id + 1) + "-#" + ++i);
+			String title = CommandValue.getAnchorIDandTitle(spaceID,
+					"Page " + (id + 1) + "#" + ++i);
 			sbTitle.append(title);
-			sb.append(CommandValue.getIDandTitleString(spaceID, "Page " + (id + 1) + "-#" + i));
+			sb.append(CommandValue.getIDandTitleString(spaceID, "Page " + (id + 1) + "#" + i));
 			sb.append(element.html());
 			spaceID++;
-
 		}
+
 		back.setTitle(sbTitle.toString());
 		back.setContent(sb.toString());
 

@@ -73,7 +73,7 @@ public class Info extends JDialog {
 				if (netInfo != "")
 				{
 					txtInfo.setText(netInfo);
-					txtInfo.setCaretPosition(2300);
+					txtInfo.setCaretPosition(2000);
 				}
 			}
 		});

@@ -209,7 +209,7 @@ public class TAuto implements Runnable {
 			log.setCaretPosition(log.getDocument().getLength());
 
 			// truyencv.com
-			if (p.getPageCode().contains("truyencv.com")) {
+			if (p.getPageCode().equalsIgnoreCase("truyencv.com")) {
 				listChapter.addAll(GetHtmlCsMix.getListChaptersOnPageTruyenCV(txtUrl, p.getCssQueryGetListChapter()));
 				return 0;
 			}
@@ -399,12 +399,12 @@ public class TAuto implements Runnable {
 							}
 							if (!fileName.contains(".txt"))
 								for (String line : lines) {
-									writter.write(line);
+									writter.write(line + lineBreak);
 								}
 							else
 								for (String line : lines) {
 									// line break
-									line = line.replaceAll("<\\/h\\d>|<br\\/?\\s?>|<\\/?p>", lineBreak);
+									line = line.replaceAll("<\\/?(?:h|br|p)[^>]*>", lineBreak);
 									// remove tag
 									line = line.replaceAll("<[^>]*>", "");
 									line = line.replace("&nbsp;", "");
@@ -415,8 +415,8 @@ public class TAuto implements Runnable {
 					} catch (IOException x) {
 						System.err.println(x);
 					}
-
-					writter.write(CommandValue.getHtmpCloseString());
+					if (!fileName.contains(".txt"))
+						writter.write(CommandValue.getHtmlCloseString());
 					writter.close();
 
 					log.append("Đã ghi ra tệp");

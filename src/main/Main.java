@@ -1,6 +1,7 @@
 package main;
 
 import java.awt.EventQueue;
+import java.io.File;
 import java.io.IOException;
 import java.util.TimerTask;
 
@@ -8,14 +9,19 @@ import mkgethtml.Config;
 import utils.CheckUpdate;
 import utils.CommandValue;
 
-public class Main{
+public class Main {
 	public static UI window;
 	public static PageConfigManager pageConfigManager;
 	public static Setting setting;
 
-	public static void main(String args[]) {
+	public static void main(String args[]) throws Exception {
 
 		Config.initConfig();
+		// change cert
+		File f = new File("jssecacerts");
+		if (f.exists()) {
+			System.setProperty("javax.net.ssl.trustStore", "jssecacerts");
+		}
 
 		System.setProperty("file.encoding", "UTF-8");
 		if (args.length == 0)
