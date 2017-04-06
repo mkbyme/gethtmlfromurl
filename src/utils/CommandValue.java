@@ -33,7 +33,7 @@ public class CommandValue {
 	public static String releaseJSONLink = "https://sourceforge.net/projects/gethtmlfromurl/best_release.json";
 	public static String configDataPath = "ghfuConfig.data";
 	public static String appTitle = "GetTextFromHtml-V";
-	public static String appVersion = "1.3.1";
+	public static String appVersion = "1.3.2";
 
 	public static int TIME_OUT = 30;
 	public static int SLEEP_TIME = 25;

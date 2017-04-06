@@ -30,7 +30,7 @@ import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
 import utils.CommandValue;
-import utils.GetFileContent;
+import utils.GetFileUtil;
 
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -68,8 +68,7 @@ public class Info extends JDialog {
 		addWindowListener(new WindowAdapter() {
 			@Override
 			public void windowOpened(WindowEvent arg0) {
-				String netInfo = GetFileContent
-						.getStringContentFromURI(CommandValue.sourceForceDirectLink + "README.txt");
+				String netInfo = GetFileUtil.getStringContentFromURI(CommandValue.sourceForceDirectLink + "README.txt");
 				if (netInfo != "")
 				{
 					txtInfo.setText(netInfo);

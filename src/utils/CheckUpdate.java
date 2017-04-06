@@ -15,9 +15,6 @@ import java.util.Date;
 
 import javax.swing.JLabel;
 
-import org.json.JSONException;
-import org.json.JSONObject;
-
 import mkgethtml.Config;
 
 public class CheckUpdate {
@@ -46,60 +43,57 @@ public class CheckUpdate {
 	}
 
 	public Boolean isAppUpdate() {
-		String releaseStr = GetFileContent.getStringContentFromURI(CommandValue.releaseJSONLink);
-		// parse JSON, check app update
+		String updateString = GetFileUtil.getStringContentFromURI(CommandValue.sourceForceDirectLink + "UPDATE.txt");
+		String updates[] = updateString.split(";");
+		updates[2] = updates[2].replace("\r\n", "");
+
+		// setup value for download and show
+		jarName = "GetTextFromHtml-V" + updates[0] + ".jar";
+
+		fileSize = updates[2];
 		try {
-			JSONObject jsonO = new JSONObject(releaseStr).getJSONObject("release");
+			date = new SimpleDateFormat("yyyy/MM/dd").parse(updates[1]);
+		} catch (ParseException e) {
+		}
 
-			// setup value for download and show
-			jarName = jsonO.getString("filename").substring(1);
-			long fileSizeLong = jsonO.getLong("bytes");
-			fileSize = (fileSizeLong / 1024) + " Kbs";
-			date = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss").parse(jsonO.getString("date"));
-			fileToDownload = CommandValue.sourceForceDirectLink + jarName;
+		fileToDownload = CommandValue.sourceForceDirectLink + jarName;
 
-			String[] newVersion = jarName.replaceAll("[^\\.\\d]", "").split("\\.");
-			String[] currentVersion = CommandValue.appVersion.split("\\.");
+		String[] newVersion = updates[0].split("\\.");
+		String[] currentVersion = CommandValue.appVersion.split("\\.");
 
-			// compare Version
-			int current, newVer;
-			int tc = 0, tn = 0;
-			for (int i = 0; i < currentVersion.length; i++) {
-				current = Integer.parseInt(currentVersion[i]);
-				newVer = Integer.parseInt(newVersion[i]);
-				if (i == 0) {
-					tc += current * 10000;
-					tn += newVer * 10000;
-				} else if (i == 1) {
-					tc += current * 1000;
-					tn += newVer * 1000;
+		// compare Version
+		int current, newVer;
+		int tc = 0, tn = 0;
+		for (int i = 0; i < currentVersion.length; i++) {
+			current = Integer.parseInt(currentVersion[i]);
+			newVer = Integer.parseInt(newVersion[i]);
+			if (i == 0) {
+				tc += current * 10000;
+				tn += newVer * 10000;
+			} else if (i == 1) {
+				tc += current * 1000;
+				tn += newVer * 1000;
+			} else {
+				if (newVer > 10 && current > 10) {
+					tn += newVer;
+					tc += current;
+				} else if (newVer > 10) {
+					tn += newVer;
+					tc += current * 10;
+				} else if (current > 10) {
+					tn += newVer * 10;
+					tc += current;
 				} else {
-					if (newVer > 10 && current > 10) {
-						tn += newVer;
-						tc += current;
-					} else if (newVer > 10) {
-						tn += newVer;
-						tc += current * 10;
-					} else if(current > 10){
-						tn += newVer * 10;
-						tc += current;
-					}
-					else
-					{
-						tn += newVer;
-						tc += current;
-					}
-
+					tn += newVer;
+					tc += current;
 				}
 
 			}
-			if (tn > tc) {
-				message = GetFileContent.getStringContentFromURI(CommandValue.sourceForceDirectLink + "NEWS.txt");
-				return false;
-			}
 
-		} catch (JSONException | ParseException e) {
-			e.printStackTrace();
+		}
+		if (tn > tc) {
+			message = GetFileUtil.getStringContentFromURI(CommandValue.sourceForceDirectLink + "NEWS.txt");
+			return false;
 		}
 
 		return true;
@@ -115,7 +109,7 @@ public class CheckUpdate {
 				jarName = CommandValue.getAppJARFile().getName();
 				fileToDownload = CommandValue.sourceForceDirectLink + CommandValue.configDataPath;
 				fileSize = (onlineLength / 1024) + " Kbs";
-				message = GetFileContent.getStringContentFromURI(CommandValue.sourceForceDirectLink + "NEWSHOST.txt");
+				message = GetFileUtil.getStringContentFromURI(CommandValue.sourceForceDirectLink + "NEWSHOST.txt");
 
 				return false;
 			}
@@ -243,4 +237,5 @@ public class CheckUpdate {
 	public void setFileDownloadLink(String link) {
 		fileToDownload = link;
 	}
+
 }
