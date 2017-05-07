@@ -7,7 +7,7 @@ import java.util.TimerTask;
 
 import mkgethtml.Config;
 import utils.CheckUpdate;
-import utils.CommandValue;
+import utils.CommonValue;
 
 public class Main {
 	public static UI window;
@@ -41,8 +41,6 @@ public class Main {
 
 									pageConfigManager = new PageConfigManager();
 									setting = new Setting();
-									// delete on exist of CheckUpdate;
-									CheckUpdate.deleteOldVersion();
 
 									ss.setStatus("Kiểm tra cập nhật...");
 									// check and not show frameUpdate
@@ -58,7 +56,7 @@ public class Main {
 											ss.setVisible(false);
 
 											frameUpdate = new Update(
-													"Cập nhật phần mềm - Hiện tại: " + CommandValue.appVersion
+													"Cập nhật phần mềm - Hiện tại: " + CommonValue.appVersion
 															+ ", Mới nhất: " + c.jarName.replaceAll("[^\\.\\d]", ""),
 													c.message, "Cập Nhật", "Bỏ Qua", c);
 
@@ -106,5 +104,7 @@ public class Main {
 				}
 			}
 		}
+		// delete on exist of CheckUpdate;
+		CheckUpdate.deleteOldVersion();
 	}
 }

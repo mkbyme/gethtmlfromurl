@@ -3,14 +3,14 @@ package thread;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
+import java.nio.charset.Charset;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-import mkgethtml.Config;
 import mkgethtml.GetHtmlCsMix;
 import mkgethtml.GetHtmlCss;
 import models.Chapter;
-import utils.CommandValue;
+import utils.CommonValue;
 
 /**
  * @author Adminz
@@ -48,9 +48,10 @@ public class MutilDownload implements Runnable {
 		pIndex = Paths.get(tAuto.storyTempFolder, "INDEX" + threadID + ".txt");
 		try {
 			oswHead = new OutputStreamWriter(new FileOutputStream(pHead.toString(), true),
-					Config.get("ENCODING").toString());
+					Charset.forName(tAuto.encoding));
 			oswContent = new OutputStreamWriter(new FileOutputStream(pContent.toString(), true),
-					Config.get("ENCODING").toString());
+					Charset.forName(tAuto.encoding));
+
 			oswIndex = new OutputStreamWriter(new FileOutputStream(pIndex.toFile(), false));
 		} catch (IOException e) {
 			e.printStackTrace();
@@ -87,7 +88,7 @@ public class MutilDownload implements Runnable {
 					if (isForumType)
 						oswHead.write(c.getTitle());
 					else
-						oswHead.write(CommandValue.getAnchorIDandTitle(i, c.getTitle()));
+						oswHead.write(CommonValue.getAnchorIDandTitle(i, c.getTitle()));
 				}
 
 				oswContent.write(c.getContent());
@@ -97,7 +98,7 @@ public class MutilDownload implements Runnable {
 				oswIndex.close();
 
 				tAuto.updateUICount(c.getTitle(), threadID, i);
-				Thread.sleep(CommandValue.SLEEP_TIME);
+				Thread.sleep(CommonValue.SLEEP_TIME);
 
 			}
 		} catch (IOException | InterruptedException e) {

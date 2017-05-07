@@ -31,7 +31,8 @@ import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
 import mkgethtml.Config;
-import utils.CommandValue;
+import mkgethtml.Enumeration.EnumConfigKey;
+import utils.CommonValue;
 
 public class CopyRightInfo extends JFrame {
 
@@ -87,18 +88,18 @@ public class CopyRightInfo extends JFrame {
 			// TODO Auto-generated catch block
 			e2.printStackTrace();
 		}
-		Locale.setDefault(new Locale(Config.get("LANGUAGE").toString()));
+		Locale.setDefault(new Locale(Config.get(EnumConfigKey.LANGUAGE).toString()));
 		addWindowListener(new WindowAdapter() {
 			@Override
 			public void windowOpened(WindowEvent arg0) {
 
-				txtEbookCreator.setText(Config.get("EBOOKCREATOR").toString());
-				txtConverter.setText(Config.get("CONVERTER").toString());
-				txtSource.setText(Config.get("SOURCE").toString());
-				txtAuthor.setText(Config.get("AUTHOR").toString());
-				txtName.setText(Config.get("EBOOKNAME").toString());
-				txtStatus.setText(Config.get("STATUS").toString());
-				txtInfo.setText(Config.get("INFO").toString());
+				txtEbookCreator.setText(Config.get(EnumConfigKey.EBOOKCREATOR).toString());
+				txtConverter.setText(Config.get(EnumConfigKey.CONVERTER).toString());
+				txtSource.setText(Config.get(EnumConfigKey.SOURCE).toString());
+				txtAuthor.setText(Config.get(EnumConfigKey.AUTHOR).toString());
+				txtName.setText(Config.get(EnumConfigKey.EBOOKNAME).toString());
+				txtStatus.setText(Config.get(EnumConfigKey.STATUS).toString());
+				txtInfo.setText(Config.get(EnumConfigKey.INFO).toString());
 
 				txtEbookCreator.setFocusable(true);
 			}
@@ -153,31 +154,31 @@ public class CopyRightInfo extends JFrame {
 		btnDownload.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent e) {
 
-				ebookInfo = CommandValue.getEbookInfoOpen();
+				ebookInfo = CommonValue.getEbookInfoOpen();
 
 				if (!txtEbookCreator.getText().isEmpty()) {
-					ebookInfo += CommandValue.getEbookCreatorHTML(txtEbookCreator.getText());
+					ebookInfo += CommonValue.getEbookCreatorHTML(txtEbookCreator.getText());
 				}
 				if (!txtConverter.getText().isEmpty()) {
-					ebookInfo += CommandValue.getEbookConverterHTML(txtConverter.getText());
+					ebookInfo += CommonValue.getEbookConverterHTML(txtConverter.getText());
 				}
 				if (!txtSource.getText().isEmpty()) {
-					ebookInfo += CommandValue.getEbookSourceHTML(txtSource.getText());
+					ebookInfo += CommonValue.getEbookSourceHTML(txtSource.getText());
 				}
 				if (!txtAuthor.getText().isEmpty()) {
-					ebookInfo += CommandValue.getEbookAuthorHTML(txtAuthor.getText());
+					ebookInfo += CommonValue.getEbookAuthorHTML(txtAuthor.getText());
 				}
 				if (!txtName.getText().isEmpty()) {
-					ebookInfo += CommandValue.getEbookStoryNameHTML(txtName.getText());
+					ebookInfo += CommonValue.getEbookStoryNameHTML(txtName.getText());
 				}
 				if (!txtStatus.getText().isEmpty()) {
-					ebookInfo += CommandValue.getEbookStatusHTML(txtStatus.getText());
+					ebookInfo += CommonValue.getEbookStatusHTML(txtStatus.getText());
 				}
 				if (!txtInfo.getText().isEmpty()) {
-					ebookInfo += CommandValue.getEbookDescriptionHTML(txtInfo.getText());
+					ebookInfo += CommonValue.getEbookDescriptionHTML(txtInfo.getText());
 				}
 
-				ebookInfo += CommandValue.getEbookInfoClose();
+				ebookInfo += CommonValue.getEbookInfoClose();
 				setVisible(false);
 				btnDownloadInit.doClick();
 			}
@@ -187,13 +188,13 @@ public class CopyRightInfo extends JFrame {
 				ResourceBundle.getBundle("main.messages").getString("CopyRightInfo.btnSave.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		btnSave.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent arg0) {
-				Config.put("EBOOKCREATOR", txtEbookCreator.getText());
-				Config.put("CONVERTER", txtConverter.getText());
-				Config.put("SOURCE", txtSource.getText());
-				Config.put("AUTHOR", txtAuthor.getText());
-				Config.put("EBOOKNAME", txtName.getText());
-				Config.put("STATUS", txtStatus.getText());
-				Config.put("INFO", txtInfo.getText());
+				Config.put(EnumConfigKey.EBOOKCREATOR,txtEbookCreator.getText());
+				Config.put(EnumConfigKey.CONVERTER,txtConverter.getText());
+				Config.put(EnumConfigKey.SOURCE,txtSource.getText());
+				Config.put(EnumConfigKey.AUTHOR,txtAuthor.getText());
+				Config.put(EnumConfigKey.EBOOKNAME,txtName.getText());
+				Config.put(EnumConfigKey.STATUS,txtStatus.getText());
+				Config.put(EnumConfigKey.INFO,txtInfo.getText());
 				Config.saveConfig();
 
 				btnDownload.doClick();

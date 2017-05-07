@@ -22,11 +22,9 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 import models.Chapter;
-import utils.CommandValue;
+import utils.CommonValue;
 
 public class GetHtmlCsMix {
-
-	private static String userAgent = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36";
 
 	/**
 	 * Use for host truyencv.com only
@@ -42,7 +40,7 @@ public class GetHtmlCsMix {
 
 		ArrayList<String> listChapter = new ArrayList<>();
 		try {
-			htmlPage = Jsoup.connect(url).userAgent(userAgent).timeout(CommandValue.TIME_OUT * 1000).get();
+			htmlPage = Jsoup.connect(url).userAgent(CommonValue.USER_AGENT).timeout(CommonValue.TIME_OUT * 1000).get();
 		} catch (Exception e) {
 			return listChapter;
 		}
@@ -81,7 +79,7 @@ public class GetHtmlCsMix {
 		Document htmlPage = null;
 
 		try {
-			htmlPage = Jsoup.connect(chapterUrl).userAgent(userAgent).timeout(CommandValue.TIME_OUT * 1000).get();
+			htmlPage = Jsoup.connect(chapterUrl).userAgent(CommonValue.USER_AGENT).timeout(CommonValue.TIME_OUT * 1000).get();
 		} catch (Exception e) {
 			return back;
 		}
@@ -98,7 +96,7 @@ public class GetHtmlCsMix {
 		time = time.replaceAll("[\\-\\:\\s\\\"]", "");
 		String urlParam = "http://sstruyen.com/doc-truyen/index.php?ajax=ct&id=" + chapterID + "&t=" + time;
 		try {
-			content = Jsoup.connect(urlParam).userAgent(userAgent).get().getAllElements();
+			content = Jsoup.connect(urlParam).userAgent(CommonValue.USER_AGENT).get().getAllElements();
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
@@ -126,19 +124,19 @@ public class GetHtmlCsMix {
 
 		if (isEnableChapterSignal) {
 			if (htmlPage.select(cssSelecTitle).size() == 0)
-				back.setTitle(CommandValue.getChapterNameWithSignal(id + 1, ""));
+				back.setTitle(CommonValue.getChapterNameWithSignal(id + 1, ""));
 			else
-				back.setTitle(CommandValue.getChapterNameWithSignal(id + 1,
+				back.setTitle(CommonValue.getChapterNameWithSignal(id + 1,
 						htmlPage.select(cssSelecTitle).first().text().trim()));
 		} else if (!htmlPage.select(cssSelecTitle).isEmpty())
 			back.setTitle(htmlPage.select(cssSelecTitle).first().text().trim());
 		else
 			back.setTitle("");
 
-		back.setContent(CommandValue.getIDandTitleString(id, back.getTitle()) + sb.toString());
+		back.setContent(CommonValue.getIDandTitleString(id, back.getTitle()) + sb.toString());
 
 		if (imgs.size() > 0) {
-			back.setContent(CommandValue.getIDandTitleString(id, back.getTitle())
+			back.setContent(CommonValue.getIDandTitleString(id, back.getTitle())
 					+ "<p style=\"font-size:8pt\"><i>*Chương có nội dung hình ảnh</t></p>" + sb.toString());
 		}
 
@@ -156,7 +154,7 @@ public class GetHtmlCsMix {
 		conn.setDoOutput(true);
 		conn.setInstanceFollowRedirects(false);
 		conn.setRequestMethod("POST");
-		conn.setRequestProperty("User-Agent", userAgent);
+		conn.setRequestProperty("User-Agent", CommonValue.USER_AGENT);
 
 		if (requestHeaders != null) {
 			for (String key : requestHeaders.keySet()) {
@@ -208,7 +206,7 @@ public class GetHtmlCsMix {
 			htmlPage = Jsoup.connect(chapterUrl)
 					.userAgent(
 							"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
-					.timeout(CommandValue.TIME_OUT * 1000).get();
+					.timeout(CommonValue.TIME_OUT * 1000).get();
 		} catch (Exception e) {
 			return back;
 		}
@@ -260,10 +258,10 @@ public class GetHtmlCsMix {
 
 		for (Iterator<Element> iterator = content.iterator(); iterator.hasNext();) {
 			Element element = iterator.next();
-			String title = CommandValue.getAnchorIDandTitle(spaceID,
+			String title = CommonValue.getAnchorIDandTitle(spaceID,
 					"Page " + (id + 1) + "#" + ++i);
 			sbTitle.append(title);
-			sb.append(CommandValue.getIDandTitleString(spaceID, "Page " + (id + 1) + "#" + i));
+			sb.append(CommonValue.getIDandTitleString(spaceID, "Page " + (id + 1) + "#" + i));
 			sb.append(element.html());
 			spaceID++;
 		}
@@ -284,9 +282,9 @@ public class GetHtmlCsMix {
 		lblStatus.setText("Leeching total page on forum...");
 
 		// handing totalPageCss
-		if (totalPageCss.contains("$")) {
-			totalPageCss = cssDivListChapter.substring(0, cssDivListChapter.indexOf("$"));
-			totalPageRegex = cssDivListChapter.substring(cssDivListChapter.indexOf("$") + 1);
+		if (totalPageCss.contains(";")) {
+			totalPageCss = cssDivListChapter.substring(0, cssDivListChapter.indexOf(";"));
+			totalPageRegex = cssDivListChapter.substring(cssDivListChapter.indexOf(";") + 1);
 		}
 		int totalPageInt = 1;
 
@@ -302,8 +300,8 @@ public class GetHtmlCsMix {
 				txtLog.append("Total Page: " + totalPageInt + "\r\n");
 				txtLog.append("Add link : " + txtUrl + "\r\n");
 
-				if (pagingPattern.contains("$"))
-					pageingPatternTmp = pagingPattern.substring(0, pagingPattern.indexOf("$"));
+				if (pagingPattern.contains(";"))
+					pageingPatternTmp = pagingPattern.substring(0, pagingPattern.indexOf(";"));
 
 				// add link eachpage.
 				listChapter.appendChild(docHTML.createElement("a").attr("href", txtUrl));

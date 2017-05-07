@@ -4,6 +4,7 @@ import java.awt.HeadlessException;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.net.HttpURLConnection;
 import java.net.URL;
 import java.nio.channels.Channels;
 import java.nio.channels.ReadableByteChannel;
@@ -16,6 +17,7 @@ import java.util.Date;
 import javax.swing.JLabel;
 
 import mkgethtml.Config;
+import mkgethtml.Enumeration.EnumConfigKey;
 
 public class CheckUpdate {
 	String fileToDownload = "";
@@ -33,17 +35,28 @@ public class CheckUpdate {
 	 * @return true - all are update * @throws IOException
 	 */
 	public Boolean isUpdated() throws IOException {
-		// check app first
-		isAppUpdated = isAppUpdate();
-		// if app is update to date -> check config
-		if (isAppUpdated)
-			isConfigUpdated = isConfigFileUpdate();
+		Boolean bValue = checkNetworking();
+		//if not has network skip
+		if (!bValue) {
+			bValue = true;
+			isAppUpdated  = isConfigUpdated = true;
+		}
+		// check network connection is working
+		else if (bValue) {
+			// check app first
+			isAppUpdated = isAppUpdate();
+			// if app is update to date -> check config
+			if (isAppUpdated)
+				isConfigUpdated = isConfigFileUpdate();
 
-		return isAppUpdated & isConfigUpdated;
+			bValue = isAppUpdated & isConfigUpdated;
+		}
+		return bValue;
+
 	}
 
 	public Boolean isAppUpdate() {
-		String updateString = GetFileUtil.getStringContentFromURI(CommandValue.sourceForceDirectLink + "UPDATE.txt");
+		String updateString = GetFileUtil.getStringContentFromURI(CommonValue.sourceForceDirectLink + "UPDATE.txt");
 		String updates[] = updateString.split(";");
 		updates[2] = updates[2].replace("\r\n", "");
 
@@ -54,12 +67,13 @@ public class CheckUpdate {
 		try {
 			date = new SimpleDateFormat("yyyy/MM/dd").parse(updates[1]);
 		} catch (ParseException e) {
+			CommonExceptionHandle.HandleException(e, "Chuyển đổi ngày giờ từ file cập nhật bị lỗi");
 		}
 
-		fileToDownload = CommandValue.sourceForceDirectLink + jarName;
+		fileToDownload = CommonValue.sourceForceDirectLink + jarName;
 
 		String[] newVersion = updates[0].split("\\.");
-		String[] currentVersion = CommandValue.appVersion.split("\\.");
+		String[] currentVersion = CommonValue.appVersion.split("\\.");
 
 		// compare Version
 		int current, newVer;
@@ -92,7 +106,7 @@ public class CheckUpdate {
 
 		}
 		if (tn > tc) {
-			message = GetFileUtil.getStringContentFromURI(CommandValue.sourceForceDirectLink + "NEWS.txt");
+			message = GetFileUtil.getStringContentFromURI(CommonValue.sourceForceDirectLink + "NEWS.txt");
 			return false;
 		}
 
@@ -101,15 +115,15 @@ public class CheckUpdate {
 
 	public Boolean isConfigFileUpdate() {
 		try {
-			File currentConfigFile = new File(CommandValue.configDataPath);
-			URL url = new URL(CommandValue.getDownloadLinkConfigFile());
+			File currentConfigFile = new File(CommonValue.configDataPath);
+			URL url = new URL(CommonValue.getDownloadLinkConfigFile());
 			long onlineLength = url.openConnection().getContentLengthLong();
 			if (currentConfigFile.length() < onlineLength) {
 				// setup value for download and show
-				jarName = CommandValue.getAppJARFile().getName();
-				fileToDownload = CommandValue.sourceForceDirectLink + CommandValue.configDataPath;
+				jarName = CommonValue.getAppJARFile().getName();
+				fileToDownload = CommonValue.sourceForceDirectLink + CommonValue.configDataPath;
 				fileSize = (onlineLength / 1024) + " Kbs";
-				message = GetFileUtil.getStringContentFromURI(CommandValue.sourceForceDirectLink + "NEWSHOST.txt");
+				message = GetFileUtil.getStringContentFromURI(CommonValue.sourceForceDirectLink + "NEWSHOST.txt");
 
 				return false;
 			}
@@ -117,6 +131,7 @@ public class CheckUpdate {
 
 		IOException e) {
 			e.printStackTrace();
+			CommonExceptionHandle.HandleException(e, "Kiểm tra cập nhật config file bị lỗi");
 		}
 		return true;
 	}
@@ -141,9 +156,9 @@ public class CheckUpdate {
 
 					// config file
 					lblStatus.setText("Downloading config file: ghfuConfig.data");
-					u = new URL(CommandValue.sourceForceDirectLink + "ghfuConfig.data");
+					u = new URL(CommonValue.sourceForceDirectLink + "ghfuConfig.data");
 					rbc = Channels.newChannel(u.openStream());
-					fos = new FileOutputStream(CommandValue.configDataPath);
+					fos = new FileOutputStream(CommonValue.configDataPath);
 					fos.getChannel().transferFrom(rbc, 0, Long.MAX_VALUE);
 
 					fos.close();
@@ -161,6 +176,7 @@ public class CheckUpdate {
 
 				} catch (HeadlessException | IOException | InterruptedException e) {
 					e.printStackTrace();
+					CommonExceptionHandle.HandleException(e, "Cập nhật app bị lỗi, kiểm tra mạng của bạn");
 				}
 			}
 		});
@@ -175,10 +191,10 @@ public class CheckUpdate {
 				try {
 					lblStatus.setText("Starting update config...");
 
-					URL u = new URL(CommandValue.sourceForceDirectLink + "ghfuConfig.data");
+					URL u = new URL(CommonValue.sourceForceDirectLink + "ghfuConfig.data");
 					lblStatus.setText("Downloading config file: ghfuConfig.data");
 					ReadableByteChannel rbc = Channels.newChannel(u.openStream());
-					FileOutputStream fos = new FileOutputStream(CommandValue.configDataPath);
+					FileOutputStream fos = new FileOutputStream(CommonValue.configDataPath);
 					fos.getChannel().transferFrom(rbc, 0, Long.MAX_VALUE);
 					fos.close();
 					lblStatus.setText("Downloading config file ghfuConfig.data complete");
@@ -191,7 +207,7 @@ public class CheckUpdate {
 
 					// restart app
 					// java.awt.Desktop.getDesktop().open(new File(jarName));
-					java.awt.Desktop.getDesktop().open(CommandValue.getAppJARFile());
+					java.awt.Desktop.getDesktop().open(CommonValue.getAppJARFile());
 
 					System.exit(0);
 
@@ -204,7 +220,7 @@ public class CheckUpdate {
 	}
 
 	void deleteOnStart() throws IOException {
-		Config.put("DELETE_ON_EXIST", CommandValue.getAppJARFile().getName());
+		Config.put(mkgethtml.Enumeration.EnumConfigKey.DELETE_ON_EXIST, CommonValue.getAppJARFile().getName());
 		Config.saveConfig();
 
 		java.awt.Desktop.getDesktop().open(new File(jarName));
@@ -212,18 +228,20 @@ public class CheckUpdate {
 	}
 
 	public static void deleteOldVersion() {
-		Object lastVersionJarPathO = Config.get("DELETE_ON_EXIST");
+		Object lastVersionJarPathO = Config.get(EnumConfigKey.DELETE_ON_EXIST);
 		if (lastVersionJarPathO != null) {
 			String lastVersionJarPath = lastVersionJarPathO.toString();
 			try {
 				Files.deleteIfExists(Paths.get(lastVersionJarPath));
-				Config.remove("DELETE_ON_EXIST");
+				Config.remove(EnumConfigKey.DELETE_ON_EXIST);
 				Config.saveConfig();
+
 			} catch (Exception e) {
 				try {
-					Thread.sleep(3000);
+
+					Thread.sleep(1000);
 					Files.deleteIfExists(Paths.get(lastVersionJarPath));
-					Config.remove("DELETE_ON_EXIST");
+					Config.remove(EnumConfigKey.DELETE_ON_EXIST);
 					Config.saveConfig();
 				} catch (InterruptedException | IOException e2) {
 					e2.printStackTrace();
@@ -236,6 +254,20 @@ public class CheckUpdate {
 
 	public void setFileDownloadLink(String link) {
 		fileToDownload = link;
+	}
+
+	Boolean checkNetworking() {
+		HttpURLConnection conn;
+		try {
+			conn = (HttpURLConnection) new URL("http://google.com").openConnection();
+			conn.setConnectTimeout(3000);
+			conn.connect();
+			conn.disconnect();
+			return true;
+		} catch (IOException e) {
+			return false;
+		}
+
 	}
 
 }

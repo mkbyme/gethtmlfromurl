@@ -1,15 +1,17 @@
 package mkgethtml;
 
 import java.io.File;
+import java.io.FileNotFoundException;
 import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import mkgethtml.Enumeration.EnumConfigKey;
 import models.PageConfig;
-import utils.CommandValue;
+import utils.CommonValue;
 
 public class Config {
-	private static HashMap<String, Object> configData = new HashMap<>();
+	private static HashMap<Enumeration.EnumConfigKey, Object> configData = new HashMap<>();
 	private static ArrayList<PageConfig> listPageConfig;
 
 	/**
@@ -32,7 +34,7 @@ public class Config {
 		if (listPageConfig.contains(new PageConfig(pageCode))) {
 			listPageConfig.remove(new PageConfig(pageCode));
 
-			configData.put("DATASITE", listPageConfig);
+			configData.put(EnumConfigKey.DATASITE, listPageConfig);
 			saveConfig();
 		}
 	}
@@ -40,15 +42,15 @@ public class Config {
 	public static void add(PageConfig p) {
 		listPageConfig.add(p);
 
-		configData.put("DATASITE", listPageConfig);
+		configData.put(EnumConfigKey.DATASITE, listPageConfig);
 		saveConfig();
 	}
 
-	public static void edit(PageConfig replace,PageConfig replacement) {
+	public static void edit(PageConfig replace, PageConfig replacement) {
 		if (listPageConfig.contains(replace)) {
 			listPageConfig.set(listPageConfig.indexOf(replace), replacement);
 
-			configData.put("DATASITE", listPageConfig);
+			configData.put(EnumConfigKey.DATASITE, listPageConfig);
 			saveConfig();
 		}
 	}
@@ -86,7 +88,7 @@ public class Config {
 	 * @param key
 	 * @param value
 	 */
-	public static void put(String key, Object value) {
+	public static void put(Enumeration.EnumConfigKey key, Object value) {
 		configData.put(key, value);
 	}
 
@@ -96,7 +98,7 @@ public class Config {
 	 * @param key
 	 * @return
 	 */
-	public static Object get(String key) {
+	public static Object get(Enumeration.EnumConfigKey key) {
 		return getConfig().get(key);
 	}
 
@@ -105,28 +107,34 @@ public class Config {
 	 * 
 	 * @param key
 	 */
-	public static void remove(String key) {
+	public static void remove(Enumeration.EnumConfigKey key) {
 		if (configData != null)
 			configData.remove(key);
 	}
 
 	public static void saveConfig() {
-		File f = new File(CommandValue.configDataPath);
+		File f = new File(CommonValue.configDataPath);
 		try {
 			if (!f.exists()) {
 				f.createNewFile();
 			}
-			XMLParse.saveConfig(CommandValue.configDataPath, configData);
+			XMLParse.saveConfig(CommonValue.configDataPath, configData);
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
 	}
 
 	@SuppressWarnings("unchecked")
-	private static HashMap<String, Object> getConfig() {
+	private static HashMap<Enumeration.EnumConfigKey, Object> getConfig() {
 		if (configData.isEmpty()) {
-			configData = (HashMap<String, Object>) XMLParse.loadConfig(CommandValue.configDataPath);
-			listPageConfig = (ArrayList<PageConfig>) getConfig().get("DATASITE");
+			try {
+				configData = (HashMap<Enumeration.EnumConfigKey, Object>) XMLParse
+						.loadConfig(CommonValue.configDataPath);
+			} catch (FileNotFoundException e) {
+				e.printStackTrace();
+			}
+			listPageConfig = (ArrayList<PageConfig>) getConfig().get(EnumConfigKey.DATASITE);
+
 		}
 
 		return configData;
@@ -138,33 +146,35 @@ public class Config {
 	 * @return
 	 */
 	public static void initConfig() {
-		File f = new File(CommandValue.configDataPath);
+		File f = new File(CommonValue.configDataPath);
 		if (!f.exists()) {
 			createDefaultConfig();
 		}
 
 		getConfig();
 
-		CommandValue.initValue();
+		CommonValue.initValue();
 	}
 
-	static HashMap<String, Object> createDefaultConfig() {
-		HashMap<String, Object> config = new HashMap<>();
-		File f = new File(CommandValue.configDataPath);
+	static HashMap<Enumeration.EnumConfigKey, Object> createDefaultConfig() {
+		HashMap<Enumeration.EnumConfigKey, Object> config = new HashMap<>();
+		File f = new File(CommonValue.configDataPath);
 
 		try {
 			f.createNewFile();
-			config.put("ENCODING", "UTF-8");
-			config.put("LANGUAGE", "vi");
-			config.put("MAXCONNECTION", 4);
-			config.put("EBOOKCREATOR", "mkbyme");
-			config.put("CONVERTER", "");
-			config.put("SOURCE", "");
-			config.put("AUTHOR", "");
-			config.put("EBOOKNAME", "");
-			config.put("STATUS", "");
-			config.put("INFO", "<br/>Created Tools:<a href =\"https://sourceforge.net/projects/gethtmlfromurl/\"> "
-					+ CommandValue.getAppName() + "</a>");
+			// config.put("ENCODING", "UTF-8");
+			config.put(EnumConfigKey.LANGUAGE, "vi");
+			config.put(EnumConfigKey.MAXCONNECTION, 4);
+			config.put(EnumConfigKey.EBOOKCREATOR, "mkbyme");
+			config.put(EnumConfigKey.CONVERTER, "");
+			config.put(EnumConfigKey.SOURCE, "");
+			config.put(EnumConfigKey.AUTHOR, "");
+			config.put(EnumConfigKey.EBOOKNAME, "");
+			config.put(EnumConfigKey.STATUS, "");
+			config.put(EnumConfigKey.INFO,
+					"<br/>Created Tools:<a href =\"https://sourceforge.net/projects/gethtmlfromurl/\"> "
+							+ CommonValue.getAppName() + "</a>");
+			config.put(EnumConfigKey.ENCODING, "UTF-8");
 
 			ArrayList<PageConfig> listPageConfig = new ArrayList<>();
 
@@ -172,22 +182,32 @@ public class Config {
 
 			p.setPageCode("truyenfull.vn");
 			p.setPagingPattern("trang-");
-			p.setCssQueryGetListChapter("#list-chapter .row ul");
+			p.setCssQueryGetListChapter("#list-chapter .row ul{start=0&end=n}");
 			p.setCssQueryGetChapterTitle(".row .chapter-title");
 			p.setCssQueryGetChapterContent(".row .chapter-c");
 			p.setUrlPageTest("http://truyenfull.vn/dai-hoc-la-gi-inspired-by-a-true-story/");
-			p.setOverMaxSizePageCountState(MkEnum.OverMaxSizePageCountState.MOVE_TO_LAST);
+			p.setOverMaxSizePageCountState(Enumeration.OverMaxSizePageCountState.MOVE_TO_LAST);
 
 			listPageConfig.add(p);
 
-			config.put("DATASITE", listPageConfig);
+			config.put(EnumConfigKey.DATASITE, listPageConfig);
 
-			XMLParse.saveConfig(CommandValue.configDataPath, config);
+			XMLParse.saveConfig(CommonValue.configDataPath, config);
 
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
 		return config;
+	}
+
+	/**
+	 * Recreate file Config struc if could not be loaded
+	 */
+	public static void reConfig() {
+		createDefaultConfig();
+		configData.clear();
+		getConfig();
+
 	}
 
 }

@@ -1,6 +1,6 @@
 package models;
 
-import mkgethtml.MkEnum;
+import mkgethtml.Enumeration;
 import mkgethtml.UrlHandler;
 
 public class PageConfig {
@@ -18,7 +18,7 @@ public class PageConfig {
 	private Boolean isEnableChapterSign;
 	private Boolean isRevertChapterList = false;
 	private Boolean isForumType = false;
-	private MkEnum.OverMaxSizePageCountState overMaxSizePageCountState;
+	private Enumeration.OverMaxSizePageCountState overMaxSizePageCountState;
 
 	public PageConfig() {
 		isManualGet = false;
@@ -141,11 +141,11 @@ public class PageConfig {
 		this.isChapterLinkAsolute = isChapterLinkAsolute;
 	}
 
-	public MkEnum.OverMaxSizePageCountState getOverMaxSizePageCountState() {
+	public Enumeration.OverMaxSizePageCountState getOverMaxSizePageCountState() {
 		return overMaxSizePageCountState;
 	}
 
-	public void setOverMaxSizePageCountState(MkEnum.OverMaxSizePageCountState overMaxSizePageCountState) {
+	public void setOverMaxSizePageCountState(Enumeration.OverMaxSizePageCountState overMaxSizePageCountState) {
 		this.overMaxSizePageCountState = overMaxSizePageCountState;
 	}
 

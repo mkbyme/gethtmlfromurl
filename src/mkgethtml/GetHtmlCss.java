@@ -1,6 +1,9 @@
 package mkgethtml;
 
+import java.io.BufferedReader;
 import java.io.IOException;
+import java.io.InputStream;
+import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
@@ -12,9 +15,10 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
+import mkgethtml.Enumeration.EnumConfigKey;
 import models.Chapter;
 import models.PageConfig;
-import utils.CommandValue;
+import utils.CommonValue;
 import utils.InstallCert;
 
 /**
@@ -74,6 +78,56 @@ public class GetHtmlCss {
 	}
 
 	/**
+	 * @param url
+	 *            - link of chapter want to get with encoding from Config
+	 * @return string of html site
+	 * @throws IOException
+	 */
+	public static String getHtmlStringFromURLbyCharset(String url) {
+		String back = "";
+		try {
+			URL u = new URL(url);
+			InputStream is = null;
+			HttpURLConnection conn = null;
+			int respondCode = 0;
+
+			conn = (HttpURLConnection) u.openConnection();
+
+			conn.setConnectTimeout(CommonValue.TIME_OUT * 1000);
+			conn.setRequestProperty("User-Agent", CommonValue.USER_AGENT);
+			conn.connect();
+			respondCode = conn.getResponseCode();
+
+			if (respondCode == 301) {
+				String redirect = conn.getHeaderField("Location");
+				conn.disconnect();
+				conn = (HttpURLConnection) new URL(redirect).openConnection();
+			}
+			is = conn.getInputStream();
+
+			BufferedReader br = new BufferedReader(
+					new InputStreamReader(is, Config.get(EnumConfigKey.ENCODING).toString()));
+			String tempReader = "";
+			StringBuilder sb = new StringBuilder();
+			// get respond content.
+			while ((tempReader = br.readLine()) != null) {
+				sb.append(tempReader);
+				sb.append("\n");
+			}
+
+			br.close();
+
+			if (conn != null)
+				conn.disconnect();
+
+			return sb.toString();
+		} catch (Exception e) {
+
+		}
+		return back;
+	}
+
+	/**
 	 * give a Chapter obj contain title and content of chapter story
 	 *
 	 * @param chapterUrl
@@ -90,14 +144,11 @@ public class GetHtmlCss {
 
 		Document htmlPage = null;
 
-		try {
-			htmlPage = Jsoup.connect(chapterUrl)
-					.userAgent(
-							"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
-					.timeout(CommandValue.TIME_OUT * 1000).get();
-		} catch (Exception e) {
+		String html = getHtmlStringFromURLbyCharset(chapterUrl);
+		if (html.isEmpty())
 			return back;
-		}
+
+		htmlPage = Jsoup.parse(html, Config.get(EnumConfigKey.ENCODING).toString());
 
 		Elements content = htmlPage.select(cssChapterContent);
 
@@ -107,9 +158,9 @@ public class GetHtmlCss {
 		// chapter title
 		if (isEnableChapterSign) {
 			if (htmlPage.select(cssChapterTitle).size() == 0)
-				back.setTitle(CommandValue.getChapterNameWithSignal(id + 1, ""));
+				back.setTitle(CommonValue.getChapterNameWithSignal(id + 1, ""));
 			else
-				back.setTitle(CommandValue.getChapterNameWithSignal(id + 1,
+				back.setTitle(CommonValue.getChapterNameWithSignal(id + 1,
 						htmlPage.select(cssChapterTitle).first().text().trim()));
 		} else if (!htmlPage.select(cssChapterTitle).isEmpty())
 			back.setTitle(htmlPage.select(cssChapterTitle).first().text().trim());
@@ -141,23 +192,32 @@ public class GetHtmlCss {
 		content.html(sb.toString());
 
 		// remove unwanted content
-		content = filterHtml(content, cssRemoveContent);
+		content =
+
+				filterHtml(content, cssRemoveContent);
 
 		if (imgs.size() > 0) {
-			back.setContent(CommandValue.getIDandTitleString(id, back.getTitle())
+			back.setContent(CommonValue.getIDandTitleString(id, back.getTitle())
 					+ "<p style=\"font-size:8pt\"><i>*Chương có nội dung hình ảnh</t></p>" + content.html());
 		} else
-			back.setContent(CommandValue.getIDandTitleString(id, back.getTitle()) + content.html());
+			back.setContent(CommonValue.getIDandTitleString(id, back.getTitle()) + content.html());
 
 		return back;
 
 	}
 
 	public static Elements filterHtml(Elements e, String cssRemoveContent) {
+		String strContentFilter = "", strRemoveContentX = cssRemoveContent;
+		int iStart = cssRemoveContent.indexOf('"');
+		int iEnd = cssRemoveContent.lastIndexOf('"');
+		if (iStart > -1 && iEnd > -1) {
+			strContentFilter = cssRemoveContent.substring(iStart + 1, iEnd);
+			strRemoveContentX = cssRemoveContent.substring(0, iStart - 1) + cssRemoveContent.substring(iEnd + 1);
+		}
 		// remove unwanted content
 		String[] listFilter;
 		try {
-			listFilter = cssRemoveContent.split(";");
+			listFilter = strRemoveContentX.split(";");
 			for (String str : listFilter) {
 				if (!str.isEmpty()) {
 					if (isHtmlAttr(str)) {
@@ -167,6 +227,16 @@ public class GetHtmlCss {
 						e.select(str).remove();
 				}
 			}
+			if (!strContentFilter.isEmpty()) {
+				String[] listFilterStr = strContentFilter.split(",");
+
+				String sb = e.html();
+				for (String str : listFilterStr) {
+					sb = sb.replace(str, "");
+				}
+				e.html(sb.toString());
+			}
+
 		} catch (Exception e1) {
 			System.out.println(e1.getMessage());
 		}
@@ -216,13 +286,13 @@ public class GetHtmlCss {
 		String chapterLinkToCompare = "";
 
 		// with page doesn't support this
-		if (p.getOverMaxSizePageCountState() == MkEnum.OverMaxSizePageCountState.MOVE_TO_PAGE_WITHOUT_CHAPTER_LIST) {
+		if (p.getOverMaxSizePageCountState() == Enumeration.OverMaxSizePageCountState.MOVE_TO_PAGE_WITHOUT_CHAPTER_LIST) {
 
 			return size < 1;
 		}
 
 		// page support redirect when error(overload page count)
-		if (p.getOverMaxSizePageCountState() == MkEnum.OverMaxSizePageCountState.MOVE_TO_LAST) {
+		if (p.getOverMaxSizePageCountState() == Enumeration.OverMaxSizePageCountState.MOVE_TO_LAST) {
 			chapterLinkToCompare = listTagAUrl.select("a").eq(size - 1).attr("href").toString();
 			return chapterLinkToCompare.equalsIgnoreCase(lastChapterLink);
 

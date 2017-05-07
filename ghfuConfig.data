@@ -1,20 +1,95 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<java version="1.8.0_121" class="java.beans.XMLDecoder">
+<java version="1.8.0_131" class="java.beans.XMLDecoder">
  <object class="java.util.HashMap">
   <void method="put">
-   <string>LANGUAGE</string>
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>SLEEP_TIME</string>
+   </object>
+   <int>30</int>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>CONVERTER</string>
+   </object>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>EBOOKNAME</string>
+   </object>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>STATUS</string>
+   </object>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>RECENT_FOLDER</string>
+   </object>
+   <string>E:\Temp</string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>ENCODING</string>
+   </object>
+   <string>GBK</string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>AUTHOR</string>
+   </object>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>EBOOKCREATOR</string>
+   </object>
+   <string>mkbyme</string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>INFO</string>
+   </object>
+   <string>&lt;br/&gt;Created Tools:&lt;a href =&quot;https://sourceforge.net/projects/gethtmlfromurl/&quot;&gt; GetTextFromHtml-V1.3.2&lt;/a&gt;</string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>LANGUAGE</string>
+   </object>
    <string>vi</string>
   </void>
   <void method="put">
-   <string>LINE-HEIGHT</string>
-   <int>16</int>
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>MAXCONNECTION</string>
+   </object>
+   <int>6</int>
   </void>
   <void method="put">
-   <string>EBOOKNAME</string>
-   <string>Không Rõ</string>
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>SOURCE</string>
+   </object>
+   <string></string>
   </void>
   <void method="put">
-   <string>DATASITE</string>
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>DATASITE</string>
+   </object>
    <object class="java.util.ArrayList">
     <void method="add">
      <object class="models.PageConfig" id="PageConfig0">
@@ -31,8 +106,8 @@
        <string>#list-chapter .row ul{start=0&amp;end=n}</string>
       </void>
       <void property="overMaxSizePageCountState">
-       <object class="java.lang.Enum" id="MkEnum$OverMaxSizePageCountState0" method="valueOf">
-        <class>mkgethtml.MkEnum$OverMaxSizePageCountState</class>
+       <object class="java.lang.Enum" id="Enumeration$OverMaxSizePageCountState0" method="valueOf">
+        <class>mkgethtml.Enumeration$OverMaxSizePageCountState</class>
         <string>MOVE_TO_LAST</string>
        </object>
       </void>
@@ -66,7 +141,7 @@ Nhấn Tải xuống.</string>
     <void method="add">
      <object class="models.PageConfig">
       <void property="cssFilter">
-       <string>[style];form;button;script;a[onclick];</string>
+       <string>[style];form;button;script;a[onclick];&quot;Trùng Khải Mạt Thế, Chất Thế&quot;;button;</string>
       </void>
       <void property="cssQueryGetChapterContent">
        <string>.chapter-content</string>
@@ -81,7 +156,7 @@ Nhấn Tải xuống.</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState0"/>
+       <object idref="Enumeration$OverMaxSizePageCountState0"/>
       </void>
       <void property="pageCode">
        <string>truyencuatui.net</string>
@@ -122,8 +197,8 @@ Nhấn Tải xuống</string>
        <string>#dschuong</string>
       </void>
       <void property="overMaxSizePageCountState">
-       <object class="java.lang.Enum" id="MkEnum$OverMaxSizePageCountState1" method="valueOf">
-        <class>mkgethtml.MkEnum$OverMaxSizePageCountState</class>
+       <object class="java.lang.Enum" id="Enumeration$OverMaxSizePageCountState1" method="valueOf">
+        <class>mkgethtml.Enumeration$OverMaxSizePageCountState</class>
         <string>MOVE_TO_FIRST</string>
        </object>
       </void>
@@ -154,7 +229,7 @@ Nhấn Tải xuống</string>
     <void method="add">
      <object class="models.PageConfig">
       <void property="cssFilter">
-       <string>[style];form;button;script;.miencao;em</string>
+       <string>[style];form;button;script;.miencao;em;&quot;Tư Đồ Hình,Pháp giả&quot;;</string>
       </void>
       <void property="cssQueryGetChapterContent">
        <string>.chapter</string>
@@ -166,7 +241,7 @@ Nhấn Tải xuống</string>
        <string>#dsc &gt; a</string>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>truyencv.com</string>
@@ -210,8 +285,8 @@ Nhấn Tải xuống</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object class="java.lang.Enum" id="MkEnum$OverMaxSizePageCountState2" method="valueOf">
-        <class>mkgethtml.MkEnum$OverMaxSizePageCountState</class>
+       <object class="java.lang.Enum" id="Enumeration$OverMaxSizePageCountState2" method="valueOf">
+        <class>mkgethtml.Enumeration$OverMaxSizePageCountState</class>
         <string>MOVE_TO_PAGE_WITHOUT_CHAPTER_LIST</string>
        </object>
       </void>
@@ -254,7 +329,7 @@ Nhấn Tải xuống.</string>
        <string>.table-striped tbody</string>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState2"/>
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
       </void>
       <void property="pageCode">
        <string>congdongtruyen.com</string>
@@ -299,7 +374,7 @@ Nhấn Tải xuống.</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState0"/>
+       <object idref="Enumeration$OverMaxSizePageCountState0"/>
       </void>
       <void property="pageCode">
        <string>chankinh.com</string>
@@ -344,7 +419,7 @@ Nhấn Tải xuống.</string>
        <object idref="Boolean1"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>dulichdananggiare.vn</string>
@@ -393,7 +468,7 @@ Nhấn Tải Xuống.</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState2"/>
+       <object idref="Enumeration$OverMaxSizePageCountState0"/>
       </void>
       <void property="pageCode">
        <string>bachngocsach.com</string>
@@ -436,7 +511,7 @@ Nhấn Tải xuống.</string>
        <string>.danh_sach{start=5&amp;end=n}</string>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState0"/>
+       <object idref="Enumeration$OverMaxSizePageCountState0"/>
       </void>
       <void property="pageCode">
        <string>convert.hixx.info</string>
@@ -476,7 +551,7 @@ Nhấn Tải xuống.</string>
        <string>.danh_sach{start=5&amp;end=n}</string>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState0"/>
+       <object idref="Enumeration$OverMaxSizePageCountState0"/>
       </void>
       <void property="pageCode">
        <string>truyen.hixx.info</string>
@@ -514,10 +589,10 @@ Nhấn Tải xuống.</string>
        <string>.tenchuong</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>div.wapcat &gt; table &gt; tbody</string>
+       <string>#dschuong tbody</string>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState0"/>
+       <object idref="Enumeration$OverMaxSizePageCountState0"/>
       </void>
       <void property="pageCode">
        <string>thichdoctruyen.com</string>
@@ -557,7 +632,7 @@ Nhấn Tải xuống.</string>
        <object idref="Boolean1"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>http://hoisinhthanhquaivat.com/</string>
@@ -602,7 +677,7 @@ Và nhấn Tải Xuống.</string>
        <object idref="Boolean1"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState2"/>
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
       </void>
       <void property="pageCode">
        <string>http://gravitytales.com</string>
@@ -656,13 +731,13 @@ III. Nhấn TẢI XUÔNG.</string>
        <object idref="Boolean1"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState0"/>
       </void>
       <void property="pageCode">
        <string>www.wuxiaworld.com</string>
       </void>
       <void property="pagingPattern">
-       <string></string>
+       <string>page=</string>
       </void>
       <void property="textGuide">
        <string>1. Truy cập trang http://www.wuxiaworld.com
@@ -696,7 +771,7 @@ Nhấn Tải Xuống.</string>
        <string>#divtab  ul</string>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState2"/>
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
       </void>
       <void property="pageCode">
        <string>webtruyen.com</string>
@@ -743,7 +818,7 @@ Và nhấn Tải xuống.</string>
        <object idref="Boolean1"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.uukanshu.net</string>
@@ -785,7 +860,7 @@ Và nhấn Tải xuống.</string>
        <string>.volume-wrap  ul{start=0&amp;end=n}</string>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>book.qidian.com</string>
@@ -828,7 +903,7 @@ Và nhấn Tải xuống.</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.69shu.com</string>
@@ -876,13 +951,13 @@ Và nhấn Tải xuống.</string>
        <string>h1</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>div.centent{start=4&amp;end=n}$replace=(index.html)&amp;with= </string>
+       <string>div.centent{start=4&amp;end=n};replace=(index.html$)+&amp;with= </string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState0"/>
+       <object idref="Enumeration$OverMaxSizePageCountState0"/>
       </void>
       <void property="pageCode">
        <string>www.piaotian.com</string>
@@ -920,13 +995,13 @@ Nhấn Tải Xuống.</string>
        <string>h1</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>div.chapter:nth-child(2)$replace=(index.html)&amp;with=\ </string>
+       <string>div.chapter:nth-child(2);replace=\/$&amp;with=\/</string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.d8qu.com</string>
@@ -966,7 +1041,7 @@ Nhấn Tải Xuống.</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.bookxuan.com</string>
@@ -1000,13 +1075,13 @@ Và nhấn Tải xuống.
        <string>h3</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>dl$replace=(index.html)&amp;with=\ </string>
+       <string>dl;replace=(index.html)&amp;with=\ </string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.shu008.com</string>
@@ -1048,7 +1123,7 @@ Nhấn Tải Xuống.</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.kanmaoxian.com</string>
@@ -1093,7 +1168,7 @@ Và nhấn Tải xuống.</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.zineworm.com</string>
@@ -1137,7 +1212,7 @@ Và nhấn Tải xuống.</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.wutuxs.com</string>
@@ -1177,7 +1252,7 @@ Và nhấn Tải xuống.</string>
        <string>.mt10 &gt; div:nth-child(3) ul</string>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.changyueba.com</string>
@@ -1214,13 +1289,13 @@ Và nhấn Tải xuống.</string>
        <string>#chapter_title &gt; h1</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>#chapter_list$replace=(index.html)&amp;with=\ </string>
+       <string>#chapter_list;replace=(index.html)&amp;with=\ </string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.23zw.com</string>
@@ -1260,7 +1335,7 @@ Và nhấn Tải xuống.</string>
        <string>div.ni_list table{start=3&amp;end=n}</string>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>b.faloo.com</string>
@@ -1315,7 +1390,7 @@ Sau khi của sổ đó hiện lên thì nhập vào &quot;TỪ&quot; số cần
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.heihei66.com</string>
@@ -1357,7 +1432,7 @@ Dán vào URL và nhấn Tải xuống.
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.qiuxiaoshuo.com</string>
@@ -1398,13 +1473,13 @@ Nhấn tải xuống</string>
        <string>h1</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>table.table_01 &gt; tbody$replace=(index.html)&amp;with=\ </string>
+       <string>table.table_01 &gt; tbody;replace=(index.html)&amp;with=\ </string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.kudushu.com</string>
@@ -1451,13 +1526,13 @@ thấy tool không get được hết tất cả).</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState2"/>
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
       </void>
       <void property="pageCode">
        <string>sstruyen.com</string>
       </void>
       <void property="pagingPattern">
-       <string>/page-{i--}.html$replace=(.html)&amp;with=</string>
+       <string>/page-{i--}.html;replace=(.html)&amp;with=</string>
       </void>
       <void property="textGuide">
        <string>1. Truy cập trang http://sstruyen.com
@@ -1493,7 +1568,7 @@ Và nhấn Tải xuống.</string>
        <string>#chapterListPanel{start=0&amp;end=n}</string>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState2"/>
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
       </void>
       <void property="pageCode">
        <string>book.zongheng.com</string>
@@ -1540,7 +1615,7 @@ Và nhấn Tải xuống.</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState2"/>
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
       </void>
       <void property="pageCode">
        <string>www.ftxs.org</string>
@@ -1590,7 +1665,7 @@ Và nhấn Tải xuống.</string>
        <object idref="Boolean1"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.mingzw.net</string>
@@ -1640,7 +1715,7 @@ Và nhấn Tải xuống.</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.fxnzw.com</string>
@@ -1687,7 +1762,7 @@ Và nhấn Tải xuống.</string>
        <string>#list &gt; dl</string>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.33yq.com</string>
@@ -1728,13 +1803,13 @@ Nhấn tải Xuống</string>
        <string>h1</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>dl$replace= &amp;with=</string>
+       <string>dl;replace= &amp;with=</string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.pbtxt.com</string>
@@ -1774,19 +1849,19 @@ Nhấn Tải Xuống
        <string>h1</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>body &gt; table:nth-child(10){start=0&amp;end=n}$replace= &amp;with</string>
+       <string>body &gt; table:nth-child(10){start=0&amp;end=n};replace= &amp;with</string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState2"/>
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
       </void>
       <void property="pageCode">
        <string>www.70shu.com</string>
       </void>
       <void property="pagingPattern">
-       <string>index{i}.htm$replace= &amp;with</string>
+       <string>index{i}.htm;replace= &amp;with</string>
       </void>
       <void property="textGuide">
        <string>1. Truy cập trang http://www.70shu.com/
@@ -1823,7 +1898,7 @@ Nhấn Tải Xuống</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>tw.piaotian.cc</string>
@@ -1860,13 +1935,13 @@ Nhấn Tải Xuống</string>
        <string>h2</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>ul$replace= &amp;with</string>
+       <string>ul;replace= &amp;with</string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.shumilou.co</string>
@@ -1905,19 +1980,19 @@ Nhấn Tải Xuống</string>
        <string>blockquote &gt; div:nth-child(1) &gt; font &gt; span &gt; font</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>span.first_last &gt; a$\d*\?</string>
+       <string>span.first_last &gt; a;\d*\?</string>
       </void>
       <void property="isForumType">
        <object idref="Boolean1"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState0"/>
+       <object idref="Enumeration$OverMaxSizePageCountState0"/>
       </void>
       <void property="pageCode">
        <string>lachongthuvien.com</string>
       </void>
       <void property="pagingPattern">
-       <string>/page$replace= &amp;with=</string>
+       <string>/page;replace= &amp;with=</string>
       </void>
       <void property="textGuide">
        <string>1. Truy cập diễn đàn http://lachongthuvien.com/
@@ -1941,7 +2016,7 @@ Nhấn Tải Xuống</string>
     <void method="add">
      <object class="models.PageConfig">
       <void property="cssFilter">
-       <string>[style];input;center;[size]</string>
+       <string>[style];input;center;[size];.restrain</string>
       </void>
       <void property="cssQueryGetChapterContent">
        <string>div[id^=post_message_]</string>
@@ -1950,19 +2025,19 @@ Nhấn Tải Xuống</string>
        <string></string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>span.first_last&gt;a$page=\d+</string>
+       <string>span.first_last&gt;a;page=\d+</string>
       </void>
       <void property="isForumType">
        <object idref="Boolean1"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState2"/>
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
       </void>
       <void property="pageCode">
        <string>www.tangthuvien.vn</string>
       </void>
       <void property="pagingPattern">
-       <string>&amp;page=$replace= &amp;with</string>
+       <string>&amp;page=;replace= &amp;with</string>
       </void>
       <void property="textGuide">
        <string>1. Truy cập diễn đàn http://www.tangthuvien.vn/forum/
@@ -2006,7 +2081,7 @@ Trừ bài nào đăng chuẩn và đúng thì sẽ đẹp ^^.</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.77ks.cc</string>
@@ -2051,7 +2126,7 @@ Nhấn Tải Xuống
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.kenshu.cc</string>
@@ -2094,13 +2169,13 @@ Nhấn Tải Xuống</string>
        <string>h1</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>dl.chapterlist$replace= &amp;with=</string>
+       <string>dl.chapterlist;replace= &amp;with=</string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState2"/>
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
       </void>
       <void property="pageCode">
        <string>www.shumilou.net</string>
@@ -2148,7 +2223,7 @@ link đó trong trình duyệt lại và dán lại để tải xuống.</string
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.xueyinglingzhu5200.com</string>
@@ -2193,7 +2268,7 @@ Nhấn Tải xuống.</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.kuwen.net</string>
@@ -2238,7 +2313,7 @@ Nhấn Tải xuống.</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState2"/>
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
       </void>
       <void property="pageCode">
        <string>www.booktxt.net</string>
@@ -2283,7 +2358,7 @@ Nhấn Tải xuống.</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.lewen8.com</string>
@@ -2325,7 +2400,7 @@ Nhấn Tải xuống.</string>
        <string>#yulan</string>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.80txt.com</string>
@@ -2366,13 +2441,13 @@ Nhấn Tải Xuống</string>
        <string>h1</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>div.box.book_list &gt; div:nth-child(9)$replace= &amp;with=</string>
+       <string>div.box.book_list &gt; div:nth-child(9);replace= &amp;with=</string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.qiushu.cc</string>
@@ -2411,13 +2486,13 @@ Nhấn Tải Xuống</string>
        <string>h1</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>dl$replace= &amp;with=</string>
+       <string>dl;replace= &amp;with=</string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState0"/>
+       <object idref="Enumeration$OverMaxSizePageCountState0"/>
       </void>
       <void property="pageCode">
        <string>www.aiyousheng.com</string>
@@ -2459,7 +2534,7 @@ Nhấn Tải Xuống</string>
        <string>dl</string>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.qbxs5.com</string>
@@ -2510,7 +2585,7 @@ Nhấn Tải Xuống</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState0"/>
+       <object idref="Enumeration$OverMaxSizePageCountState0"/>
       </void>
       <void property="pageCode">
        <string>www.biquge.com.tw</string>
@@ -2549,19 +2624,19 @@ Nhấn Tải Xuống</string>
        <string>title</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>div.PageNav &gt; nav &gt; a:nth-child(5)$page-\d+</string>
+       <string>div.PageNav &gt; nav &gt; a:nth-child(5);page-\d+</string>
       </void>
       <void property="isForumType">
        <object idref="Boolean1"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState0"/>
+       <object idref="Enumeration$OverMaxSizePageCountState0"/>
       </void>
       <void property="pageCode">
        <string>banlong.us</string>
       </void>
       <void property="pagingPattern">
-       <string>page-$replace= &amp;with</string>
+       <string>page-;replace= &amp;with</string>
       </void>
       <void property="textGuide">
        <string>1. Truy cập diễn đàn http://banlong.us/
@@ -2604,7 +2679,7 @@ Trừ bài nào đăng chuẩn và đúng thì sẽ đẹp ^^.</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.23txt.com</string>
@@ -2652,13 +2727,13 @@ Nhấn Tải Xuống.</string>
        <string>h1</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string> tbody div{start=0&amp;end=n}$replace=index.html&amp;with=</string>
+       <string> tbody div{start=0&amp;end=n};replace=index.html&amp;with=</string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState0"/>
+       <object idref="Enumeration$OverMaxSizePageCountState0"/>
       </void>
       <void property="pageCode">
        <string>www.lwxs520.com</string>
@@ -2703,7 +2778,7 @@ Nhấn Tải Xuống</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.69shu.org</string>
@@ -2748,7 +2823,7 @@ Nhấn Tải Xuống</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.bqg5200.com</string>
@@ -2789,13 +2864,13 @@ Nhấn Tải Xuống</string>
        <string>h1</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>div.mulu &gt; ul$replace= &amp;with=</string>
+       <string>div.mulu &gt; ul;replace= &amp;with=</string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.8dushu.com</string>
@@ -2834,13 +2909,13 @@ Nhấn Tải Xuống</string>
        <string>h1</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>div.book_list &gt; ul$replace= &amp;with=</string>
+       <string>div.book_list &gt; ul;replace= &amp;with=</string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.1766bbs.com</string>
@@ -2882,7 +2957,7 @@ Nhấn Tải Xuống</string>
        <string> ol{start=0&amp;end=n}</string>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.1001p.com</string>
@@ -2930,7 +3005,7 @@ Nhấn Tải Xuống</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.17k.com</string>
@@ -2976,7 +3051,7 @@ Nhấn Tải Xuống</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState2"/>
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
       </void>
       <void property="pageCode">
        <string>www.22ff.com</string>
@@ -3023,7 +3098,7 @@ Nhấn Tải Xuống</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState2"/>
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
       </void>
       <void property="pageCode">
        <string>3gsc.com.cn</string>
@@ -3070,7 +3145,7 @@ Nhấn Tải Xuống</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>3zcn.org</string>
@@ -3117,7 +3192,7 @@ Nhấn Tải Xuống</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>i520xs.com</string>
@@ -3158,13 +3233,13 @@ Nhấn Tải Xuống</string>
        <string>h3</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>dl$replace=index.html&amp;with=</string>
+       <string>dl;replace=index.html&amp;with=</string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.7zxs.com</string>
@@ -3209,7 +3284,7 @@ Nhấn Tải Xuống</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.8kana.com</string>
@@ -3248,13 +3323,13 @@ Nhấn Tải Xuống</string>
        <string>h1</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>.dccss{start=0&amp;end=n}$replace= &amp;with</string>
+       <string>.dccss{start=0&amp;end=n};replace= &amp;with</string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.baishulou.net</string>
@@ -3301,7 +3376,7 @@ Nhấn Tải Xuống</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.lashu8.com</string>
@@ -3340,13 +3415,13 @@ Nhấn Tải Xuống</string>
        <string>h1</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>.ccss{start=0&amp;end=n}$replace=index.html&amp;with=</string>
+       <string>.ccss{start=0&amp;end=n};replace=index.html&amp;with=</string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.beijingaishu.net</string>
@@ -3386,13 +3461,13 @@ Nhấn Tải Xuống</string>
        <string>h1</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>#list &gt; dl$replace= &amp;with=</string>
+       <string>#list &gt; dl;replace= &amp;with=</string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.37zw.com</string>
@@ -3437,7 +3512,7 @@ Nhấn Tải Xuống</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.bmwen.com</string>
@@ -3477,13 +3552,13 @@ Nhấn Tải Xuống</string>
        <string>span.newstitle</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>td &gt; div[align=left]{start=0&amp;end=n}$replace=[Ll]ist.htm&amp;with=</string>
+       <string>td &gt; div[align=left]{start=0&amp;end=n};replace=[Ll]ist.htm&amp;with=</string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.bookgew.com</string>
@@ -3530,7 +3605,7 @@ Nhấn Tải Xuống</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.booksrc.net</string>
@@ -3576,7 +3651,7 @@ Nhấn Tải Xuống</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.chenfenggm.com</string>
@@ -3615,19 +3690,19 @@ Nhấn Tải Xuống</string>
        <string></string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>span.first_last &gt; a $page=\d+</string>
+       <string>span.first_last &gt; a ;page=\d+</string>
       </void>
       <void property="isForumType">
        <object idref="Boolean1"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>forum.truyencv.com</string>
       </void>
       <void property="pagingPattern">
-       <string>&amp;page=$replace= &amp;with</string>
+       <string>&amp;page=;replace= &amp;with</string>
       </void>
       <void property="textGuide">
        <string>1. Truy cập diễn đàn http://forum.truyencv.com/
@@ -3659,13 +3734,13 @@ Nhấn Tải Xuống</string>
        <string>h1</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>#readerlists ul{start=n&amp;end=n}$replace= &amp;with=</string>
+       <string>#readerlists ul{start=n&amp;end=n};replace= &amp;with=</string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState2"/>
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
       </void>
       <void property="pageCode">
        <string>www.miaobige.com</string>
@@ -3710,7 +3785,7 @@ Nhấn Tải Xuống</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState2"/>
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
       </void>
       <void property="pageCode">
        <string>www.shushu8.com</string>
@@ -3757,7 +3832,7 @@ Nhấn Tải Xuống</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.fhlfw.net</string>
@@ -3802,7 +3877,7 @@ Nhấn Tải Xuống</string>
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="MkEnum$OverMaxSizePageCountState1"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.52dsm.com</string>
@@ -3831,51 +3906,388 @@ Nhấn Tải Xuống</string>
       </void>
      </object>
     </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];form;button;script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>dl&gt;dd{start=12&amp;end=n}</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>www.wxguan.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.wxguan.com/
+2. Chọn một truyện cần tải
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.wxguan.com/wenzhang/[SỐ_THỂ_LOẠI]/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.wxguan.com/wenzhang/42/42108/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.wxguan.com/wenzhang/42/42108/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#bookContentBody</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>#bookContent &gt; p.book-title:nth-child(2)</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>li.chapter-name{start=0&amp;end=n}</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>wikidich.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string>/p=</string>
+      </void>
+      <void property="textGuide">
+       <string>*LƯU Ý: trang này bạn cần set MAXCONNECTION &lt;= 2
+Để test thì truy cập trang rồi copy, link DEMO có thể 
+không hoạt động.
+
+1. Truy cập trang http://wikidich.com/
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://wikidich.com/truyen/[TÊN_TRUYỆN]/
+Ví dụ:
+http://wikidich.com/truyen/cuu-dinh-tong-WP4pZ~8h7HgIsZEx
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://wikidich.com/truyen/cuu-dinh-tong-wp4pz~8h7hgiszex</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];span;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>tbody;replace=  &amp;with=</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
+      </void>
+      <void property="pageCode">
+       <string>www.kanxia.org</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.kanxia.org/
+2. Chọn một truyện
+3. Nhấn vào nút DANH SÁCH CHƯƠNG(点击阅读)
+MÀU ĐỎ - ngoài cùng bên phải - dưới tiêu đề truyện
+4. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+5. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.kanxia.org/kan/[SỐ_THỂ_LOẠI]/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.kanxia.org/kan/14/14091/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.kanxia.org/kan/14/14091/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string></string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>div.con_txt</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>dl</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState0"/>
+      </void>
+      <void property="pageCode">
+       <string>www.520xs.la</string>
+      </void>
+      <void property="pagingPattern">
+       <string>?p=</string>
+      </void>
+      <void property="textGuide">
+       <string>* LƯU Ý: do trang này đọc từ phải sang
+nên số chương cũng không theo thứ tự 123 
+mà là 321.
+
+1. Truy cập trang http://www.520xs.la/
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.520xs.la/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.520xs.la/17364/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.520xs.la/17364/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string></string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#book_text</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>#chapterlist &gt; li{start=0&amp;end=n}</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState0"/>
+      </void>
+      <void property="pageCode">
+       <string>www.biqugew.cc</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.biqugew.cc/
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.biqugew.cc/[SỐ_THỂ_LOẠI]/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.biqugew.cc/7/7710/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.biqugew.cc/7/7710/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#contents</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>tbody;replace= &amp;with=</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
+      </void>
+      <void property="pageCode">
+       <string>www.pan8.net</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.pan8.net
+2. Chọn một truyện
+3. Nhấn vào nút Danh sách chương(最新章节) Màu cam đầu tiên từ 
+trái sang, cạnh ảnh cover
+4. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+5. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.pan8.net/show/[SỐ_THỂ_LOẠI]/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.pan8.net/show/26/26832/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.pan8.net/show/26/26832/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];div[style];</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>.chapter{start=0&amp;end=n}</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>quanxiaoshuo.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string>?page=</string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://quanxiaoshuo.com
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://quanxiaoshuo.com/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://quanxiaoshuo.com/204877/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://quanxiaoshuo.com/204877/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string></string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#nr</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>.nr_title</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>ul.chapter</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>m.55dushu.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string>_{i}_1/;replace=\/?$&amp;with=</string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://m.55dushu.com/
+2. Chọn một truyện
+3. Nhấn nút danh sách chương(查看目录)
+nút thứ 2 từ trái sang ở dòng thứ nhất
+4. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+5. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://m.55dushu.com/[SỐ_THỂ_LOẠI]/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://m.55dushu.com/61/61910/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://m.55dushu.com/61/61910/</string>
+      </void>
+     </object>
+    </void>
    </object>
   </void>
   <void method="put">
-   <string>AUTHOR</string>
-   <string>Không Rõ</string>
-  </void>
-  <void method="put">
-   <string>EBOOKCREATOR</string>
-   <string>mkbyme</string>
-  </void>
-  <void method="put">
-   <string>INFO</string>
-   <string>Created Tools:&lt;a href =&quot;https://sourceforge.net/projects/gethtmlfromurl/&quot;&gt; GetHtmlFromUrl V119&lt;/a&gt;</string>
-  </void>
-  <void method="put">
-   <string>MAXCONNECTION</string>
-   <int>6</int>
-  </void>
-  <void method="put">
-   <string>RECENT_FOLDER</string>
-   <string>E:\Temp</string>
-  </void>
-  <void method="put">
-   <string>SLEEP_TIME</string>
-   <int>30</int>
-  </void>
-  <void method="put">
-   <string>STATUS</string>
-   <string>Không Rõ</string>
-  </void>
-  <void method="put">
-   <string>ENCODING</string>
-   <string>UTF-8</string>
-  </void>
-  <void method="put">
-   <string>SOURCE</string>
-   <string>Không Rõ</string>
-  </void>
-  <void method="put">
-   <string>TIME_OUT</string>
-   <int>30</int>
-  </void>
-  <void method="put">
-   <string>CONVERTER</string>
-   <string>Không Rõ</string>
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>TIME_OUT</string>
+   </object>
+   <int>25</int>
   </void>
  </object>
 </java>

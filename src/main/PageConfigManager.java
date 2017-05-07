@@ -59,8 +59,9 @@ import com.jgoodies.forms.layout.RowSpec;
 import mkgethtml.Config;
 import mkgethtml.GetHtmlCsMix;
 import mkgethtml.GetHtmlCss;
-import mkgethtml.MkEnum;
-import mkgethtml.MkEnum.OverMaxSizePageCountState;
+import mkgethtml.Enumeration;
+import mkgethtml.Enumeration.EnumConfigKey;
+import mkgethtml.Enumeration.OverMaxSizePageCountState;
 import mkgethtml.UrlHandler;
 import models.PageConfig;
 
@@ -85,7 +86,7 @@ public class PageConfigManager extends JFrame {
 	JButton btnEdit;
 	JButton btnAdd;
 	JButton btnRefresh;
-	JComboBox<MkEnum.OverMaxSizePageCountState> cboPageStateWhenOver;
+	JComboBox<Enumeration.OverMaxSizePageCountState> cboPageStateWhenOver;
 	JComboBox<PageConfig> cboPageConfigList;
 	JTextArea txtLog;
 	JTextArea txtGuide;
@@ -287,8 +288,8 @@ public class PageConfigManager extends JFrame {
 					ArrayList<String> arr = GetHtmlCss.getSpecialStringFromQuery(txtListChapter.getText());
 
 					eDivListChapter = GetHtmlCss.getListTagAUrlSpecialCssQuery(doc, cssQueryGetListChapter, arr);
-				} else if (txtListChapter.getText().trim().contains("$")) {
-					eDivListChapter = doc.select(txtListChapter.getText().trim().split("\\$")[0]).first();
+				} else if (txtListChapter.getText().trim().contains(";")) {
+					eDivListChapter = doc.select(txtListChapter.getText().trim().split(";")[0]).first();
 				} else
 					eDivListChapter = doc.select(txtListChapter.getText().trim()).first();
 
@@ -311,7 +312,7 @@ public class PageConfigManager extends JFrame {
 									eDivListChapter.select("a").eq(i).attr("href", newLink);
 								} else {
 
-									if (txtListChapter.getText().contains("$")) {
+									if (txtListChapter.getText().contains(";")) {
 										if (i == 0)
 											patterHost = UrlHandler.getHostFromPattern(txtListChapter.getText(),
 													txtHost.getText());
@@ -499,7 +500,7 @@ public class PageConfigManager extends JFrame {
 	 * Create the frame.
 	 */
 	public PageConfigManager() {
-		Locale.setDefault(new Locale(Config.get("LANGUAGE").toString()));
+		Locale.setDefault(new Locale(Config.get(EnumConfigKey.LANGUAGE).toString()));
 
 		setIconImage(Toolkit.getDefaultToolkit().getImage(PageConfigManager.class.getResource("/resource/box-16.png")));
 		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
@@ -650,9 +651,9 @@ public class PageConfigManager extends JFrame {
 		panel_2.add(txtPagePattern, "4, 5, 3, 1, fill, top");
 
 		cboPageStateWhenOver = new JComboBox<OverMaxSizePageCountState>();// $NON-NLS-1$
-		cboPageStateWhenOver.addItem(MkEnum.OverMaxSizePageCountState.MOVE_TO_FIRST);
-		cboPageStateWhenOver.addItem(MkEnum.OverMaxSizePageCountState.MOVE_TO_LAST);
-		cboPageStateWhenOver.addItem(MkEnum.OverMaxSizePageCountState.MOVE_TO_PAGE_WITHOUT_CHAPTER_LIST);
+		cboPageStateWhenOver.addItem(Enumeration.OverMaxSizePageCountState.MOVE_TO_FIRST);
+		cboPageStateWhenOver.addItem(Enumeration.OverMaxSizePageCountState.MOVE_TO_LAST);
+		cboPageStateWhenOver.addItem(Enumeration.OverMaxSizePageCountState.MOVE_TO_PAGE_WITHOUT_CHAPTER_LIST);
 
 		JLabel lblOverPageState = new JLabel(
 				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.lblOverPageState.text")); //$NON-NLS-1$ //$NON-NLS-2$
@@ -1026,7 +1027,7 @@ public class PageConfigManager extends JFrame {
 				p.setCssQueryGetChapterTitle(txtChapterTitle.getText().trim());
 				p.setCssQueryGetChapterContent(txtChapterContent.getText().trim());
 				p.setOverMaxSizePageCountState(
-						(MkEnum.OverMaxSizePageCountState) cboPageStateWhenOver.getSelectedItem());
+						(Enumeration.OverMaxSizePageCountState) cboPageStateWhenOver.getSelectedItem());
 				p.setIsChapterLinkAsolute(chckbxngPathIsAbsoluted.isSelected());
 				p.setIsManualGet(chckboxUseForManualGET.isSelected());
 				p.setIsEnableChapterSign(chckbxEnableChapterSign.isSelected());
@@ -1064,7 +1065,7 @@ public class PageConfigManager extends JFrame {
 				p.setCssQueryGetChapterTitle(txtChapterTitle.getText().trim());
 				p.setCssQueryGetChapterContent(txtChapterContent.getText().trim());
 				p.setOverMaxSizePageCountState(
-						(MkEnum.OverMaxSizePageCountState) cboPageStateWhenOver.getSelectedItem());
+						(Enumeration.OverMaxSizePageCountState) cboPageStateWhenOver.getSelectedItem());
 				p.setIsChapterLinkAsolute(chckbxngPathIsAbsoluted.isSelected());
 				p.setIsManualGet(chckboxUseForManualGET.isSelected());
 				p.setIsEnableChapterSign(chckbxEnableChapterSign.isSelected());
@@ -1100,7 +1101,7 @@ public class PageConfigManager extends JFrame {
 		// clear filter
 		txtFilter.setText("");
 		// update GetHtml Frame
-		Main.window.GetListToCombo();
+		Main.window.GetListToCombo("");
 
 	}
 }

@@ -29,7 +29,7 @@ import com.jgoodies.forms.layout.FormLayout;
 import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
-import utils.CommandValue;
+import utils.CommonValue;
 import utils.GetFileUtil;
 
 import java.awt.event.WindowAdapter;
@@ -68,7 +68,7 @@ public class Info extends JDialog {
 		addWindowListener(new WindowAdapter() {
 			@Override
 			public void windowOpened(WindowEvent arg0) {
-				String netInfo = GetFileUtil.getStringContentFromURI(CommandValue.sourceForceDirectLink + "README.txt");
+				String netInfo = GetFileUtil.getStringContentFromURI(CommonValue.sourceForceDirectLink + "README.txt");
 				if (netInfo != "")
 				{
 					txtInfo.setText(netInfo);
@@ -97,7 +97,7 @@ public class Info extends JDialog {
 
 		JLabel lblWrittenByMkbyme = new JLabel("Written by: Mkbyme");
 
-		JLabel lblVersion = new JLabel("Version: " + CommandValue.appVersion);
+		JLabel lblVersion = new JLabel("Version: " + CommonValue.appVersion);
 
 		JLabel lblEmailMkbymegmailcom = new JLabel("Email: mkbyme@gmail.com");
 

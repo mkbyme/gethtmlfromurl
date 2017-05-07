@@ -7,6 +7,8 @@ import java.awt.EventQueue;
 import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.HeadlessException;
+import java.awt.Insets;
+import java.awt.SystemColor;
 import java.awt.Toolkit;
 import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.DataFlavor;
@@ -14,8 +16,12 @@ import java.awt.datatransfer.StringSelection;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
@@ -27,7 +33,6 @@ import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
 import java.text.SimpleDateFormat;
-import java.util.ArrayList;
 import java.util.Locale;
 import java.util.ResourceBundle;
 
@@ -54,7 +59,10 @@ import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import javax.swing.border.CompoundBorder;
 import javax.swing.border.TitledBorder;
+import javax.swing.event.CaretEvent;
+import javax.swing.event.CaretListener;
 import javax.swing.filechooser.FileNameExtensionFilter;
 
 import com.jgoodies.forms.layout.ColumnSpec;
@@ -63,11 +71,14 @@ import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
 import mkgethtml.Config;
+import mkgethtml.Enumeration.EnumConfigKey;
 import mkgethtml.GetHtmlCss;
 import models.PageConfig;
 import thread.TAuto;
 import utils.CheckUpdate;
-import utils.CommandValue;
+import utils.CommonValue;
+import java.awt.event.InputMethodListener;
+import java.awt.event.InputMethodEvent;
 
 public class UI {
 	public JFrame jfrmUiGetHtml;
@@ -86,6 +97,7 @@ public class UI {
 	JButton btnHelp;
 	PageConfig p;
 	CopyRightInfo cri;
+	int isHelpShowHitCount = 0;
 
 	/**
 	 * Launch the application.
@@ -94,7 +106,7 @@ public class UI {
 	 */
 	public static void main(String[] args) throws IOException {
 
-		CommandValue.initValue();
+		CommonValue.initValue();
 
 		System.setProperty("file.encoding", "UTF-8");
 
@@ -111,7 +123,7 @@ public class UI {
 			Update frameUpdate = null;
 			if (!check.isAppUpdated) {
 				frameUpdate = new Update(
-						"Cập nhật phần mềm - Hiện tại: " + CommandValue.appVersion + ", Mới nhất: "
+						"Cập nhật phần mềm - Hiện tại: " + CommonValue.appVersion + ", Mới nhất: "
 								+ check.jarName.replaceAll("[^\\.\\d]", ""),
 						check.message, "Cập Nhật", "Bỏ Qua", check);
 			} else {
@@ -132,14 +144,21 @@ public class UI {
 	}
 
 	/*
-	 * Load pageconfig from pageconfig.xml to combobox
+	 * Load pageconfig from pageconfig.xml to combobox with filter
 	 */
-	void GetListToCombo() {
+	void GetListToCombo(String filterChain) {
+
 		cboPageConfigList.removeAllItems();
-		ArrayList<PageConfig> list = Config.getAll();
-		for (PageConfig pageConfig : list) {
-			if (!pageConfig.getIsManualGet())
+		if (filterChain.length() < 3)
+			for (PageConfig pageConfig : Config.getAll()) {
 				cboPageConfigList.addItem(pageConfig);
+			}
+		else {
+			for (PageConfig pageConfig : Config.getAll()) {
+				if (pageConfig.getPageCode().contains(filterChain))
+					cboPageConfigList.addItem(pageConfig);
+			}
+
 		}
 	}
 
@@ -214,7 +233,7 @@ public class UI {
 					fileName = fileName.substring(0, fileName.length() - 1);
 				fileName = fileName.substring(fileName.lastIndexOf("/") + 1);
 
-				String recentFolder = (String) Config.get("RECENT_FOLDER") + File.separator + fileName;
+				String recentFolder = (String) Config.get(EnumConfigKey.RECENT_FOLDER) + File.separator + fileName;
 				jfc.setSelectedFile(new File(recentFolder));
 			} catch (Exception e) {
 				e.printStackTrace();
@@ -243,7 +262,7 @@ public class UI {
 				chckbxDownloadFrom.setSelected(false);
 			}
 			// save recent folder;
-			Config.put("RECENT_FOLDER", jfc.getSelectedFile().getParentFile().getPath());
+			Config.put(EnumConfigKey.RECENT_FOLDER, jfc.getSelectedFile().getParentFile().getPath());
 			Config.saveConfig();
 
 			tAuto = new TAuto(btnCancel, btnDownload, btnResume, u.toString(), path, lblStatus, txtLog, progressBar,
@@ -256,6 +275,7 @@ public class UI {
 	}
 
 	int countChildWindow = 0;
+	private JTextField txtFilter;
 
 	/**
 	 * Initialize the contents of the frame.
@@ -263,9 +283,18 @@ public class UI {
 	 * @wbp.parser.entryPoint
 	 */
 	private void initialize() {
-		Locale.setDefault(new Locale(Config.get("LANGUAGE").toString()));
+		try {
+			Locale.setDefault(new Locale(Config.get(EnumConfigKey.LANGUAGE).toString()));
+		} catch (Exception e3) {
+			Object del = Config.get(EnumConfigKey.DELETE_ON_EXIST);
+			Config.reConfig();
+			if (del != null)
+				Config.put(EnumConfigKey.DELETE_ON_EXIST, del.toString());
+			Locale.setDefault(new Locale(Config.get(EnumConfigKey.LANGUAGE).toString()));
+		}
 
 		jfrmUiGetHtml = new JFrame();
+		jfrmUiGetHtml.getContentPane().setForeground(Color.RED);
 		jfrmUiGetHtml.getContentPane().setFocusCycleRoot(true);
 		jfrmUiGetHtml.getContentPane().addMouseListener(new MouseAdapter() {
 			@Override
@@ -278,7 +307,7 @@ public class UI {
 		jfrmUiGetHtml.addWindowListener(new WindowAdapter() {
 			@Override
 			public void windowOpened(WindowEvent arg0) {
-				GetListToCombo();
+				GetListToCombo("");
 			}
 
 			@Override
@@ -295,8 +324,8 @@ public class UI {
 			}
 		});
 		jfrmUiGetHtml.setIconImage(Toolkit.getDefaultToolkit().getImage(UI.class.getResource("/resource/box-16.png")));
-		jfrmUiGetHtml.setTitle(CommandValue.getAppName() + " - by Mkbyme");
-		jfrmUiGetHtml.setBounds(100, 100, 602, 459);
+		jfrmUiGetHtml.setTitle(CommonValue.getAppName() + " - by Mkbyme");
+		jfrmUiGetHtml.setBounds(100, 100, 630, 480);
 		jfrmUiGetHtml.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
 
 		try {
@@ -360,7 +389,7 @@ public class UI {
 					// start jar with agruments (turn on checkupdate and
 					// launcher)
 					Runtime.getRuntime()
-							.exec("java -jar " + CommandValue.getAppJARFile().getAbsolutePath() + " launcher off");
+							.exec("java -jar " + CommonValue.getAppJARFile().getAbsolutePath() + " launcher off");
 				} catch (IOException e) {
 					e.printStackTrace();
 				}
@@ -449,18 +478,26 @@ public class UI {
 		mntmCheckUpdate.setIcon(new ImageIcon(UI.class.getResource("/resource/Available Updates-16.png")));
 		mntmCheckUpdate.addActionListener(new ActionListener() {
 			public void actionPerformed(ActionEvent arg0) {
-				CheckUpdate check = new CheckUpdate();
-				try {
-					check = checkUpdate(false);
-					if (check.isAppUpdated & check.isConfigUpdated) {
-						JOptionPane.showMessageDialog(null,
-								"Đã là phiên bản mới nhất\n\tThông tin:" + "\nFile name: " + check.jarName
-										+ "\nFile size: " + check.fileSize + "\nDate release: "
-										+ new SimpleDateFormat("HH:mm:ss dd/MM/yyyy").format(check.date));
+				Thread t = new Thread(new Runnable() {
+
+					@Override
+					public void run() {
+						CheckUpdate check = new CheckUpdate();
+						try {
+							check = checkUpdate(false);
+							if (check.isAppUpdated & check.isConfigUpdated) {
+								JOptionPane.showMessageDialog(null,
+										"Đã là phiên bản mới nhất\n\tThông tin:" + "\nFile name: " + check.jarName
+												+ "\nFile size: " + check.fileSize + "\nDate release: "
+												+ new SimpleDateFormat("HH:mm:ss dd/MM/yyyy").format(check.date));
+							}
+						} catch (HeadlessException | IOException e) {
+							e.printStackTrace();
+						}
+
 					}
-				} catch (HeadlessException | IOException e) {
-					e.printStackTrace();
-				}
+				});
+				t.start();
 			}
 		});
 		mnAbout.add(mntmCheckUpdate);
@@ -561,8 +598,8 @@ public class UI {
 				CheckUpdate check = new CheckUpdate();
 				check.isAppUpdated = true;
 				check.isConfigUpdated = false;
-				check.jarName = CommandValue.getAppJARFile().getName();
-				check.setFileDownloadLink(CommandValue.getDownloadLinkConfigFile());
+				check.jarName = CommonValue.getAppJARFile().getName();
+				check.setFileDownloadLink(CommonValue.getDownloadLinkConfigFile());
 				Update frameUpdate = new Update("Tải xuống file config", "Tải xuống tệp tin thiết lập ghfuConfig.data",
 						"Tải Xuống", "Bỏ Qua", check);
 				frameUpdate.frmUpdate.setVisible(true);
@@ -574,6 +611,34 @@ public class UI {
 		JLabel lblUrl = new JLabel(ResourceBundle.getBundle("main.messages").getString("UI.lblUrl.text")); //$NON-NLS-1$ //$NON-NLS-2$
 
 		txtURL = new JTextField();
+		txtURL.addCaretListener(new CaretListener() {
+			public void caretUpdate(CaretEvent arg0) {
+				if (!txtURL.getText().equals(ResourceBundle.getBundle("main.messages").getString("UI.txtURL.text"))) {
+					txtURL.setForeground(Color.BLACK);
+				}
+			}
+		});
+
+		txtURL.addFocusListener(new FocusAdapter() {
+			@Override
+			public void focusGained(FocusEvent arg0) {
+				if (txtURL.getText().equals(ResourceBundle.getBundle("main.messages").getString("UI.txtURL.text"))) {
+					txtURL.setText("");
+					txtURL.setForeground(Color.BLACK);
+				}
+			}
+
+			@Override
+			public void focusLost(FocusEvent e) {
+				if (txtURL.getText().isEmpty()) {
+					txtURL.setText(ResourceBundle.getBundle("main.messages").getString("UI.txtURL.text"));
+					txtURL.setForeground(Color.GRAY);
+				}
+			}
+
+		});
+		txtURL.setText(ResourceBundle.getBundle("main.messages").getString("UI.txtURL.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		txtURL.setForeground(Color.GRAY);
 		txtURL.addMouseListener(new MouseAdapter() {
 			@Override
 			public void mouseReleased(MouseEvent arg0) {
@@ -592,9 +657,9 @@ public class UI {
 			}
 		});
 
-		JLabel lblHostHTr = new JLabel(ResourceBundle.getBundle("main.messages").getString("UI.lblHostHTr.text")); //$NON-NLS-1$ //$NON-NLS-2$
-
 		cboPageConfigList = new JComboBox<PageConfig>();
+		cboPageConfigList.setFont(new Font("Tahoma", Font.PLAIN, 13));
+		cboPageConfigList.setBorder(null);
 		cboPageConfigList.addItemListener(new ItemListener() {
 			public void itemStateChanged(ItemEvent arg0) {
 				p = (PageConfig) cboPageConfigList.getSelectedItem();
@@ -691,41 +756,125 @@ public class UI {
 			}
 		});
 		jfrmUiGetHtml.getContentPane()
-				.setLayout(new FormLayout(
-						new ColumnSpec[] { FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, ColumnSpec.decode("80px"),
-								FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, ColumnSpec.decode("364px:grow"),
-								FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, ColumnSpec.decode("110px"),
-								FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, },
+				.setLayout(new FormLayout(new ColumnSpec[] { FormSpecs.LABEL_COMPONENT_GAP_COLSPEC,
+						ColumnSpec.decode("80px"), FormSpecs.LABEL_COMPONENT_GAP_COLSPEC,
+						ColumnSpec.decode("319px:grow"), FormSpecs.LABEL_COMPONENT_GAP_COLSPEC,
+						ColumnSpec.decode("110px"), FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, },
 						new RowSpec[] { FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("23px"),
-								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("23px"),
-								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("25px"),
-								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("74px"),
+								FormSpecs.UNRELATED_GAP_ROWSPEC, RowSpec.decode("24px"), RowSpec.decode("30px"),
+								FormSpecs.RELATED_GAP_ROWSPEC, RowSpec.decode("25px"),
+								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("top:74px"),
 								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("23px"),
 								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("24px"),
 								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("155px:grow"),
 								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, }));
 
+		JLabel lblFilterHost = new JLabel(ResourceBundle.getBundle("main.messages").getString("UI.lblFilterHost.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		jfrmUiGetHtml.getContentPane().add(lblFilterHost, "2, 4, right, fill");
+
+		JPanel panel_2 = new JPanel();
+		panel_2.setAlignmentY(0.0f);
+		panel_2.setAlignmentX(0.0f);
+		jfrmUiGetHtml.getContentPane().add(panel_2, "4, 4, fill, center");
+		panel_2.setLayout(
+				new FormLayout(new ColumnSpec[] { ColumnSpec.decode("122px:grow"), ColumnSpec.decode("20px"), },
+						new RowSpec[] { RowSpec.decode("24px"), }));
+		JButton btnX = new JButton("");
+		btnX.setToolTipText(ResourceBundle.getBundle("main.messages").getString("UI.btnX.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
+		panel_2.add(btnX, "2, 1, left, top");
+		btnX.setInheritsPopupMenu(true);
+		btnX.setDefaultCapable(false);
+		btnX.setSelectedIcon(new ImageIcon(UI.class.getResource("/resource/Delete-16-hover.png")));
+		btnX.setIcon(new ImageIcon(UI.class.getResource("/resource/Delete-16.png")));
+		btnX.setPreferredSize(new Dimension(45, 24));
+		btnX.setMargin(new Insets(0, 0, 0, 0));
+		btnX.setForeground(Color.GRAY);
+		btnX.setBorder(new CompoundBorder());
+		btnX.setBackground(SystemColor.control);
+		btnX.setFocusable(false);
+		btnX.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				txtFilter.setText("");
+				GetListToCombo("");
+			}
+		});
+
+		txtFilter = new JTextField();
+		txtFilter.addInputMethodListener(new InputMethodListener() {
+			public void caretPositionChanged(InputMethodEvent arg0) {
+				if (txtFilter.getText().isEmpty() && !txtFilter.isFocusOwner()) {
+					txtFilter.setText(ResourceBundle.getBundle("main.messages").getString("UI.txtFilter.text"));
+					txtFilter.setForeground(Color.GRAY);
+				}
+			}
+			public void inputMethodTextChanged(InputMethodEvent arg0) {
+			}
+		});
+		panel_2.add(txtFilter, "1, 1, fill, fill");
+		txtFilter.addKeyListener(new KeyAdapter() {
+			@Override
+			public void keyReleased(KeyEvent arg0) {
+				GetListToCombo(txtFilter.getText());
+				//if length >= 3 and key == Enter show form help
+				if(txtFilter.getText().length() > 2 && arg0.getKeyCode() == '\n' && isHelpShowHitCount == 0)
+				{
+					isHelpShowHitCount++;
+					btnHelp.doClick();
+				}
+				else if(isHelpShowHitCount > 0)
+				{
+					isHelpShowHitCount--;
+					txtFilter.requestFocus(false); 
+					txtURL.requestFocus();
+					
+				}
+			}
+		});
+		txtFilter.setForeground(Color.GRAY);
+		txtFilter.addFocusListener(new FocusAdapter() {
+			@Override
+			public void focusGained(FocusEvent arg0) {
+				if (txtFilter.getText()
+						.equals(ResourceBundle.getBundle("main.messages").getString("UI.txtFilter.text"))) {
+					txtFilter.setText("");
+					txtFilter.setForeground(Color.BLACK);
+				}
+			}
+
+			@Override
+			public void focusLost(FocusEvent e) {
+				if (txtFilter.getText().isEmpty()) {
+					txtFilter.setText(ResourceBundle.getBundle("main.messages").getString("UI.txtFilter.text"));
+					txtFilter.setForeground(Color.GRAY);
+				}
+			}
+		});
+
+		txtFilter.setText(ResourceBundle.getBundle("main.messages").getString("UI.txtFilter.text"));
+		txtFilter.setColumns(10);
+
+		
+
 		JLabel lblTrngThi = new JLabel(ResourceBundle.getBundle("main.messages").getString("UI.lblTrngThi.text"));
-		jfrmUiGetHtml.getContentPane().add(lblTrngThi, "2, 10, right, default");
+		jfrmUiGetHtml.getContentPane().add(lblTrngThi, "2, 11, right, default");
 
 		lblStatus = new JLabel(ResourceBundle.getBundle("main.messages").getString("UI.lblStatus.text"));
-		jfrmUiGetHtml.getContentPane().add(lblStatus, "4, 10, 3, 1, fill, center");
+		jfrmUiGetHtml.getContentPane().add(lblStatus, "4, 11, 3, 1, fill, center");
 
 		progressBar = new JProgressBar();
-		jfrmUiGetHtml.getContentPane().add(progressBar, "2, 12, 5, 1, fill, fill");
+		jfrmUiGetHtml.getContentPane().add(progressBar, "2, 13, 5, 1, fill, fill");
 		progressBar.setPreferredSize(new Dimension(100, 14));
-		jfrmUiGetHtml.getContentPane().add(lblHostHTr, "2, 4, right, center");
 		jfrmUiGetHtml.getContentPane().add(lblUrl, "2, 2, right, center");
-		jfrmUiGetHtml.getContentPane().add(btnHelp, "4, 6, fill, top");
-		jfrmUiGetHtml.getContentPane().add(cboPageConfigList, "4, 4, fill, top");
-		jfrmUiGetHtml.getContentPane().add(txtURL, "4, 2, fill, center");
-		jfrmUiGetHtml.getContentPane().add(panel_1, "4, 8, left, top");
-		jfrmUiGetHtml.getContentPane().add(btnResume, "6, 6, fill, center");
-		jfrmUiGetHtml.getContentPane().add(btnCancel, "6, 4, fill, center");
+		jfrmUiGetHtml.getContentPane().add(btnHelp, "4, 7, fill, top");
+		jfrmUiGetHtml.getContentPane().add(cboPageConfigList, "4, 5, fill, fill");
+		jfrmUiGetHtml.getContentPane().add(txtURL, "4, 2, fill, fill");
+		jfrmUiGetHtml.getContentPane().add(panel_1, "4, 9, left, top");
+		jfrmUiGetHtml.getContentPane().add(btnResume, "6, 7, fill, center");
+		jfrmUiGetHtml.getContentPane().add(btnCancel, "6, 5, fill, center");
 		jfrmUiGetHtml.getContentPane().add(btnDownload, "6, 2, fill, center");
 
 		JPanel panel = new JPanel();
-		jfrmUiGetHtml.getContentPane().add(panel, "2, 14, 5, 1, fill, fill");
+		jfrmUiGetHtml.getContentPane().add(panel, "2, 15, 5, 1, fill, fill");
 		panel.setBorder(
 				new TitledBorder(null, ResourceBundle.getBundle("main.messages").getString("UI.panel.borderTitle"), //$NON-NLS-1$ //$NON-NLS-2$
 						TitledBorder.LEFT, TitledBorder.TOP, null, null));

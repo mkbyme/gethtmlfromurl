@@ -49,10 +49,10 @@ public class UrlHandler {
 	}
 
 	public static String getHostFromPattern(String cssQuery, String storyUrl) {
-		// if has $ signal -> do this
-		if (cssQuery.contains("$")) {
+		// if has ; signal -> do this
+		if (cssQuery.contains(";")) {
 
-			String hostPattern = cssQuery.split("\\$")[1];
+			String hostPattern = cssQuery.split("\\;")[1];
 			if (hostPattern.toUpperCase().contains("R")) {
 				String arrHostPatternAndValue[] = hostPattern.split("\\&");
 				if (arrHostPatternAndValue.length > 1) {
@@ -78,9 +78,9 @@ public class UrlHandler {
 	 * @return
 	 */
 	public static String getPagePatternUrl(String pagePattern, String storyUrl, String replacment) {
-		if (pagePattern.contains("$")) {
+		if (pagePattern.contains(";")) {
 			String pattern = getHostFromPattern(pagePattern, storyUrl);
-			pattern = normalizeHostAndPath(pattern, replacment);
+			pattern += replacment;// = normalizeHostAndPath(pattern, replacment);
 			return pattern;
 		} else
 			return normalizeHostAndPath(storyUrl, replacment);

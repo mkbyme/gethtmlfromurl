@@ -1,7 +1,11 @@
 package thread;
 
+import java.io.BufferedReader;
+import java.io.BufferedWriter;
+import java.io.FileInputStream;
 import java.io.FileOutputStream;
 import java.io.IOException;
+import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
 import java.net.URL;
 import java.nio.file.DirectoryStream;
@@ -23,12 +27,14 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 
 import main.DownloadRange;
-import mkgethtml.GetHtmlCss;
 import mkgethtml.Config;
+import mkgethtml.Enumeration.EnumConfigKey;
 import mkgethtml.GetHtmlCsMix;
+import mkgethtml.GetHtmlCss;
 import mkgethtml.UrlHandler;
 import models.PageConfig;
-import utils.CommandValue;
+import utils.CommonExceptionHandle;
+import utils.CommonValue;
 
 /**
  * @author Adminz
@@ -60,6 +66,7 @@ public class TAuto implements Runnable {
 	public String storyTempFolder = "";
 	final Object lockO = new Object();
 	public static String lineBreak = System.getProperty("line.separator");
+	String encoding = "UTF-8";
 
 	ArrayList<MutilDownload> mutilThread;
 
@@ -197,6 +204,9 @@ public class TAuto implements Runnable {
 		Document docHTML = null;
 		Element listTagAUrl = null;
 		int totalPageCount = 0;
+		// if config encoding already is UTF-8 then do nothing, else setup it
+		if (!Config.get(EnumConfigKey.ENCODING).equals("UTF-8"))
+			Config.put(EnumConfigKey.ENCODING, "UTF-8");
 
 		try {
 			lblStatus.setText("Kiểm tra kết nối...");
@@ -215,7 +225,7 @@ public class TAuto implements Runnable {
 			}
 
 			ArrayList<String> arr = new ArrayList<>();
-			String cssQueryGetListChapter = p.getCssQueryGetListChapter().replaceAll("\\$([\\w\\d\\\\W\\D=\\&\\;])*",
+			String cssQueryGetListChapter = p.getCssQueryGetListChapter().replaceAll("\\;([\\w\\d\\\\W\\D=\\&\\;])*",
 					"");
 			if (p.getCssQueryGetListChapter().contains("{")) {
 				arr = GetHtmlCss.getSpecialStringFromQuery(p.getCssQueryGetListChapter());
@@ -226,6 +236,18 @@ public class TAuto implements Runnable {
 			String pageingPattern = "";
 			Boolean isAsoluted = p.getIsChapterLinkAsolute();
 			URL u = new URL(txtUrl);
+
+			// get Charset AutoMatic
+			docHTML = Jsoup.connect(txtUrl)
+					.userAgent(
+							"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
+					.timeout(30 * 1000).get();
+			// update ENCONDING
+			if (!docHTML.charset().name().equals(Config.get(EnumConfigKey.ENCODING))) {
+				Config.put(EnumConfigKey.ENCODING, docHTML.charset().name());
+			}
+
+			encoding = Config.get(EnumConfigKey.ENCODING).toString();
 
 			// get listChapter on site;
 			for (int i = 0; i < 10000; i++) {
@@ -238,7 +260,7 @@ public class TAuto implements Runnable {
 
 				if (i == 0) {
 					urlTemp = txtUrl;
-					txtUrl = UrlHandler.normalizeHost(txtUrl);
+					//txtUrl = UrlHandler.normalizeHost(txtUrl);
 				} else if (p.getPagingPattern().contains("{")) {
 
 					if (pageingPattern.contains("-")) {
@@ -248,16 +270,14 @@ public class TAuto implements Runnable {
 						urlTemp = UrlHandler.getPagePatternUrl(p.getPagingPattern(), txtUrl,
 								pageingPattern.replaceFirst("\\{\\w*\\}", String.valueOf(i + 1)));
 				}
-				docHTML = Jsoup.connect(urlTemp)
-						.userAgent(
-								"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
-						.timeout(30 * 1000).get();
+				// get doc by ENCODING
+				docHTML = Jsoup.parse(mkgethtml.GetHtmlCss.getHtmlStringFromURLbyCharset(urlTemp), encoding);
 
 				// first only
 				if (i == 0) {
 					storyTitle = docHTML.title();
-					if (p.getPagingPattern().contains("$"))
-						pageingPattern = p.getPagingPattern().substring(0, p.getPagingPattern().indexOf("$"));
+					if (p.getPagingPattern().contains(";"))
+						pageingPattern = p.getPagingPattern().substring(0, p.getPagingPattern().indexOf(";"));
 					else
 						pageingPattern = p.getPagingPattern();
 
@@ -280,7 +300,7 @@ public class TAuto implements Runnable {
 					String cssListChapterTemp = p.getCssQueryGetListChapter();
 					listTagAUrl.select("a").iterator().forEachRemaining((link) -> {
 						String newLink = "";
-						if (cssListChapterTemp.contains("$")) {
+						if (cssListChapterTemp.contains(";")) {
 							newLink = UrlHandler.normalizeHostAndPath(hostPattern, link.attr("href"));
 						} else {
 							newLink = UrlHandler.normalizeHostAndPath(u.getHost(), link.attr("href"));
@@ -366,29 +386,34 @@ public class TAuto implements Runnable {
 			if (!isFinish && count >= size) {
 				isFinish = true;
 				try {
+					// Has error occur when saving
+					Boolean isError = false;
 					Thread.sleep(500);
 					log.append("Hoàn tất\nBắt đầu ghi file...\n");
 					log.setCaretPosition(log.getDocument().getLength());
 
 					progressBar.setValue(100);
 					// ghi file
-					OutputStreamWriter writter;
+					BufferedWriter writter;
 
-					writter = new OutputStreamWriter(new FileOutputStream(fileName), Config.get("ENCODING").toString());
+					writter = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(fileName), encoding));
 
 					// if not html -> allow write table of content.
 					if (!fileName.contains(".txt")) {
-						writter.write(CommandValue.getHtmlOpenString(storyTitle));
+						writter.write(CommonValue.getHtmlOpenString(storyTitle));
 						if (ebookInfo != null && !ebookInfo.isEmpty()) {
-							writter.write(CommandValue.getAnchorIDandTitle(-1, "Thông Tin Ebook"));
+							writter.write(CommonValue.getAnchorIDandTitle(-1, "Thông Tin Ebook"));
 						}
 					}
 					// concate file.
 					Path dir = Paths.get(storyTempFolder);
 					Boolean firstTime = true;
-					try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir, "*.{html}")) {
+					BufferedReader br = null;
+					try {
+						DirectoryStream<Path> stream = Files.newDirectoryStream(dir, "*.{html}");
+
 						for (Path entry : stream) {
-							List<String> lines = Files.readAllLines(entry);
+
 							if (firstTime) {
 								if (entry.toFile().getName().startsWith("C") && !fileName.contains(".txt")) {
 									writter.write("<a name=\"start\"></a>");
@@ -397,12 +422,15 @@ public class TAuto implements Runnable {
 									firstTime = false;
 								}
 							}
+							br = new BufferedReader(
+									new InputStreamReader(new FileInputStream(entry.toFile()), encoding));
+							String line = "";
 							if (!fileName.contains(".txt"))
-								for (String line : lines) {
+								while ((line = br.readLine()) != null) {
 									writter.write(line + lineBreak);
 								}
 							else
-								for (String line : lines) {
+								while ((line = br.readLine()) != null) {
 									// line break
 									line = line.replaceAll("<\\/?(?:h|br|p)[^>]*>", lineBreak);
 									// remove tag
@@ -411,36 +439,45 @@ public class TAuto implements Runnable {
 
 									writter.write(line);
 								}
+							br.close();
 						}
 					} catch (IOException x) {
+						CommonExceptionHandle.HandleException(x, "Xảy ra ghi lưu tệp tin");
 						System.err.println(x);
+						x.printStackTrace();
+						isError = true;
+					} finally {
+						if (br != null)
+							br.close();
 					}
 					if (!fileName.contains(".txt"))
-						writter.write(CommandValue.getHtmlCloseString());
+						writter.write(CommonValue.getHtmlCloseString());
 					writter.close();
 
-					log.append("Đã ghi ra tệp");
-					log.setCaretPosition(log.getDocument().getLength());
-
 					lblStatus.setText("Ngừng");
-
 					// reenable button
 					btnCancel.setEnabled(false);
 					btnDownload.setEnabled(true);
+					if (!isError)
 
-					JOptionPane.showMessageDialog(null, "Đã tải xong!");
+					{
+						log.append("Đã ghi ra tệp");
+						log.setCaretPosition(log.getDocument().getLength());
 
-					// clean temp files
-					deleteOldFiles();
+						JOptionPane.showMessageDialog(null, "Đã tải xong!");
+						// clean temp files
+						deleteOldFiles();
+					} else {
+						log.append("Ghi tệp bị lỗi");
+						log.setCaretPosition(log.getDocument().getLength());
+					}
 
 				} catch (IOException | InterruptedException e) {
 					log.append("Error: " + e.getMessage() + "\r\n");
 					log.setCaretPosition(log.getDocument().getLength());
-
-					btnResume.setEnabled(true);
-
-					JOptionPane.showMessageDialog(null, e.getMessage(), "Lỗi", JOptionPane.ERROR_MESSAGE);
 					e.printStackTrace();
+					btnResume.setEnabled(true);
+					CommonExceptionHandle.HandleException(e, "Xảy ra khi bắt đầu ngừng thread và chuẩn bị lưu");
 
 				}
 			}
@@ -459,7 +496,7 @@ public class TAuto implements Runnable {
 			storyTempFolder = ptemp.toString();
 			size = listChapter.size();
 			// gen thread
-			int numThread = CommandValue.getNumThread();
+			int numThread = CommonValue.getNumThread();
 			int chunk = size / numThread;
 			Path pHead, pContent, pIndex;
 
@@ -493,6 +530,7 @@ public class TAuto implements Runnable {
 			e1.printStackTrace();
 			log.append("Error: " + e1.getMessage() + "\r\n");
 			log.setCaretPosition(log.getDocument().getLength());
+			CommonExceptionHandle.HandleException(e1, "Lỗi khởi tạo tiến trình tải truyện, hãy thử chọn tên khác");
 		}
 	}
 
@@ -515,7 +553,7 @@ public class TAuto implements Runnable {
 		} catch (IOException x) {
 			System.err.println(x);
 		}
-		int chunk = size / CommandValue.getNumThread();
+		int chunk = size / CommonValue.getNumThread();
 		count = 0;
 		for (int i = 0; i < arr.size() - 1; i++) {
 			count += (arr.get(i) - i * chunk) + 1;
@@ -549,4 +587,7 @@ public class TAuto implements Runnable {
 		}
 	}
 
+	void saveDownloadFile() {
+
+	}
 }

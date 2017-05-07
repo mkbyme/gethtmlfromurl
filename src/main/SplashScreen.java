@@ -20,7 +20,7 @@ import com.jgoodies.forms.layout.FormLayout;
 import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
-import utils.CommandValue;
+import utils.CommonValue;
 
 public class SplashScreen extends JDialog {
 
@@ -91,7 +91,7 @@ public class SplashScreen extends JDialog {
 		lblGethtmlfromurl.setFont(new Font("Tahoma", Font.BOLD, 13));
 		contentPane.add(lblGethtmlfromurl, "3, 3, left, fill");
 
-		JLabel lblVersion_1 = new JLabel("Version " + CommandValue.appVersion);
+		JLabel lblVersion_1 = new JLabel("Version " + CommonValue.appVersion);
 		lblVersion_1.setFont(new Font("Tahoma", Font.ITALIC, 11));
 		lblVersion_1.setForeground(new Color(0, 255, 0));
 		contentPane.add(lblVersion_1, "4, 3, right, top");

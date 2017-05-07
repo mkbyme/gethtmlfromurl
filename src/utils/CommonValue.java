@@ -4,8 +4,9 @@ import java.io.File;
 import java.util.ResourceBundle;
 
 import mkgethtml.Config;
+import mkgethtml.Enumeration.EnumConfigKey;
 
-public class CommandValue {
+public class CommonValue {
 	static String HTML_HEAD_O = "";
 	static String HTML_HEAD_C = "";
 	static String HTML_C = "";
@@ -33,10 +34,12 @@ public class CommandValue {
 	public static String releaseJSONLink = "https://sourceforge.net/projects/gethtmlfromurl/best_release.json";
 	public static String configDataPath = "ghfuConfig.data";
 	public static String appTitle = "GetTextFromHtml-V";
-	public static String appVersion = "1.3.2";
+	public static String appVersion = "1.3.5";
 
 	public static int TIME_OUT = 30;
 	public static int SLEEP_TIME = 25;
+
+	public static String USER_AGENT = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36";
 
 	// Before using Method of CommandValue has STRING LOAD FROM FILE
 	// Should call this method 1st
@@ -64,11 +67,11 @@ public class CommandValue {
 		HTML_EBOOK_C = bundle.getString("HTML_EBOOK_C");
 		// Download Settings
 		try {
-			TIME_OUT = (int) Config.get("TIME_OUT");
-			SLEEP_TIME = (int) Config.get("SLEEP_TIME");
+			TIME_OUT = (int) Config.get(EnumConfigKey.TIME_OUT);
+			SLEEP_TIME = (int) Config.get(EnumConfigKey.SLEEP_TIME);
 		} catch (NullPointerException e) {
-			Config.put("TIME_OUT", TIME_OUT);
-			Config.put("SLEEP_TIME", SLEEP_TIME);
+			Config.put(EnumConfigKey.TIME_OUT, TIME_OUT);
+			Config.put(EnumConfigKey.SLEEP_TIME, SLEEP_TIME);
 		}
 
 	}
@@ -78,8 +81,10 @@ public class CommandValue {
 	}
 
 	public static String getHtmlOpenString(String title) {
-		return HTML_HEAD_O + title + HTML_HEAD_C + "<style>body{line-height:" + Config.get("LINE-HEIGHT")
-				+ "pt;}</style>";
+		return HTML_HEAD_O + "<meta http-equiv=\"Content-Type\" content=\"text/html; charset="
+				+ Config.get(EnumConfigKey.ENCODING) + "\" />" + "<title>Created with " + getAppName()
+				+ " Written by Mkbyme - " + title + HTML_HEAD_C + "<style>body{line-height:"
+				+ Config.get(EnumConfigKey.LINE_HEIGHT) + "pt;}</style>";
 	}
 
 	public static String getHtmlCloseString() {
@@ -137,7 +142,7 @@ public class CommandValue {
 	}
 
 	public static int getNumThread() {
-		return (int) Config.get("MAXCONNECTION");
+		return (int) Config.get(EnumConfigKey.MAXCONNECTION);
 	}
 
 	public static File getAppJARFile() {
@@ -155,8 +160,12 @@ public class CommandValue {
 	public static void updateDownloadConfig(int timeOut, int sleepTime) {
 		TIME_OUT = timeOut;
 		SLEEP_TIME = sleepTime;
-		Config.put("TIME_OUT", TIME_OUT);
-		Config.put("SLEEP_TIME", SLEEP_TIME);
+		Config.put(EnumConfigKey.TIME_OUT, TIME_OUT);
+		Config.put(EnumConfigKey.SLEEP_TIME, SLEEP_TIME);
 		Config.saveConfig();
+	}
+
+	public static void AutoConfigCharsetForDownload() {
+
 	}
 }

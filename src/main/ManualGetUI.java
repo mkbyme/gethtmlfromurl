@@ -66,6 +66,7 @@ import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
 import mkgethtml.Config;
+import mkgethtml.Enumeration.EnumConfigKey;
 import models.PageConfig;
 import thread.TManual;
 
@@ -153,7 +154,7 @@ public class ManualGetUI extends JFrame {
 				}
 			}
 		});
-		Locale.setDefault(new Locale(Config.get("LANGUAGE").toString()));
+		Locale.setDefault(new Locale(Config.get(EnumConfigKey.LANGUAGE).toString()));
 
 		setIconImage(Toolkit.getDefaultToolkit().getImage(ManualGetUI.class.getResource("/resource/box-16.png")));
 		setTitle(ResourceBundle.getBundle("main.messages").getString("ManualGetUI.this.title")); //$NON-NLS-1$ //$NON-NLS-2$
