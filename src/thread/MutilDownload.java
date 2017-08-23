@@ -33,6 +33,10 @@ public class MutilDownload implements Runnable {
 	Path pHead, pContent, pIndex;
 	OutputStreamWriter oswHead = null, oswContent = null, oswIndex = null;
 	TAuto tAuto;
+	/**
+	 * object hold thread
+	 */
+	final Object lockO = new Object();
 
 	public MutilDownload(int start, int end, int id, String fileName, int type, TAuto tAuto) {
 		this.start = start;
@@ -59,6 +63,17 @@ public class MutilDownload implements Runnable {
 
 	}
 
+	/**
+	 * pause or stop thread.
+	 */
+	public void cancel() {
+		if (t != null) {
+			t.checkAccess();
+			t.interrupt();
+			t = null;
+		}
+	}
+
 	@Override
 	public void run() {
 		cssChapterTitle = tAuto.p.getCssQueryGetChapterTitle();
@@ -67,6 +82,7 @@ public class MutilDownload implements Runnable {
 		isChapterLinkAsolute = tAuto.p.getIsChapterLinkAsolute();
 		isEnableChapterSign = tAuto.p.getIsEnableChapterSign();
 		isForumType = tAuto.p.getIsForumType();
+		String sPageCode = tAuto.p.getPageCode().toLowerCase();
 
 		try {
 			for (int i = start; i < end; i++) {
@@ -77,18 +93,41 @@ public class MutilDownload implements Runnable {
 							cssChapterContent, cssRemoveContent, isEnableChapterSign);
 				}
 				// sstruyen.com (specs host)
-				else if (tAuto.p.getPageCode().contains("sstruyen.com"))
+				else if (sPageCode.equals("sstruyen.com")) {
 					c = GetHtmlCsMix.getChapterTitleAndContentSSTruyen(i, tAuto.listChapter.get(i), cssChapterTitle,
 							cssChapterContent, isEnableChapterSign);
-				// default (all)
-				else
+					// default (all)
+				}
+				if (sPageCode.equals("truyencv.com")) {
 					c = GetHtmlCss.getChapterTitleAndContent(i, tAuto.listChapter.get(i), cssChapterTitle,
 							cssChapterContent, cssRemoveContent, isEnableChapterSign);
+					//if need to do input capcha
+					if(c.getIsHasCapchaBlock())
+					{
+						//if before that is done and got RECAPTCHA then set flags to false and call
+						if(tAuto.isDoneCapcha)
+						{
+							tAuto.isDoneCapcha = false;
+							tAuto.isShowDoCapchaDiaglog = false;
+						}
+						Chapter check = tAuto.checkGoogleRecapcha(c, i, cssChapterTitle, cssChapterContent,
+								cssRemoveContent, isEnableChapterSign);
+						Thread.sleep(200);
+						if (check != null) {
+							c = check;
+						}
+					}
+
+				} else {
+					c = GetHtmlCss.getChapterTitleAndContent(i, tAuto.listChapter.get(i), cssChapterTitle,
+							cssChapterContent, cssRemoveContent, isEnableChapterSign);
+				}
 				if (!c.getTitle().isEmpty()) {
-					if (isForumType)
+					if (isForumType) {
 						oswHead.write(c.getTitle());
-					else
+					} else {
 						oswHead.write(CommonValue.getAnchorIDandTitle(i, c.getTitle()));
+					}
 				}
 
 				oswContent.write(c.getContent());
@@ -103,20 +142,23 @@ public class MutilDownload implements Runnable {
 			}
 		} catch (IOException | InterruptedException e) {
 			try {
-				if (oswHead != null)
+				if (oswHead != null) {
 					oswHead.close();
+				}
 			} catch (IOException e1) {
 				e1.printStackTrace();
 			}
 			try {
-				if (oswContent != null)
+				if (oswContent != null) {
 					oswContent.close();
+				}
 			} catch (IOException e1) {
 				e1.printStackTrace();
 			}
 			try {
-				if (oswIndex != null)
+				if (oswIndex != null) {
 					oswIndex.close();
+				}
 			} catch (IOException e1) {
 				e1.printStackTrace();
 			}
@@ -125,20 +167,23 @@ public class MutilDownload implements Runnable {
 			tAuto.log.setCaretPosition(tAuto.log.getDocument().getLength());
 		} finally {
 			try {
-				if (oswHead != null)
+				if (oswHead != null) {
 					oswHead.close();
+				}
 			} catch (IOException e1) {
 				e1.printStackTrace();
 			}
 			try {
-				if (oswContent != null)
+				if (oswContent != null) {
 					oswContent.close();
+				}
 			} catch (IOException e1) {
 				e1.printStackTrace();
 			}
 			try {
-				if (oswIndex != null)
+				if (oswIndex != null) {
 					oswIndex.close();
+				}
 			} catch (IOException e1) {
 				e1.printStackTrace();
 			}
@@ -152,17 +197,6 @@ public class MutilDownload implements Runnable {
 	public void start() {
 		t = new Thread(this);
 		t.start();
-	}
-
-	/**
-	 * pause or stop thread.
-	 */
-	public void cancel() {
-		if (t != null) {
-			t.checkAccess();
-			t.interrupt();
-			t = null;
-		}
 	}
 
 }

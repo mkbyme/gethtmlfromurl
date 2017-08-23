@@ -18,6 +18,8 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.FocusAdapter;
 import java.awt.event.FocusEvent;
+import java.awt.event.InputMethodEvent;
+import java.awt.event.InputMethodListener;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
 import java.awt.event.KeyAdapter;
@@ -34,7 +36,6 @@ import java.net.URISyntaxException;
 import java.net.URL;
 import java.text.SimpleDateFormat;
 import java.util.Locale;
-import java.util.ResourceBundle;
 
 import javax.net.ssl.SSLHandshakeException;
 import javax.swing.ImageIcon;
@@ -59,6 +60,7 @@ import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import javax.swing.WindowConstants;
 import javax.swing.border.CompoundBorder;
 import javax.swing.border.TitledBorder;
 import javax.swing.event.CaretEvent;
@@ -74,13 +76,53 @@ import mkgethtml.Config;
 import mkgethtml.Enumeration.EnumConfigKey;
 import mkgethtml.GetHtmlCss;
 import models.PageConfig;
+import resource.text.Messages;
 import thread.TAuto;
 import utils.CheckUpdate;
 import utils.CommonValue;
-import java.awt.event.InputMethodListener;
-import java.awt.event.InputMethodEvent;
 
 public class UI {
+	private static void addPopup(Component component, final JPopupMenu popup) {
+		component.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mousePressed(MouseEvent e) {
+				if (e.isPopupTrigger()) {
+					showMenu(e);
+				}
+			}
+
+			@Override
+			public void mouseReleased(MouseEvent e) {
+				if (e.isPopupTrigger()) {
+					showMenu(e);
+				}
+			}
+
+			private void showMenu(MouseEvent e) {
+				popup.show(e.getComponent(), e.getX(), e.getY());
+			}
+		});
+	}
+
+	/**
+	 * Launch the application.
+	 * 
+	 * @throws IOException
+	 */
+	public static void main(String[] args) throws IOException {
+
+		CommonValue.initValue();
+
+		System.setProperty("file.encoding", "UTF-8");
+
+		EventQueue.invokeLater(new Runnable() {
+			@Override
+			public void run() {
+				Main.window.jfrmUiGetHtml.setVisible(true);
+			}
+		});
+	}
+
 	public JFrame jfrmUiGetHtml;
 	private JTextField txtURL;
 	JComboBox<PageConfig> cboPageConfigList;
@@ -96,45 +138,14 @@ public class UI {
 	JCheckBox chckbxDownloadFrom;
 	JButton btnHelp;
 	PageConfig p;
+
 	CopyRightInfo cri;
+
 	int isHelpShowHitCount = 0;
 
-	/**
-	 * Launch the application.
-	 * 
-	 * @throws IOException
-	 */
-	public static void main(String[] args) throws IOException {
+	int countChildWindow = 0;
 
-		CommonValue.initValue();
-
-		System.setProperty("file.encoding", "UTF-8");
-
-		EventQueue.invokeLater(new Runnable() {
-			public void run() {
-				Main.window.jfrmUiGetHtml.setVisible(true);
-			}
-		});
-	}
-
-	CheckUpdate checkUpdate(Boolean isCheckOnly) throws IOException {
-		CheckUpdate check = new CheckUpdate();
-		if (!check.isUpdated() && !isCheckOnly) {
-			Update frameUpdate = null;
-			if (!check.isAppUpdated) {
-				frameUpdate = new Update(
-						"Cập nhật phần mềm - Hiện tại: " + CommonValue.appVersion + ", Mới nhất: "
-								+ check.jarName.replaceAll("[^\\.\\d]", ""),
-						check.message, "Cập Nhật", "Bỏ Qua", check);
-			} else {
-				frameUpdate = new Update("Cập nhật file dữ liệu[Cập nhật file mới]", check.message, "Cập Nhật",
-						"Bỏ Qua", check);
-
-			}
-			frameUpdate.frmUpdate.setVisible(true);
-		}
-		return check;
-	}
+	private JTextField txtFilter;
 
 	/**
 	 * Create the application.
@@ -143,23 +154,24 @@ public class UI {
 		initialize();
 	}
 
-	/*
-	 * Load pageconfig from pageconfig.xml to combobox with filter
-	 */
-	void GetListToCombo(String filterChain) {
+	CheckUpdate checkUpdate(Boolean isCheckOnly) throws IOException {
+		CheckUpdate check = new CheckUpdate();
+		if (!check.isUpdated() && !isCheckOnly) {
+			Update frameUpdate = null;
+			if (!check.isAppUpdated) {
+				frameUpdate = new Update(
+						String.format(Messages.getGlobalString("notify.updateSoftware"), CommonValue.appVersion,
+								check.jarName.replaceAll("[^\\.\\d]", "")),
+						check.message, Messages.getGlobalString("btn.update"), Messages.getGlobalString("btn.skip"),
+						check);
+			} else {
+				frameUpdate = new Update(Messages.getGlobalString("notify.updateNweConfigFile"), check.message,
+						Messages.getGlobalString("btn.update"), Messages.getGlobalString("btn.skip"), check);
 
-		cboPageConfigList.removeAllItems();
-		if (filterChain.length() < 3)
-			for (PageConfig pageConfig : Config.getAll()) {
-				cboPageConfigList.addItem(pageConfig);
 			}
-		else {
-			for (PageConfig pageConfig : Config.getAll()) {
-				if (pageConfig.getPageCode().contains(filterChain))
-					cboPageConfigList.addItem(pageConfig);
-			}
-
+			frameUpdate.frmUpdate.setVisible(true);
 		}
+		return check;
 	}
 
 	/**
@@ -169,7 +181,7 @@ public class UI {
 		// check URL protocol http or https only
 		if (!txtURL.getText().toLowerCase().trim().contains("http://")
 				&& !txtURL.getText().toLowerCase().trim().contains("https://")) {
-			JOptionPane.showMessageDialog(null, "Đường dẫn trang nên bắt đầu với http:// hoặc https://");
+			JOptionPane.showMessageDialog(null, Messages.getGlobalString("warning.linkPathMustBeStartWithHttp"));
 			return;
 		}
 
@@ -179,15 +191,14 @@ public class UI {
 			int checkHost = Config.isSupport(u.getHost());
 			if (checkHost == 0) {
 				JOptionPane.showMessageDialog(null,
-						"Nguồn trang: " + u.getHost() + " chưa sẵn có, hãy thử tạo mới thông qua File > Cài Đặt");
+						String.format(Messages.getGlobalString("notify.hostDoesNotSupportTryAddOne"), u.getHost()));
 				return;
 			}
 			if (checkHost == -1) {
 
 				if (JOptionPane.showConfirmDialog(null,
-						"Nguồn trang: " + u.getHost() + " chỉ dùng cho thủ công, File>Get Manual HOST"
-								+ "\nMở cửa sổ Get Manual(*)",
-						"Thông báo", JOptionPane.YES_NO_OPTION,
+						String.format(Messages.getGlobalString("message.hostUseForManualGet"), u.getHost()),
+						Messages.getGlobalString("title.notify"), JOptionPane.YES_NO_OPTION,
 						JOptionPane.QUESTION_MESSAGE) == JOptionPane.YES_OPTION) {
 					new ManualGetUI(u.getHost()).setVisible(true);
 					return;
@@ -201,10 +212,10 @@ public class UI {
 			} catch (SSLHandshakeException e) {
 				txtLog.append(e.getMessage());
 				txtLog.append("\n-----------------------------");
-				txtLog.append("\nChứng chỉ HOST " + u.getHost() + " chưa có.");
-				txtLog.append("\nĐã thêm vào danh sách cho phép.");
+				txtLog.append(String.format(Messages.getGlobalString("log.certificateDoesNotExist"), u.getHost()));
+				txtLog.append(String.format("log.addedNewCertificate"));
 				txtLog.append("\n-----------------------------");
-				txtLog.append("\nKHỞI ĐỘNG LẠI PHẦN MỀM ĐỂ THỰC THI.");
+				txtLog.append(String.format(Messages.getGlobalString("log.restartAppToApplyChangeCert")));
 				txtLog.append("\n-----------------------------");
 				txtLog.setCaretPosition(txtLog.getText().length());
 				return;
@@ -215,22 +226,25 @@ public class UI {
 
 			if (!u.toString().equalsIgnoreCase(urlCheck)) {
 				JOptionPane.showMessageDialog(null,
-						"Đường dẫn bạn vừa nhập không hợp lệ\n Đường dẫn hợp lệ có dạng http://abc.xy/[../]ten-truyen/\nHãy thử lại");
+						String.format(Messages.getGlobalString("message.pathDownloadInvalid")));
 				return;
 			}
 
 			JFileChooser jfc = new JFileChooser();
-			FileNameExtensionFilter filter = new FileNameExtensionFilter("Tệp tin HTML (*.html,*.htm)", "htm", "html");
-			FileNameExtensionFilter filter1 = new FileNameExtensionFilter("Tập tin văn bản(*.txt)", "txt");
+			FileNameExtensionFilter filter = new FileNameExtensionFilter(
+					Messages.getGlobalString("file.fileExtensionHTML"), "htm", "html");
+			FileNameExtensionFilter filter1 = new FileNameExtensionFilter(
+					Messages.getGlobalString("file.fileExtensionTXT"), "txt");
 			jfc.addChoosableFileFilter(filter);
 			jfc.addChoosableFileFilter(filter1);
 
-			jfc.setDialogTitle("Chọn đường dẫn lưu tệp tin.");
+			jfc.setDialogTitle(Messages.getGlobalString("file.chooseSavePath"));
 			try {
 				// handing path -> fileName
 				String fileName = u.getPath();
-				if (fileName.charAt(fileName.length() - 1) == '/')
+				if (fileName.charAt(fileName.length() - 1) == '/') {
 					fileName = fileName.substring(0, fileName.length() - 1);
+				}
 				fileName = fileName.substring(fileName.lastIndexOf("/") + 1);
 
 				String recentFolder = (String) Config.get(EnumConfigKey.RECENT_FOLDER) + File.separator + fileName;
@@ -243,18 +257,22 @@ public class UI {
 			jfc.setFileFilter(filter);
 
 			// check jfc button is APPROVE_OPTION
-			if (jfc.showSaveDialog(null) != JFileChooser.APPROVE_OPTION)
+			if (jfc.showSaveDialog(null) != JFileChooser.APPROVE_OPTION) {
 				return;
+			}
 			String path = jfc.getSelectedFile().getPath();
 
 			if (filter.equals(jfc.getFileFilter())) {
-				if (!path.toLowerCase().contains(".html"))
+				if (!path.toLowerCase().contains(".html")) {
 					path += ".html";
+				}
 			} else if (filter1.equals(jfc.getFileFilter()) && !path.toLowerCase().contains(".txt")) {
-				if (!path.toLowerCase().contains(".txt"))
+				if (!path.toLowerCase().contains(".txt")) {
 					path += ".txt";
-			} else
+				}
+			} else {
 				path += ".html";
+			}
 
 			// Download Options
 			if (chckbxDownloadFrom.isSelected()) {
@@ -274,8 +292,26 @@ public class UI {
 		}
 	}
 
-	int countChildWindow = 0;
-	private JTextField txtFilter;
+	/*
+	 * Load pageconfig from ghfuConfig.data to combobox with filter
+	 */
+	void GetListToCombo(String filterChain) {
+
+		cboPageConfigList.removeAllItems();
+		if (filterChain.length() < 3) {
+			for (PageConfig pageConfig : Config.getAll()) {
+				if (!pageConfig.getIsManualGet()) {
+					cboPageConfigList.addItem(pageConfig);
+				}
+			}
+		} else {
+			for (PageConfig pageConfig : Config.getAll()) {
+				if (!pageConfig.getIsManualGet() && pageConfig.getPageCode().contains(filterChain)) {
+					cboPageConfigList.addItem(pageConfig);
+				}
+			}
+		}
+	}
 
 	/**
 	 * Initialize the contents of the frame.
@@ -288,8 +324,9 @@ public class UI {
 		} catch (Exception e3) {
 			Object del = Config.get(EnumConfigKey.DELETE_ON_EXIST);
 			Config.reConfig();
-			if (del != null)
+			if (del != null) {
 				Config.put(EnumConfigKey.DELETE_ON_EXIST, del.toString());
+			}
 			Locale.setDefault(new Locale(Config.get(EnumConfigKey.LANGUAGE).toString()));
 		}
 
@@ -306,27 +343,31 @@ public class UI {
 		});
 		jfrmUiGetHtml.addWindowListener(new WindowAdapter() {
 			@Override
-			public void windowOpened(WindowEvent arg0) {
-				GetListToCombo("");
+			public void windowClosing(WindowEvent arg0) {
+				if (!btnDownload.isEnabled()) {
+					int confirm = JOptionPane.showOptionDialog(null, Messages.getGlobalString("warning.inDownloading"),
+							Messages.getGlobalString("title.Downloading"), JOptionPane.YES_NO_OPTION,
+							JOptionPane.QUESTION_MESSAGE, null,
+							new String[] { Messages.getGlobalString("btn.yes"), Messages.getGlobalString("btn.no") },
+							Messages.getGlobalString("btn.no"));
+					if (confirm == JOptionPane.YES_OPTION) {
+						System.exit(0);
+					}
+
+				} else {
+					System.exit(0);
+				}
 			}
 
 			@Override
-			public void windowClosing(WindowEvent arg0) {
-				if (!btnDownload.isEnabled()) {
-					int confirm = JOptionPane.showOptionDialog(null, "Đang tải, có muốn thoát", "Đang tải",
-							JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, new String[] { "Yes", "No" },
-							"No");
-					if (confirm == JOptionPane.YES_OPTION)
-						System.exit(0);
-
-				} else
-					System.exit(0);
+			public void windowOpened(WindowEvent arg0) {
+				GetListToCombo("");
 			}
 		});
 		jfrmUiGetHtml.setIconImage(Toolkit.getDefaultToolkit().getImage(UI.class.getResource("/resource/box-16.png")));
 		jfrmUiGetHtml.setTitle(CommonValue.getAppName() + " - by Mkbyme");
 		jfrmUiGetHtml.setBounds(100, 100, 630, 480);
-		jfrmUiGetHtml.setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+		jfrmUiGetHtml.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
 
 		try {
 			UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");
@@ -339,14 +380,16 @@ public class UI {
 		popupMenu = new JPopupMenu();
 		addPopup(jfrmUiGetHtml, popupMenu);
 
-		JMenuItem mntmPaste = new JMenuItem(ResourceBundle.getBundle("main.messages").getString("UI.mntmPaste.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JMenuItem mntmPaste = new JMenuItem(Messages.getString("UI.mntmPaste.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		mntmPaste.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				try {
 					if (Toolkit.getDefaultToolkit().getSystemClipboard().getData(DataFlavor.stringFlavor).toString()
-							.length() < 2000)
+							.length() < 2000) {
 						txtURL.setText(Toolkit.getDefaultToolkit().getSystemClipboard().getData(DataFlavor.stringFlavor)
 								.toString());
+					}
 				} catch (HeadlessException | UnsupportedFlavorException | IOException e) {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
@@ -356,9 +399,9 @@ public class UI {
 		mntmPaste.setIcon(new ImageIcon(UI.class.getResource("/resource/Paste-16.png")));
 		popupMenu.add(mntmPaste);
 
-		JMenuItem mntmDownload = new JMenuItem(
-				ResourceBundle.getBundle("main.messages").getString("UI.mntmDownload.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JMenuItem mntmDownload = new JMenuItem(Messages.getString("UI.mntmDownload.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		mntmDownload.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				btnDownload.doClick();
 			}
@@ -372,18 +415,20 @@ public class UI {
 		JMenuBar menuBar = new JMenuBar();
 		jfrmUiGetHtml.setJMenuBar(menuBar);
 
-		JMenu mnFile = new JMenu(ResourceBundle.getBundle("main.messages").getString("UI.mnFile.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JMenu mnFile = new JMenu(Messages.getString("UI.mnFile.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		menuBar.add(mnFile);
 
-		JMenuItem mntmCit = new JMenuItem(ResourceBundle.getBundle("main.messages").getString("UI.mntmCit.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JMenuItem mntmCit = new JMenuItem(Messages.getString("UI.mntmCit.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		mntmCit.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				Main.pageConfigManager.setVisible(true);
 			}
 		});
 
-		JMenuItem mntmCaSMi = new JMenuItem(ResourceBundle.getBundle("main.messages").getString("UI.mntmCaSMi.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JMenuItem mntmCaSMi = new JMenuItem(Messages.getString("UI.mntmCaSMi.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		mntmCaSMi.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				try {
 					// start jar with agruments (turn on checkupdate and
@@ -403,9 +448,9 @@ public class UI {
 		mntmCit.setIcon(new ImageIcon(UI.class.getResource("/resource/Dropbox Filled-16.png")));
 		mnFile.add(mntmCit);
 
-		JMenuItem mntmSetting = new JMenuItem(
-				ResourceBundle.getBundle("main.messages").getString("UI.mntmSetting.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JMenuItem mntmSetting = new JMenuItem(Messages.getString("UI.mntmSetting.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		mntmSetting.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				Main.setting.setVisible(true);
 			}
@@ -416,12 +461,11 @@ public class UI {
 		JSeparator separator_1 = new JSeparator();
 		mnFile.add(separator_1);
 
-		JMenuItem mntmMannualGet = new JMenuItem(
-				ResourceBundle.getBundle("main.messages").getString("UI.mntmMannualGet.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JMenuItem mntmMannualGet = new JMenuItem(Messages.getString("UI.mntmMannualGet.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		mntmMannualGet.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				new ManualGetUI().setVisible(true);
-				// manualGetUI.setVisible(true);
 			}
 		});
 		mntmMannualGet.setIcon(new ImageIcon(UI.class.getResource("/resource/Whole Hand-16.png")));
@@ -430,39 +474,46 @@ public class UI {
 		JSeparator separator = new JSeparator();
 		mnFile.add(separator);
 
-		JMenuItem mntmThot = new JMenuItem(ResourceBundle.getBundle("main.messages").getString("UI.mntmThot.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JMenuItem mntmThot = new JMenuItem(Messages.getString("UI.mntmThot.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		mntmThot.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				if (!btnDownload.isEnabled()) {
-					int confirm = JOptionPane.showOptionDialog(null, "Đang tải, có muốn thoát", "Đang tải",
-							JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE, null, new String[] { "Yes", "No" },
-							"No");
-					if (confirm == JOptionPane.YES_OPTION)
+					int confirm = JOptionPane.showOptionDialog(null, Messages.getGlobalString("warning.inDownloading"),
+							Messages.getGlobalString("title.Downloading"), JOptionPane.YES_NO_OPTION,
+							JOptionPane.QUESTION_MESSAGE, null,
+							new String[] { Messages.getGlobalString("btn.yes"), Messages.getGlobalString("btn.no") },
+							Messages.getGlobalString("btn.no"));
+					if (confirm == JOptionPane.YES_OPTION) {
 						System.exit(0);
+					}
 
-				} else
+				} else {
 					System.exit(0);
+				}
 			}
 		});
 		mntmThot.setIcon(new ImageIcon(UI.class.getResource("/resource/log-out.png")));
 		mnFile.add(mntmThot);
 
-		JMenu mnAbout = new JMenu(ResourceBundle.getBundle("main.messages").getString("UI.mnAbout.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JMenu mnAbout = new JMenu(Messages.getString("UI.mnAbout.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		menuBar.add(mnAbout);
 
-		JMenuItem mntmTcGi = new JMenuItem(ResourceBundle.getBundle("main.messages").getString("UI.mntmTcGi.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JMenuItem mntmTcGi = new JMenuItem(Messages.getString("UI.mntmTcGi.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		mntmTcGi.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				JOptionPane.showMessageDialog(null, "code by Mkbyme\nemail: mkbyme@gmail.com\nfacebook: fb.com/mkbyme",
-						"Tác giả", JOptionPane.INFORMATION_MESSAGE);
+						Messages.getGlobalString("title.author"), JOptionPane.INFORMATION_MESSAGE);
 			}
 		});
 
 		mntmTcGi.setIcon(new ImageIcon(UI.class.getResource("/resource/copyright.png")));
 		mnAbout.add(mntmTcGi);
 
-		JMenuItem mntmTrGip = new JMenuItem(ResourceBundle.getBundle("main.messages").getString("UI.mntmTrGip.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JMenuItem mntmTrGip = new JMenuItem(Messages.getString("UI.mntmTrGip.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		mntmTrGip.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				Info i = new Info();
 				i.setAlwaysOnTop(true);
@@ -473,10 +524,10 @@ public class UI {
 		mntmTrGip.setIcon(new ImageIcon(UI.class.getResource("/resource/information.png")));
 		mnAbout.add(mntmTrGip);
 
-		JMenuItem mntmCheckUpdate = new JMenuItem(
-				ResourceBundle.getBundle("main.messages").getString("UI.mntmCheckUpdate.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JMenuItem mntmCheckUpdate = new JMenuItem(Messages.getString("UI.mntmCheckUpdate.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		mntmCheckUpdate.setIcon(new ImageIcon(UI.class.getResource("/resource/Available Updates-16.png")));
 		mntmCheckUpdate.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				Thread t = new Thread(new Runnable() {
 
@@ -487,9 +538,9 @@ public class UI {
 							check = checkUpdate(false);
 							if (check.isAppUpdated & check.isConfigUpdated) {
 								JOptionPane.showMessageDialog(null,
-										"Đã là phiên bản mới nhất\n\tThông tin:" + "\nFile name: " + check.jarName
-												+ "\nFile size: " + check.fileSize + "\nDate release: "
-												+ new SimpleDateFormat("HH:mm:ss dd/MM/yyyy").format(check.date));
+										String.format(Messages.getGlobalString("notify.wasLastestUpdateVersion"),
+												check.jarName, check.fileSize,
+												new SimpleDateFormat("HH:mm:ss dd/MM/yyyy").format(check.date)));
 							}
 						} catch (HeadlessException | IOException e) {
 							e.printStackTrace();
@@ -502,9 +553,9 @@ public class UI {
 		});
 		mnAbout.add(mntmCheckUpdate);
 
-		JMenuItem mntmHomePage = new JMenuItem(
-				ResourceBundle.getBundle("main.messages").getString("UI.mntmHomePage.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JMenuItem mntmHomePage = new JMenuItem(Messages.getString("UI.mntmHomePage.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		mntmHomePage.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				try {
 					java.awt.Desktop.getDesktop().browse(new URI("https://sourceforge.net/projects/gethtmlfromurl/"));
@@ -521,9 +572,9 @@ public class UI {
 		mntmHomePage.setIcon(new ImageIcon(UI.class.getResource("/resource/Home-16.png")));
 		mnAbout.add(mntmHomePage);
 
-		JMenuItem mntmFanPage = new JMenuItem(
-				ResourceBundle.getBundle("main.messages").getString("UI.mntmFanPage.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JMenuItem mntmFanPage = new JMenuItem(Messages.getString("UI.mntmFanPage.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		mntmFanPage.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e2) {
 				try {
 					java.awt.Desktop.getDesktop().browse(new URI("https://www.facebook.com/gethtmlfromurl/?rc=p"));
@@ -537,12 +588,12 @@ public class UI {
 		mntmFanPage.setIcon(new ImageIcon(UI.class.getResource("/resource/Facebook-16.png")));
 		mnAbout.add(mntmFanPage);
 
-		JMenu mnHelpLink = new JMenu(ResourceBundle.getBundle("main.messages").getString("UI.mnHelpLink.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JMenu mnHelpLink = new JMenu(Messages.getString("UI.mnHelpLink.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		menuBar.add(mnHelpLink);
 
-		JMenuItem mntmHowToUse = new JMenuItem(
-				ResourceBundle.getBundle("main.messages").getString("UI.mntmHowToUse.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JMenuItem mntmHowToUse = new JMenuItem(Messages.getString("UI.mntmHowToUse.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		mntmHowToUse.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				try {
 					java.awt.Desktop.getDesktop().browse(new URI("http://forum.truyencv.com/showthread.php?t=2125"));
@@ -556,9 +607,9 @@ public class UI {
 		mntmHowToUse.setIcon(new ImageIcon(UI.class.getResource("/resource/box-16.png")));
 		mnHelpLink.add(mntmHowToUse);
 
-		JMenuItem mntmHowToConvert = new JMenuItem(
-				ResourceBundle.getBundle("main.messages").getString("UI.mntmHowToConvert.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JMenuItem mntmHowToConvert = new JMenuItem(Messages.getString("UI.mntmHowToConvert.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		mntmHowToConvert.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e1) {
 				try {
 					java.awt.Desktop.getDesktop().browse(new URI("http://forum.truyencv.com/showthread.php?t=2266"));
@@ -572,9 +623,9 @@ public class UI {
 		mntmHowToConvert.setIcon(new ImageIcon(UI.class.getResource("/resource/help-desk-icon.png")));
 		mnHelpLink.add(mntmHowToConvert);
 
-		JMenuItem mntmHowToAdd = new JMenuItem(
-				ResourceBundle.getBundle("main.messages").getString("UI.mntmHowToAdd.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JMenuItem mntmHowToAdd = new JMenuItem(Messages.getString("UI.mntmHowToAdd.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		mntmHowToAdd.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e1) {
 				try {
 					java.awt.Desktop.getDesktop().browse(new URI(
@@ -592,28 +643,31 @@ public class UI {
 		JSeparator separator_5 = new JSeparator();
 		mnHelpLink.add(separator_5);
 
-		JMenuItem menuItem = new JMenuItem(ResourceBundle.getBundle("main.messages").getString("UI.menuItem.text_1")); //$NON-NLS-1$ //$NON-NLS-2$
+		JMenuItem menuItem = new JMenuItem(Messages.getString("UI.menuItem.text_1")); //$NON-NLS-1$ //$NON-NLS-2$
 		menuItem.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				CheckUpdate check = new CheckUpdate();
 				check.isAppUpdated = true;
 				check.isConfigUpdated = false;
 				check.jarName = CommonValue.getAppJARFile().getName();
 				check.setFileDownloadLink(CommonValue.getDownloadLinkConfigFile());
-				Update frameUpdate = new Update("Tải xuống file config", "Tải xuống tệp tin thiết lập ghfuConfig.data",
-						"Tải Xuống", "Bỏ Qua", check);
+				Update frameUpdate = new Update(Messages.getGlobalString("title.downloadConfigFile"),
+						Messages.getGlobalString("message.downloadConfigFile"),
+						Messages.getGlobalString("btn.download"), Messages.getGlobalString("btn.skip"), check);
 				frameUpdate.frmUpdate.setVisible(true);
 			}
 		});
 		menuItem.setIcon(new ImageIcon(UI.class.getResource("/resource/Dropbox Filled-16.png")));
 		mnHelpLink.add(menuItem);
 
-		JLabel lblUrl = new JLabel(ResourceBundle.getBundle("main.messages").getString("UI.lblUrl.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JLabel lblUrl = new JLabel(Messages.getString("UI.lblUrl.text")); //$NON-NLS-1$ //$NON-NLS-2$
 
 		txtURL = new JTextField();
 		txtURL.addCaretListener(new CaretListener() {
+			@Override
 			public void caretUpdate(CaretEvent arg0) {
-				if (!txtURL.getText().equals(ResourceBundle.getBundle("main.messages").getString("UI.txtURL.text"))) {
+				if (!txtURL.getText().equals(Messages.getString("UI.txtURL.text"))) {
 					txtURL.setForeground(Color.BLACK);
 				}
 			}
@@ -622,7 +676,7 @@ public class UI {
 		txtURL.addFocusListener(new FocusAdapter() {
 			@Override
 			public void focusGained(FocusEvent arg0) {
-				if (txtURL.getText().equals(ResourceBundle.getBundle("main.messages").getString("UI.txtURL.text"))) {
+				if (txtURL.getText().equals(Messages.getString("UI.txtURL.text"))) {
 					txtURL.setText("");
 					txtURL.setForeground(Color.BLACK);
 				}
@@ -631,13 +685,13 @@ public class UI {
 			@Override
 			public void focusLost(FocusEvent e) {
 				if (txtURL.getText().isEmpty()) {
-					txtURL.setText(ResourceBundle.getBundle("main.messages").getString("UI.txtURL.text"));
+					txtURL.setText(Messages.getString("UI.txtURL.text"));
 					txtURL.setForeground(Color.GRAY);
 				}
 			}
 
 		});
-		txtURL.setText(ResourceBundle.getBundle("main.messages").getString("UI.txtURL.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		txtURL.setText(Messages.getString("UI.txtURL.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		txtURL.setForeground(Color.GRAY);
 		txtURL.addMouseListener(new MouseAdapter() {
 			@Override
@@ -650,36 +704,40 @@ public class UI {
 
 		txtURL.setColumns(10);
 
-		btnDownload = new JButton(ResourceBundle.getBundle("main.messages").getString("UI.btnDownload.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		btnDownload = new JButton(Messages.getString("UI.btnDownload.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		btnDownload.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				doWork();
 			}
 		});
 
-		cboPageConfigList = new JComboBox<PageConfig>();
+		cboPageConfigList = new JComboBox<>();
 		cboPageConfigList.setFont(new Font("Tahoma", Font.PLAIN, 13));
 		cboPageConfigList.setBorder(null);
 		cboPageConfigList.addItemListener(new ItemListener() {
+			@Override
 			public void itemStateChanged(ItemEvent arg0) {
 				p = (PageConfig) cboPageConfigList.getSelectedItem();
-				if (p != null)
-					btnHelp.setText(ResourceBundle.getBundle("main.messages").getString("UI.btnHelp.text") + "\""
-							+ p.getPageCode() + "\"");
+				if (p != null) {
+					btnHelp.setText(Messages.getString("UI.btnHelp.text") + "\"" + p.getPageCode() + "\"");
+				}
 			}
 		});
 
-		btnCancel = new JButton(ResourceBundle.getBundle("main.messages").getString("UI.btnCancel.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		btnCancel = new JButton(Messages.getString("UI.btnCancel.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		btnCancel.setEnabled(false);
 		btnCancel.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				tAuto.cancel();
 				btnResume.setEnabled(true);
 			}
 		});
 
-		btnResume = new JButton(ResourceBundle.getBundle("main.messages").getString("UI.btnResume.text"));
+		btnResume = new JButton(Messages.getString("UI.btnResume.text"));
 		btnResume.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				tAuto.start();
 				btnResume.setEnabled(false);
@@ -687,7 +745,7 @@ public class UI {
 		});
 		btnResume.setEnabled(false);
 
-		btnHelp = new JButton(ResourceBundle.getBundle("main.messages").getString("UI.btnHelp.text"));
+		btnHelp = new JButton(Messages.getString("UI.btnHelp.text"));
 		btnHelp.setHorizontalAlignment(SwingConstants.LEFT);
 		btnHelp.setHorizontalTextPosition(SwingConstants.RIGHT);
 		btnHelp.setAutoscrolls(true);
@@ -701,10 +759,13 @@ public class UI {
 		});
 		btnHelp.setContentAreaFilled(false);
 		btnHelp.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				String options[] = new String[] { "Sao Chép Link Demo", "Đóng" };
-				if (JOptionPane.showOptionDialog(null, p.getTextGuide(), "Trợ giúp", JOptionPane.YES_NO_OPTION,
-						JOptionPane.INFORMATION_MESSAGE, null, options, options[0]) == JOptionPane.YES_OPTION) {
+				String options[] = new String[] { Messages.getGlobalString("btn.copyLinkDemo"),
+						Messages.getGlobalString("btn.close") };
+				if (JOptionPane.showOptionDialog(null, p.getTextGuide(), Messages.getGlobalString("title.help"),
+						JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options,
+						options[0]) == JOptionPane.YES_OPTION) {
 					Clipboard c = Toolkit.getDefaultToolkit().getSystemClipboard();
 					c.setContents(new StringSelection(p.getUrlPageTest()), null);
 				}
@@ -713,15 +774,13 @@ public class UI {
 		btnHelp.setIcon(new ImageIcon(UI.class.getResource("/resource/help-desk-icon.png")));
 
 		JPanel panel_1 = new JPanel();
-		panel_1.setBorder(
-				new TitledBorder(null, ResourceBundle.getBundle("main.messages").getString("UI.panel_1.borderTitle"), //$NON-NLS-1$ //$NON-NLS-2$
-						TitledBorder.LEFT, TitledBorder.TOP, null, null));
+		panel_1.setBorder(new TitledBorder(null, Messages.getString("UI.panel_1.borderTitle"), //$NON-NLS-1$ //$NON-NLS-2$
+				TitledBorder.LEFT, TitledBorder.TOP, null, null));
 		panel_1.setLayout(new FormLayout(new ColumnSpec[] { ColumnSpec.decode("143px"), },
 				new RowSpec[] { RowSpec.decode("max(20px;default)"), FormSpecs.LINE_GAP_ROWSPEC,
 						RowSpec.decode("max(20px;default)"), }));
 
-		chckbxDownloadFrom = new JCheckBox(
-				ResourceBundle.getBundle("main.messages").getString("UI.chckbxDownloadFrom.text"));
+		chckbxDownloadFrom = new JCheckBox(Messages.getString("UI.chckbxDownloadFrom.text"));
 		panel_1.add(chckbxDownloadFrom, "1, 1, fill, fill");
 		chckbxDownloadFrom.addMouseListener(new MouseAdapter() {
 			@Override
@@ -732,12 +791,12 @@ public class UI {
 			}
 		});
 
-		chckbxAddEbookInfo = new JCheckBox(
-				ResourceBundle.getBundle("main.messages").getString("UI.chckbxAddEbookInfo.text"));
+		chckbxAddEbookInfo = new JCheckBox(Messages.getString("UI.chckbxAddEbookInfo.text"));
 		chckbxAddEbookInfo.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				if (txtURL.getText().trim().equals("")) {
-					JOptionPane.showMessageDialog(null, "Nhập đường dẫn trước");
+					JOptionPane.showMessageDialog(null, Messages.getGlobalString("warning.inputFilePathFirst"));
 					txtURL.requestFocus();
 				} else if (chckbxAddEbookInfo.isSelected()) {
 					cri = new CopyRightInfo(btnDownload);
@@ -769,7 +828,7 @@ public class UI {
 								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("155px:grow"),
 								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, }));
 
-		JLabel lblFilterHost = new JLabel(ResourceBundle.getBundle("main.messages").getString("UI.lblFilterHost.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JLabel lblFilterHost = new JLabel(Messages.getString("UI.lblFilterHost.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		jfrmUiGetHtml.getContentPane().add(lblFilterHost, "2, 4, right, fill");
 
 		JPanel panel_2 = new JPanel();
@@ -780,7 +839,7 @@ public class UI {
 				new FormLayout(new ColumnSpec[] { ColumnSpec.decode("122px:grow"), ColumnSpec.decode("20px"), },
 						new RowSpec[] { RowSpec.decode("24px"), }));
 		JButton btnX = new JButton("");
-		btnX.setToolTipText(ResourceBundle.getBundle("main.messages").getString("UI.btnX.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
+		btnX.setToolTipText(Messages.getString("UI.btnX.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
 		panel_2.add(btnX, "2, 1, left, top");
 		btnX.setInheritsPopupMenu(true);
 		btnX.setDefaultCapable(false);
@@ -793,6 +852,7 @@ public class UI {
 		btnX.setBackground(SystemColor.control);
 		btnX.setFocusable(false);
 		btnX.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				txtFilter.setText("");
 				GetListToCombo("");
@@ -801,12 +861,15 @@ public class UI {
 
 		txtFilter = new JTextField();
 		txtFilter.addInputMethodListener(new InputMethodListener() {
+			@Override
 			public void caretPositionChanged(InputMethodEvent arg0) {
 				if (txtFilter.getText().isEmpty() && !txtFilter.isFocusOwner()) {
-					txtFilter.setText(ResourceBundle.getBundle("main.messages").getString("UI.txtFilter.text"));
+					txtFilter.setText(Messages.getString("UI.txtFilter.text"));
 					txtFilter.setForeground(Color.GRAY);
 				}
 			}
+
+			@Override
 			public void inputMethodTextChanged(InputMethodEvent arg0) {
 			}
 		});
@@ -815,18 +878,15 @@ public class UI {
 			@Override
 			public void keyReleased(KeyEvent arg0) {
 				GetListToCombo(txtFilter.getText());
-				//if length >= 3 and key == Enter show form help
-				if(txtFilter.getText().length() > 2 && arg0.getKeyCode() == '\n' && isHelpShowHitCount == 0)
-				{
+				// if length >= 3 and key == Enter show form help
+				if (txtFilter.getText().length() > 2 && arg0.getKeyCode() == '\n' && isHelpShowHitCount == 0) {
 					isHelpShowHitCount++;
 					btnHelp.doClick();
-				}
-				else if(isHelpShowHitCount > 0)
-				{
+				} else if (isHelpShowHitCount > 0) {
 					isHelpShowHitCount--;
-					txtFilter.requestFocus(false); 
+					txtFilter.requestFocus(false);
 					txtURL.requestFocus();
-					
+
 				}
 			}
 		});
@@ -834,8 +894,7 @@ public class UI {
 		txtFilter.addFocusListener(new FocusAdapter() {
 			@Override
 			public void focusGained(FocusEvent arg0) {
-				if (txtFilter.getText()
-						.equals(ResourceBundle.getBundle("main.messages").getString("UI.txtFilter.text"))) {
+				if (txtFilter.getText().equals(Messages.getString("UI.txtFilter.text"))) {
 					txtFilter.setText("");
 					txtFilter.setForeground(Color.BLACK);
 				}
@@ -844,21 +903,19 @@ public class UI {
 			@Override
 			public void focusLost(FocusEvent e) {
 				if (txtFilter.getText().isEmpty()) {
-					txtFilter.setText(ResourceBundle.getBundle("main.messages").getString("UI.txtFilter.text"));
+					txtFilter.setText(Messages.getString("UI.txtFilter.text"));
 					txtFilter.setForeground(Color.GRAY);
 				}
 			}
 		});
 
-		txtFilter.setText(ResourceBundle.getBundle("main.messages").getString("UI.txtFilter.text"));
+		txtFilter.setText(Messages.getString("UI.txtFilter.text"));
 		txtFilter.setColumns(10);
 
-		
-
-		JLabel lblTrngThi = new JLabel(ResourceBundle.getBundle("main.messages").getString("UI.lblTrngThi.text"));
+		JLabel lblTrngThi = new JLabel(Messages.getString("UI.lblTrngThi.text"));
 		jfrmUiGetHtml.getContentPane().add(lblTrngThi, "2, 11, right, default");
 
-		lblStatus = new JLabel(ResourceBundle.getBundle("main.messages").getString("UI.lblStatus.text"));
+		lblStatus = new JLabel(Messages.getString("UI.lblStatus.text"));
 		jfrmUiGetHtml.getContentPane().add(lblStatus, "4, 11, 3, 1, fill, center");
 
 		progressBar = new JProgressBar();
@@ -875,9 +932,8 @@ public class UI {
 
 		JPanel panel = new JPanel();
 		jfrmUiGetHtml.getContentPane().add(panel, "2, 15, 5, 1, fill, fill");
-		panel.setBorder(
-				new TitledBorder(null, ResourceBundle.getBundle("main.messages").getString("UI.panel.borderTitle"), //$NON-NLS-1$ //$NON-NLS-2$
-						TitledBorder.LEFT, TitledBorder.TOP, null, null));
+		panel.setBorder(new TitledBorder(null, Messages.getString("UI.panel.borderTitle"), //$NON-NLS-1$ //$NON-NLS-2$
+				TitledBorder.LEFT, TitledBorder.TOP, null, null));
 		panel.setLayout(new GridLayout(0, 1, 0, 0));
 
 		JScrollPane scrollPane = new JScrollPane();
@@ -892,25 +948,5 @@ public class UI {
 		txtLog.setEditable(false);
 		txtLog.setFont(new Font("SansSerif", Font.PLAIN, 11));
 		scrollPane.setViewportView(txtLog);
-	}
-
-	private static void addPopup(Component component, final JPopupMenu popup) {
-		component.addMouseListener(new MouseAdapter() {
-			public void mousePressed(MouseEvent e) {
-				if (e.isPopupTrigger()) {
-					showMenu(e);
-				}
-			}
-
-			public void mouseReleased(MouseEvent e) {
-				if (e.isPopupTrigger()) {
-					showMenu(e);
-				}
-			}
-
-			private void showMenu(MouseEvent e) {
-				popup.show(e.getComponent(), e.getX(), e.getY());
-			}
-		});
 	}
 }

@@ -14,146 +14,11 @@ public class Config {
 	private static HashMap<Enumeration.EnumConfigKey, Object> configData = new HashMap<>();
 	private static ArrayList<PageConfig> listPageConfig;
 
-	/**
-	 * @param pageCode
-	 *            - or hostname of fiction website
-	 * @return PageConfig of site if have , NULL if not
-	 */
-	public static PageConfig getByPageCode(String pageCode) {
-		PageConfig p = new PageConfig(pageCode);
-		if (listPageConfig.contains(p))
-			return listPageConfig.get(listPageConfig.indexOf(p));
-		return null;
-	}
-
-	/**
-	 * @param pageCode
-	 *            - delete PageConfig when it is wrong.
-	 */
-	public static void delete(String pageCode) {
-		if (listPageConfig.contains(new PageConfig(pageCode))) {
-			listPageConfig.remove(new PageConfig(pageCode));
-
-			configData.put(EnumConfigKey.DATASITE, listPageConfig);
-			saveConfig();
-		}
-	}
-
 	public static void add(PageConfig p) {
 		listPageConfig.add(p);
 
 		configData.put(EnumConfigKey.DATASITE, listPageConfig);
 		saveConfig();
-	}
-
-	public static void edit(PageConfig replace, PageConfig replacement) {
-		if (listPageConfig.contains(replace)) {
-			listPageConfig.set(listPageConfig.indexOf(replace), replacement);
-
-			configData.put(EnumConfigKey.DATASITE, listPageConfig);
-			saveConfig();
-		}
-	}
-
-	/**
-	 * Check url is support by app or not
-	 * 
-	 * @param url
-	 * @return 1 if support 0 does not support and -1 using for manual only
-	 */
-	public static int isSupport(String url) {
-		PageConfig check = new PageConfig(url.toLowerCase());
-		for (PageConfig pageConfig : listPageConfig) {
-			if (check.equals(pageConfig)) {
-				if (pageConfig.getIsManualGet())
-					return -1;
-				return 1;
-			}
-		}
-		return 0;
-	}
-
-	/**
-	 * get list from xml
-	 * 
-	 * @return
-	 */
-	public static ArrayList<PageConfig> getAll() {
-		return listPageConfig;
-	}
-
-	/**
-	 * put value to HashMap Config
-	 * 
-	 * @param key
-	 * @param value
-	 */
-	public static void put(Enumeration.EnumConfigKey key, Object value) {
-		configData.put(key, value);
-	}
-
-	/**
-	 * return Object from key of HashMap Config
-	 * 
-	 * @param key
-	 * @return
-	 */
-	public static Object get(Enumeration.EnumConfigKey key) {
-		return getConfig().get(key);
-	}
-
-	/**
-	 * return key from HashMap Config
-	 * 
-	 * @param key
-	 */
-	public static void remove(Enumeration.EnumConfigKey key) {
-		if (configData != null)
-			configData.remove(key);
-	}
-
-	public static void saveConfig() {
-		File f = new File(CommonValue.configDataPath);
-		try {
-			if (!f.exists()) {
-				f.createNewFile();
-			}
-			XMLParse.saveConfig(CommonValue.configDataPath, configData);
-		} catch (IOException e) {
-			e.printStackTrace();
-		}
-	}
-
-	@SuppressWarnings("unchecked")
-	private static HashMap<Enumeration.EnumConfigKey, Object> getConfig() {
-		if (configData.isEmpty()) {
-			try {
-				configData = (HashMap<Enumeration.EnumConfigKey, Object>) XMLParse
-						.loadConfig(CommonValue.configDataPath);
-			} catch (FileNotFoundException e) {
-				e.printStackTrace();
-			}
-			listPageConfig = (ArrayList<PageConfig>) getConfig().get(EnumConfigKey.DATASITE);
-
-		}
-
-		return configData;
-	}
-
-	/**
-	 * Default methoad need to call before using other methoad
-	 * 
-	 * @return
-	 */
-	public static void initConfig() {
-		File f = new File(CommonValue.configDataPath);
-		if (!f.exists()) {
-			createDefaultConfig();
-		}
-
-		getConfig();
-
-		CommonValue.initValue();
 	}
 
 	static HashMap<Enumeration.EnumConfigKey, Object> createDefaultConfig() {
@@ -201,6 +66,121 @@ public class Config {
 	}
 
 	/**
+	 * @param pageCode
+	 *            - delete PageConfig when it is wrong.
+	 */
+	public static void delete(String pageCode) {
+		if (listPageConfig.contains(new PageConfig(pageCode))) {
+			listPageConfig.remove(new PageConfig(pageCode));
+
+			configData.put(EnumConfigKey.DATASITE, listPageConfig);
+			saveConfig();
+		}
+	}
+
+	public static void edit(PageConfig replace, PageConfig replacement) {
+		if (listPageConfig.contains(replace)) {
+			listPageConfig.set(listPageConfig.indexOf(replace), replacement);
+
+			configData.put(EnumConfigKey.DATASITE, listPageConfig);
+			saveConfig();
+		}
+	}
+
+	/**
+	 * return Object from key of HashMap Config
+	 * 
+	 * @param key
+	 * @return
+	 */
+	public static Object get(Enumeration.EnumConfigKey key) {
+		return getConfig().get(key);
+	}
+
+	/**
+	 * get list from xml
+	 * 
+	 * @return
+	 */
+	public static ArrayList<PageConfig> getAll() {
+		return listPageConfig;
+	}
+
+	/**
+	 * @param pageCode
+	 *            - or hostname of fiction website
+	 * @return PageConfig of site if have , NULL if not
+	 */
+	public static PageConfig getByPageCode(String pageCode) {
+		PageConfig p = new PageConfig(pageCode);
+		if (listPageConfig.contains(p)) {
+			return listPageConfig.get(listPageConfig.indexOf(p));
+		}
+		return null;
+	}
+
+	@SuppressWarnings("unchecked")
+	private static HashMap<Enumeration.EnumConfigKey, Object> getConfig() {
+		if (configData.isEmpty()) {
+			try {
+				configData = (HashMap<Enumeration.EnumConfigKey, Object>) XMLParse
+						.loadConfig(CommonValue.configDataPath);
+			} catch (FileNotFoundException e) {
+				e.printStackTrace();
+			}
+			listPageConfig = (ArrayList<PageConfig>) getConfig().get(EnumConfigKey.DATASITE);
+
+		}
+
+		return configData;
+	}
+
+	/**
+	 * Default methoad need to call before using other methoad
+	 * 
+	 * @return
+	 */
+	public static void initConfig() {
+		File f = new File(CommonValue.configDataPath);
+		if (!f.exists()) {
+			createDefaultConfig();
+		}
+
+		getConfig();
+
+		CommonValue.initValue();
+	}
+
+	/**
+	 * Check url is support by app or not
+	 * 
+	 * @param url
+	 * @return 1 if support 0 does not support and -1 using for manual only
+	 */
+	public static int isSupport(String url) {
+		PageConfig check = new PageConfig(url.toLowerCase());
+		for (PageConfig pageConfig : listPageConfig) {
+			if (check.equals(pageConfig)) {
+				if (pageConfig.getIsManualGet()) {
+					return -1;
+				}
+				return 1;
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * put value to HashMap Config
+	 * 
+	 * @param key
+	 * @param value
+	 */
+	public static void put(Enumeration.EnumConfigKey key, Object value) {
+		configData.put(key, value);
+	}
+
+	/**
 	 * Recreate file Config struc if could not be loaded
 	 */
 	public static void reConfig() {
@@ -208,6 +188,29 @@ public class Config {
 		configData.clear();
 		getConfig();
 
+	}
+
+	/**
+	 * return key from HashMap Config
+	 * 
+	 * @param key
+	 */
+	public static void remove(Enumeration.EnumConfigKey key) {
+		if (configData != null) {
+			configData.remove(key);
+		}
+	}
+
+	public static void saveConfig() {
+		File f = new File(CommonValue.configDataPath);
+		try {
+			if (!f.exists()) {
+				f.createNewFile();
+			}
+			XMLParse.saveConfig(CommonValue.configDataPath, configData);
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
 	}
 
 }

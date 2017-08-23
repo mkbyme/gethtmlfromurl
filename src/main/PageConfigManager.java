@@ -40,6 +40,7 @@ import javax.swing.JTextField;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.EtchedBorder;
 import javax.swing.border.TitledBorder;
@@ -57,20 +58,42 @@ import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
 import mkgethtml.Config;
-import mkgethtml.GetHtmlCsMix;
-import mkgethtml.GetHtmlCss;
 import mkgethtml.Enumeration;
 import mkgethtml.Enumeration.EnumConfigKey;
-import mkgethtml.Enumeration.OverMaxSizePageCountState;
+import mkgethtml.GetHtmlCsMix;
+import mkgethtml.GetHtmlCss;
 import mkgethtml.UrlHandler;
 import models.PageConfig;
+import resource.text.Messages;
 
 public class PageConfigManager extends JFrame {
+
+	enum FONT_TYPE {
+		NORMAL, ADD, EDIT, DELETE, NONE
+	}
 
 	/**
 	*
 	*/
 	private static final long serialVersionUID = 1L;
+
+	/**
+	 * Launch the application.
+	 */
+	public static void main(String[] args) {
+		EventQueue.invokeLater(new Runnable() {
+			@Override
+			public void run() {
+				try {
+					PageConfigManager frame = new PageConfigManager();
+					frame.setVisible(true);
+				} catch (Exception e) {
+					e.printStackTrace();
+				}
+			}
+		});
+	}
+
 	private JPanel contentPane;
 	private JTextField txtChapterContent;
 	private JTextField txtChapterTitle;
@@ -101,400 +124,16 @@ public class PageConfigManager extends JFrame {
 	private JButton btnTestAll;
 	private JPanel panel_4;
 	private Element eDivListChapter;
-	private JCheckBox chckbxTestSelectAll;
+	private JCheckBox chkTestSelectAll;
 	private JPanel panel_1;
 	private JButton btnSmall;
 	private JButton btnBig;
 	private JButton btnDefault;
 	private JPanel panel_5;
-	private JCheckBox chckbxForumType;
+
+	private JCheckBox chkForumType;
+
 	private JTextField txtFilter;
-
-	/**
-	 * Launch the application.
-	 */
-	public static void main(String[] args) {
-		EventQueue.invokeLater(new Runnable() {
-			public void run() {
-				try {
-					PageConfigManager frame = new PageConfigManager();
-					frame.setVisible(true);
-				} catch (Exception e) {
-					e.printStackTrace();
-				}
-			}
-		});
-	}
-
-	void GetListToCombo(String filterChain) {
-
-		cboPageConfigList.removeAllItems();
-		if (filterChain.length() < 3)
-			for (PageConfig pageConfig : Config.getAll()) {
-				cboPageConfigList.addItem(pageConfig);
-			}
-		else
-			for (PageConfig pageConfig : Config.getAll()) {
-				if (pageConfig.getPageCode().contains(filterChain))
-					cboPageConfigList.addItem(pageConfig);
-			}
-		actionType = FONT_TYPE.NONE;
-	}
-
-	void setComponentEnable(Boolean b) {
-
-		// clean control
-		chckboxUseForManualGET.setSelected(false);
-		chckbxEnableChapterSign.setSelected(false);
-		chckbxRevertListChapter.setSelected(false);
-		chckbxTestSelectAll.setSelected(false);
-		chckbxForumType.setSelected(false);
-
-		txtChapterContent.setText("");
-		txtChapterTitle.setText("");
-		txtHost.setText("");
-		txtListChapter.setText("");
-		txtPagePattern.setText("");
-		txtCssRemoveContent.setText("");
-		txtGuide.setText("");
-		txtCssTestAll.setText("");
-
-		// button
-		btnEdit.setEnabled(!b);
-		btnDelete.setEnabled(!b);
-		btnAdd.setEnabled(!b);
-		btnRefresh.setEnabled(!b);
-		cboPageConfigList.setEnabled(!b);
-		txtFilter.setEnabled(!b);
-
-		btnCancel.setVisible(b);
-		btnSave.setVisible(b);
-
-		// control for edit
-		chckboxUseForManualGET.setEnabled(b);
-		chckbxngPathIsAbsoluted.setEnabled(b);
-		chckbxEnableChapterSign.setEnabled(b);
-		chckbxRevertListChapter.setEnabled(b);
-		chckbxTestSelectAll.setEnabled(b);
-		chckbxForumType.setEnabled(b);
-
-		txtChapterContent.setEnabled(b);
-		txtChapterTitle.setEnabled(b);
-		txtHost.setEnabled(b);
-		txtListChapter.setEnabled(b);
-		txtPagePattern.setEnabled(b);
-		txtGuide.setEnabled(b);
-		txtCssRemoveContent.setEnabled(b);
-		txtCssTestAll.setEnabled(b);
-
-		btnTestChapterContent.setEnabled(b);
-		btnTestChapterTitle.setEnabled(b);
-		btnTestListChapter.setEnabled(b);
-		btnTestAll.setEnabled(b);
-
-		cboPageStateWhenOver.setEnabled(b);
-
-		PageConfig p = (PageConfig) cboPageConfigList.getSelectedItem();
-		switch (actionType) {
-		case ADD:
-			txtLog.append("Thêm trang mới");
-			txtCssRemoveContent.setText("[style];form;button;script;");
-
-			txtHost.requestFocus();
-			break;
-		case EDIT:
-			txtLog.append("Đang sửa trang: " + p.getPageCode());
-			txtChapterContent.setText(p.getCssQueryGetChapterContent());
-			txtChapterTitle.setText(p.getCssQueryGetChapterTitle());
-			txtHost.setText(p.getUrlPageTest());
-			txtListChapter.setText(p.getCssQueryGetListChapter());
-			txtPagePattern.setText(p.getPagingPattern());
-			txtCssRemoveContent.setText(p.getCssFilter());
-			txtGuide.setText(p.getTextGuide());
-			cboPageStateWhenOver.setSelectedItem(p.getOverMaxSizePageCountState());
-			chckbxngPathIsAbsoluted.setSelected(p.getIsChapterLinkAsolute());
-			chckboxUseForManualGET.setSelected(p.getIsManualGet());
-			chckbxEnableChapterSign.setSelected(p.getIsEnableChapterSign());
-			chckbxRevertListChapter.setSelected(p.getIsRevertChapterList());
-			chckbxForumType.setSelected(p.getIsForumType());
-
-			txtListChapter.requestFocus();
-			break;
-		case DELETE:
-			txtChapterContent.setText(p.getCssQueryGetChapterContent());
-			txtChapterTitle.setText(p.getCssQueryGetChapterTitle());
-			txtHost.setText(p.getUrlPageTest());
-			txtListChapter.setText(p.getCssQueryGetListChapter());
-			txtCssRemoveContent.setText(p.getCssFilter());
-			txtGuide.setText(p.getTextGuide());
-			txtPagePattern.setText(p.getPagingPattern());
-			cboPageStateWhenOver.setSelectedItem(p.getOverMaxSizePageCountState());
-			chckbxngPathIsAbsoluted.setSelected(p.getIsChapterLinkAsolute());
-			chckbxEnableChapterSign.setSelected(p.getIsEnableChapterSign());
-			chckbxRevertListChapter.setSelected(p.getIsRevertChapterList());
-			chckbxForumType.setSelected(p.getIsForumType());
-			txtLog.append("Chuẩn bị xóa trang: " + p.getPageCode());
-			break;
-
-		default:
-			break;
-		}
-	}
-
-	enum FONT_TYPE {
-		NORMAL, ADD, EDIT, DELETE, NONE
-	}
-
-	void setLogColorAndActionType(FONT_TYPE font) {
-		switch (font) {
-		case NORMAL:
-			txtLog.setForeground(Color.WHITE);
-		case ADD:
-			txtLog.setForeground(Color.GREEN);
-			break;
-		case DELETE:
-			txtLog.setForeground(Color.RED);
-			break;
-		case EDIT:
-			txtLog.setForeground(Color.ORANGE);
-		default:
-			break;
-		}
-		txtLog.setText("");
-		actionType = font;
-	}
-
-	void getTestDivListChapter() {
-		txtLog.setText("");
-
-		if (txtHost.getText() != "" && txtPagePattern.getText() != "") {
-			try {
-				Document doc = Jsoup.connect(txtHost.getText()).userAgent(
-						"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
-						.timeout(30 * 1000).get();
-
-				eDivListChapter = null;
-				if (chckbxForumType.isSelected()) {
-					eDivListChapter = GetHtmlCsMix.getTotalPageOfForum(doc, txtHost.getText(), txtListChapter.getText(),
-							txtPagePattern.getText(), new JLabel(), txtLog);
-
-				} else if (txtListChapter.getText().trim().contains("{")) {
-
-					String cssQueryGetListChapter = txtListChapter.getText().replaceAll("\\$([\\w\\d\\\\W\\D=\\&\\;])*",
-							"");
-
-					cssQueryGetListChapter = cssQueryGetListChapter.substring(0, cssQueryGetListChapter.indexOf("{"));
-
-					ArrayList<String> arr = GetHtmlCss.getSpecialStringFromQuery(txtListChapter.getText());
-
-					eDivListChapter = GetHtmlCss.getListTagAUrlSpecialCssQuery(doc, cssQueryGetListChapter, arr);
-				} else if (txtListChapter.getText().trim().contains(";")) {
-					eDivListChapter = doc.select(txtListChapter.getText().trim().split(";")[0]).first();
-				} else
-					eDivListChapter = doc.select(txtListChapter.getText().trim()).first();
-
-				URL u = new URL(txtHost.getText().trim());
-
-				Thread t = new Thread(new Runnable() {
-					@Override
-					public void run() {
-						txtLog.setText("Tổng số chapter: " + eDivListChapter.children().size());
-						txtLog.append("\n\n\n--------------------------------\nDanh sách link chapter: \n");
-						// spect host
-						String patterHost = UrlHandler.getHostFromPattern(txtListChapter.getText(), txtHost.getText());
-						String newLink = "";
-						for (int i = 0; i < eDivListChapter.children().size(); i++) {
-							if (!eDivListChapter.select("a").eq(i).attr("href").contains("javascript:"))
-								if (chckbxngPathIsAbsoluted.isSelected()) {
-									newLink = UrlHandler
-											.normalizeHost(eDivListChapter.select("a").eq(i).attr("href").toString());
-									txtLog.append(newLink + "\n");
-									eDivListChapter.select("a").eq(i).attr("href", newLink);
-								} else {
-
-									if (txtListChapter.getText().contains(";")) {
-										if (i == 0)
-											patterHost = UrlHandler.getHostFromPattern(txtListChapter.getText(),
-													txtHost.getText());
-
-										newLink = UrlHandler.normalizeHostAndPath(patterHost,
-												eDivListChapter.select("a").eq(i).attr("href"));
-									} else {
-										newLink = UrlHandler.normalizeHostAndPath(u.getHost(),
-												eDivListChapter.select("a").eq(i).attr("href"));
-									}
-									eDivListChapter.select("a").eq(i).attr("href", newLink);
-									txtLog.append(newLink + "\n");
-								}
-
-							txtLog.getScrollableTracksViewportHeight();
-						}
-
-					}
-				});
-
-				t.start();
-
-			} catch (IOException e) {
-
-				StringBuilder sb = new StringBuilder();
-				sb.append(e.getMessage() + "\n");
-				for (int i = 0; i < e.getStackTrace().length; i++) {
-					sb.append(e.getStackTrace()[i] + "\n");
-				}
-
-				txtLog.append("Error:\n" + sb.toString()
-						+ "\n\nLưu ý nếu lỗi 3xx(là do trang bị chuyển hướng)\nhoặc 4xx là do không đủ quyền\n"
-						+ "Lỗi không đủ quyền là do trang đó chặn tools :)))");
-				e.printStackTrace();
-			}
-		} else {
-			JOptionPane.showMessageDialog(null, "Hãy điền host và pagePattern trước");
-		}
-
-	}
-
-	void getTestChapterTitle() {
-		if (txtHost.getText() != "" && txtPagePattern.getText() != "") {
-			try {
-				if (txtListChapter.getText().trim() == "") {
-					JOptionPane.showMessageDialog(null, "Hãy điền Div List Chapter trước");
-					return;
-				}
-				// get listchapter if not press
-				if (eDivListChapter == null)
-					btnTestListChapter.doClick();
-				txtLog.setText("");
-
-				if (eDivListChapter != null) {
-					String chapter = eDivListChapter.select("a").eq(0).attr("href").toString();
-					int i = 1;
-					while (chapter.contains("javascript:") && !chapter.startsWith("http://")) {
-						chapter = eDivListChapter.select("a").eq(i).attr("href").toString();
-						i++;
-					}
-
-					Document docChapter = Jsoup.connect(chapter).userAgent(
-							"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
-							.timeout(10 * 1000).get();
-
-					txtLog.setText("Title: " + docChapter.select(txtChapterTitle.getText().trim()).text());
-					txtLog.append("\n\n\n--------------------------------\nContent:\n"
-							+ docChapter.select(txtChapterTitle.getText().trim()).toString());
-				} else
-					txtLog.append(
-							"Không có đường dẫn chapter nào, trong danh sách DivListChapter, để lấy được tiêu đề, hãy test bằng TestAll\n");
-
-			} catch (IOException e) {
-
-				StringBuilder sb = new StringBuilder();
-				sb.append(e.getMessage() + "\n");
-				for (int i = 0; i < e.getStackTrace().length; i++) {
-					sb.append(e.getStackTrace()[i] + "\n");
-				}
-
-				txtLog.append("Error:\n" + sb.toString()
-						+ "\n\nLưu ý nếu lỗi 3xx(là do trang bị chuyển hướng)\nhoặc 4xx là do không đủ quyền\n"
-						+ "Lỗi không đủ quyền là do trang đó chặn tools :)))");
-				e.printStackTrace();
-			}
-		} else {
-			JOptionPane.showMessageDialog(null, "Hãy điền host và pagePattern trước");
-		}
-	}
-
-	void getTestChapterContent() {
-		txtLog.setText("");
-		if (txtHost.getText() != "" && txtPagePattern.getText() != "") {
-			try {
-				if (txtListChapter.getText().trim() == "") {
-					JOptionPane.showMessageDialog(null, "Hãy điền Div List Chapter trước");
-					return;
-				}
-				// get listchapter if not press
-				if (eDivListChapter == null)
-					btnTestListChapter.doClick();
-				txtLog.setText("");
-
-				if (eDivListChapter != null) {
-					String chapter = eDivListChapter.select("a").eq(0).attr("href").toString();
-					int i = 1;
-					while (chapter.contains("javascript:") && !chapter.startsWith("http://")) {
-						chapter = eDivListChapter.select("a").eq(i).attr("href").toString();
-						i++;
-					}
-					Document docChapter = Jsoup.connect(chapter).userAgent(
-							"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
-							.timeout(10 * 1000).get();
-
-					txtLog.setText("Text: " + docChapter.select(txtChapterContent.getText().trim()).text());
-					txtLog.append("\n\n\n--------------------------------\nContent: "
-							+ docChapter.select(txtChapterContent.getText().trim()).toString());
-				} else
-					txtLog.append(
-							"Không có đường dẫn chapter nào, trong danh sách DivListChapter, để lấy được nội dung, hãy test bằng TestAll\n");
-
-			} catch (IOException e) {
-
-				StringBuilder sb = new StringBuilder();
-				sb.append(e.getMessage() + "\n");
-				for (int i = 0; i < e.getStackTrace().length; i++) {
-					sb.append(e.getStackTrace()[i] + "\n");
-				}
-
-				txtLog.append("Error:\n" + sb.toString()
-						+ "\n\nLưu ý nếu lỗi 3xx(là do trang bị chuyển hướng)\nhoặc 4xx là do không đủ quyền\n"
-						+ "Lỗi không đủ quyền là do trang đó chặn tools :)))");
-				e.printStackTrace();
-			}
-		} else {
-			JOptionPane.showMessageDialog(null, "Hãy điền host và pagePattern trước");
-		}
-	}
-
-	void getTestAllHtml() {
-		txtLog.setText("");
-		if (txtHost.getText() != "" && txtPagePattern.getText() != "") {
-			try {
-				URL u = new URL(txtHost.getText().trim());
-
-				if (!txtCssTestAll.getText().equals("")) {
-
-					Document doc = Jsoup.connect(u.toString()).userAgent(
-							"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
-							.timeout(10 * 1000).get();
-					Elements testAll = doc.select(txtCssTestAll.getText().trim());
-
-					if (testAll != null) {
-						txtLog.setText("CHILD COUNT: " + (chckbxTestSelectAll.isSelected() == true ? testAll.size()
-								: testAll.first().childNodeSize()));
-						txtLog.append("\nHTML:\n\n" + (chckbxTestSelectAll.isSelected() == true ? testAll.toString()
-								: testAll.first().toString()));
-
-					}
-
-				} else {
-					JOptionPane.showMessageDialog(null, "Hãy Css Test All trước");
-					return;
-				}
-
-			} catch (IOException e) {
-
-				StringBuilder sb = new StringBuilder();
-				sb.append(e.getMessage() + "\n");
-				for (int i = 0; i < e.getStackTrace().length; i++) {
-					sb.append(e.getStackTrace()[i] + "\n");
-				}
-
-				txtLog.append("Error:\n" + sb.toString()
-						+ "\n\nLưu ý nếu lỗi 3xx(là do trang bị chuyển hướng)\nhoặc 4xx là do không đủ quyền\n"
-						+ "Lỗi không đủ quyền là do trang đó chặn tools :)))");
-				e.printStackTrace();
-			}
-		} else {
-			JOptionPane.showMessageDialog(null, "Hãy điền host và pagePattern trước");
-		}
-	}
 
 	/**
 	 * Create the frame.
@@ -503,7 +142,7 @@ public class PageConfigManager extends JFrame {
 		Locale.setDefault(new Locale(Config.get(EnumConfigKey.LANGUAGE).toString()));
 
 		setIconImage(Toolkit.getDefaultToolkit().getImage(PageConfigManager.class.getResource("/resource/box-16.png")));
-		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+		setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 		try {
 			UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");
 		} catch (ClassNotFoundException | InstantiationException | IllegalAccessException
@@ -520,7 +159,7 @@ public class PageConfigManager extends JFrame {
 			}
 
 		});
-		setTitle(ResourceBundle.getBundle("main.messages").getString("PageConfigManager.this.title")); //$NON-NLS-1$ //$NON-NLS-2$
+		setTitle(ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.this.title")); //$NON-NLS-1$ //$NON-NLS-2$
 		setBounds(100, 100, 742, 630);
 		contentPane = new JPanel();
 		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
@@ -544,12 +183,12 @@ public class PageConfigManager extends JFrame {
 						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, }));
 
 		JLabel lblChnTrang = new JLabel(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.lblChoosePage.text"));
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.lblChoosePage.text"));
 		panel.add(lblChnTrang, "2, 2, right, center");
-		lblChnTrang.setToolTipText(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.lblChoosePage.toolTipText"));
+		lblChnTrang.setToolTipText(ResourceBundle.getBundle("resource.text.messages")
+				.getString("PageConfigManager.lblChoosePage.toolTipText"));
 
-		cboPageConfigList = new JComboBox<PageConfig>();
+		cboPageConfigList = new JComboBox<>();
 		cboPageConfigList.setFont(new Font("Tahoma", Font.PLAIN, 16));
 		panel.add(cboPageConfigList, "4, 2, fill, fill");
 
@@ -563,7 +202,7 @@ public class PageConfigManager extends JFrame {
 		});
 
 		txtFilter.setBorder(new TitledBorder(UIManager.getBorder("ComboBox.border"),
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.txtFilter.borderTitle"), //$NON-NLS-1$ //$NON-NLS-2$
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.txtFilter.borderTitle"), //$NON-NLS-1$ //$NON-NLS-2$
 				TitledBorder.LEFT, TitledBorder.TOP, null, new Color(0, 0, 0)));
 		txtFilter.setText("");
 		panel.add(txtFilter, "6, 2, fill, fill");
@@ -572,7 +211,7 @@ public class PageConfigManager extends JFrame {
 		JPanel panel_2 = new JPanel();
 		panel.add(panel_2, "2, 4, 5, 1, fill, fill");
 		panel_2.setBorder(new TitledBorder(null,
-				ResourceBundle.getBundle("main.messages").getString("Setting.panel_2.borderTitle"), //$NON-NLS-1$ //$NON-NLS-2$
+				ResourceBundle.getBundle("resource.text.messages").getString("Setting.panel_2.borderTitle"), //$NON-NLS-1$ //$NON-NLS-2$
 				TitledBorder.LEADING, TitledBorder.TOP, null, null));
 		panel_2.setLayout(new FormLayout(
 				new ColumnSpec[] { FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, ColumnSpec.decode("112px"),
@@ -588,20 +227,22 @@ public class PageConfigManager extends JFrame {
 						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, }));
 
 		JButton button = new JButton(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.btnHelp.text")); //$NON-NLS-1$ //$NON-NLS-2$
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.btnHelp.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		button.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				if (JOptionPane.showConfirmDialog(null, "PagePattern: là dạng truy vấn phân trang của trang web.\n"
-						+ " Ví dụ: \"http://abc.xy/page-10\" thì \"page-\" là PagePattern, số 10 là 1 con số chương trình sẽ tự tăng nó.\n"
-						+ " Hoặc dạng \"http://abc.xy/page/3\" thì \"page/\" là PagePattern.\n\n"
-						+ "CssSeletor: là truy vấn cssQuery để tìm ra thẻ mong muốn.\n"
-						+ " - Div List Chapter: là cssQuery lấy ra được thẻ chứa danh sách link các chapter(tức thẻ a).\n"
-						+ "	  Nhấn nút TEST để kiểm tra cssQuery nếu đúng sẽ dạng Số trang: [Tổng số trang].\n"
-						+ " - Div chapter Title: là cssQuery lấy ra thẻ chứa TITLE của chapter(ví dụ thẻ a, h2).\n"
-						+ " - Div Chapter Content: là cssQuery lấy ra thẻ chứa TEXT truyện của link.\n\n"
-						+ "Tham khảo thêm về CssSeletor trên W3Schools.com và thử bằng chính trình duyệt.\n\n"
-						+ "XEM VIDEO HƯỚNG DẪN TRÊN YOUTUBE", "Trợ giúp Quản Lý Host",
-						JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+				if (JOptionPane.showConfirmDialog(null,
+						"PagePattern: là dạng truy vấn phân trang của trang web.\n"
+								+ " Ví dụ: \"http://abc.xy/page-10\" thì \"page-\" là PagePattern, số 10 là 1 con số chương trình sẽ tự tăng nó.\n"
+								+ " Hoặc dạng \"http://abc.xy/page/3\" thì \"page/\" là PagePattern.\n\n"
+								+ "CssSeletor: là truy vấn cssQuery để tìm ra thẻ mong muốn.\n"
+								+ " - Div List Chapter: là cssQuery lấy ra được thẻ chứa danh sách link các chapter(tức thẻ a).\n"
+								+ "	  Nhấn nút TEST để kiểm tra cssQuery nếu đúng sẽ dạng Số trang: [Tổng số trang].\n"
+								+ " - Div chapter Title: là cssQuery lấy ra thẻ chứa TITLE của chapter(ví dụ thẻ a, h2).\n"
+								+ " - Div Chapter Content: là cssQuery lấy ra thẻ chứa TEXT truyện của link.\n\n"
+								+ "Tham khảo thêm về CssSeletor trên W3Schools.com và thử bằng chính trình duyệt.\n\n"
+								+ "XEM VIDEO HƯỚNG DẪN TRÊN YOUTUBE",
+						Messages.getGlobalString("title.help"), JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
 					try {
 						java.awt.Desktop.getDesktop().browse(new URI("https://youtu.be/IKl3uKBxJ6I"));
 					} catch (IOException | URISyntaxException e) {
@@ -612,9 +253,10 @@ public class PageConfigManager extends JFrame {
 		});
 		panel_2.add(button, "2, 1, right, top");
 
-		chckboxUseForManualGET = new JCheckBox(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.chckbxIsManualGet.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		chckboxUseForManualGET = new JCheckBox(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
+				.getString("PageConfigManager.chckbxIsManualGet.text")); //$NON-NLS-1$
 		chckboxUseForManualGET.addChangeListener(new ChangeListener() {
+			@Override
 			public void stateChanged(ChangeEvent arg0) {
 				if (chckboxUseForManualGET.isSelected()) {
 					txtPagePattern.setEnabled(false);
@@ -626,12 +268,12 @@ public class PageConfigManager extends JFrame {
 			}
 		});
 
-		chckboxUseForManualGET.setToolTipText(ResourceBundle.getBundle("main.messages") //$NON-NLS-1$
+		chckboxUseForManualGET.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
 				.getString("PageConfigManager.chckbxIsManualGet.toolTipText"));
 		panel_2.add(chckboxUseForManualGET, "4, 1, 3, 1, left, center");
 
 		JLabel lblMTrang = new JLabel(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.lblHost.text")); //$NON-NLS-1$ //$NON-NLS-2$
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.lblHost.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		panel_2.add(lblMTrang, "2, 3, right, center");
 
 		txtHost = new JTextField();
@@ -639,39 +281,39 @@ public class PageConfigManager extends JFrame {
 		panel_2.add(txtHost, "4, 3, 3, 1, fill, top");
 
 		JLabel lblPagePattern = new JLabel(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.lblPagePattern.text")); //$NON-NLS-1$ //$NON-NLS-2$
-		lblPagePattern.setToolTipText(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.lblPagePattern.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.lblPagePattern.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		lblPagePattern.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
+				.getString("PageConfigManager.lblPagePattern.toolTipText")); //$NON-NLS-1$
 		panel_2.add(lblPagePattern, "2, 5, right, center");
 
 		txtPagePattern = new JTextField();
-		txtPagePattern.setToolTipText(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.txtPagePattern.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
+		txtPagePattern.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
+				.getString("PageConfigManager.txtPagePattern.toolTipText")); //$NON-NLS-1$
 		txtPagePattern.setColumns(10);
 		panel_2.add(txtPagePattern, "4, 5, 3, 1, fill, top");
 
-		cboPageStateWhenOver = new JComboBox<OverMaxSizePageCountState>();// $NON-NLS-1$
+		cboPageStateWhenOver = new JComboBox<>();// $NON-NLS-1$
 		cboPageStateWhenOver.addItem(Enumeration.OverMaxSizePageCountState.MOVE_TO_FIRST);
 		cboPageStateWhenOver.addItem(Enumeration.OverMaxSizePageCountState.MOVE_TO_LAST);
 		cboPageStateWhenOver.addItem(Enumeration.OverMaxSizePageCountState.MOVE_TO_PAGE_WITHOUT_CHAPTER_LIST);
 
-		JLabel lblOverPageState = new JLabel(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.lblOverPageState.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JLabel lblOverPageState = new JLabel(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
+				.getString("PageConfigManager.lblOverPageState.text")); //$NON-NLS-1$
 		lblOverPageState.setToolTipText(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.label.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.label.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
 		panel_2.add(lblOverPageState, "2, 7, right, center");
 		// //$NON-NLS-2$
-		cboPageStateWhenOver.setToolTipText(ResourceBundle.getBundle("main.messages") //$NON-NLS-1$
+		cboPageStateWhenOver.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
 				.getString("PageConfigManager.chckbxOverloadGotoFirst.toolTipText")); //$NON-NLS-1$
 		panel_2.add(cboPageStateWhenOver, "4, 7, 3, 1, fill, top");
 
-		chckbxEnableChapterSign = new JCheckBox(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.chckbxEnableChapterSign.text"));
+		chckbxEnableChapterSign = new JCheckBox(ResourceBundle.getBundle("resource.text.messages")
+				.getString("PageConfigManager.chckbxEnableChapterSign.text"));
 		panel_2.add(chckbxEnableChapterSign, "4, 9, left, center");
 
 		JPanel panel_3 = new JPanel();
 		panel_3.setBorder(new TitledBorder(null,
-				ResourceBundle.getBundle("main.messages").getString("Setting.panel_3.borderTitle"), //$NON-NLS-1$ //$NON-NLS-2$
+				ResourceBundle.getBundle("resource.text.messages").getString("Setting.panel_3.borderTitle"), //$NON-NLS-1$ //$NON-NLS-2$
 				TitledBorder.LEADING, TitledBorder.TOP, null, null));
 		panel_2.add(panel_3, "2, 11, 6, 1, fill, fill");
 		panel_3.setLayout(new FormLayout(
@@ -689,7 +331,7 @@ public class PageConfigManager extends JFrame {
 
 		panel_5 = new JPanel();
 		panel_5.setBorder(new TitledBorder(new EtchedBorder(EtchedBorder.LOWERED, null, null),
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.panel_5.borderTitle"), //$NON-NLS-1$ //$NON-NLS-2$
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.panel_5.borderTitle"), //$NON-NLS-1$ //$NON-NLS-2$
 				TitledBorder.LEADING, TitledBorder.TOP, null, new Color(0, 0, 0)));
 		panel_3.add(panel_5, "1, 2, 7, 1, fill, fill");
 		panel_5.setLayout(
@@ -698,9 +340,9 @@ public class PageConfigManager extends JFrame {
 						ColumnSpec.decode("203px:grow"), FormSpecs.LABEL_COMPONENT_GAP_COLSPEC,
 						ColumnSpec.decode("55px"), }, new RowSpec[] { RowSpec.decode("23px"), }));
 
-		chckbxTestSelectAll = new JCheckBox(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.chckbxTestSelectAll.text")); //$NON-NLS-1$ //$NON-NLS-2$
-		panel_5.add(chckbxTestSelectAll, "1, 1, right, center");
+		chkTestSelectAll = new JCheckBox(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
+				.getString("PageConfigManager.chckbxTestSelectAll.text")); //$NON-NLS-1$
+		panel_5.add(chkTestSelectAll, "1, 1, right, center");
 
 		txtCssTestAll = new JTextField();
 		panel_5.add(txtCssTestAll, "3, 1, 3, 1, fill, center");
@@ -708,130 +350,138 @@ public class PageConfigManager extends JFrame {
 		txtCssTestAll.setColumns(10);
 
 		btnTestAll = new JButton(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.btnTestAll.text")); //$NON-NLS-1$ //$NON-NLS-2$
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.btnTestAll.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		panel_5.add(btnTestAll, "7, 1, fill, center");
 		btnTestAll.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				getTestAllHtml();
 
 			}
 		});
-		chckbxTestSelectAll.addChangeListener(new ChangeListener() {
+		chkTestSelectAll.addChangeListener(new ChangeListener() {
+			@Override
 			public void stateChanged(ChangeEvent arg0) {
-				if (chckbxTestSelectAll.isSelected())
-					chckbxTestSelectAll.setText("Test Select All");
-				else
-					chckbxTestSelectAll.setText("Test Select One");
+				if (chkTestSelectAll.isSelected()) {
+					chkTestSelectAll.setText(Messages.getString("PageConfigManager.chkTestSelectAll.text"));
+				} else {
+					chkTestSelectAll.setText(Messages.getString("PageConfigManager.chkTestSelectAll.textSelectOne"));
+				}
 			}
 		});
 
 		JLabel lblDivchapter = new JLabel(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.lblDivchapter.text")); //$NON-NLS-1$ //$NON-NLS-2$
-		lblDivchapter.setToolTipText(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.lblDivchapter.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.lblDivchapter.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		lblDivchapter.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
+				.getString("PageConfigManager.lblDivchapter.toolTipText")); //$NON-NLS-1$
 		lblDivchapter.setHorizontalAlignment(SwingConstants.CENTER);
 
-		chckbxForumType = new JCheckBox(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.chckbxForumType.text")); //$NON-NLS-1$ //$NON-NLS-2$
-		chckbxForumType.addActionListener(new ActionListener() {
+		chkForumType = new JCheckBox(
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.chckbxForumType.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		chkForumType.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				txtListChapter.setEnabled(chckbxForumType.isSelected());
-				if (chckbxForumType.isSelected())
-					lblDivchapter.setText("Total Page");
-				else
-					lblDivchapter.setText("Div List Chapter");
+				txtListChapter.setEnabled(chkForumType.isSelected());
+				if (chkForumType.isSelected()) {
+					lblDivchapter.setText(Messages.getString("PageConfigManager.lblDivchapter.textSelectAll"));
+				} else {
+					lblDivchapter.setText(Messages.getString("PageConfigManager.lblDivchapter.text"));
+				}
 			}
 		});
-		panel_2.add(chckbxForumType, "6, 9, left, center");
+		panel_2.add(chkForumType, "6, 9, left, center");
 
 		panel_3.add(lblDivchapter, "1, 4, right, center");
 
 		txtListChapter = new JTextField();
-		txtListChapter.setToolTipText(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.txtListChapter.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
+		txtListChapter.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
+				.getString("PageConfigManager.txtListChapter.toolTipText")); //$NON-NLS-1$
 		txtListChapter.setComponentOrientation(ComponentOrientation.LEFT_TO_RIGHT);
 		txtListChapter.setDropMode(DropMode.INSERT);
 		txtListChapter.setHorizontalAlignment(SwingConstants.LEFT);
 		panel_3.add(txtListChapter, "3, 4, 3, 1, fill, center");
 
-		btnTestListChapter = new JButton(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.btnTestListChapter.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		btnTestListChapter = new JButton(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
+				.getString("PageConfigManager.btnTestListChapter.text")); //$NON-NLS-1$
 		btnTestListChapter.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				getTestDivListChapter();
 			}
 		});
 		panel_3.add(btnTestListChapter, "7, 4, fill, top");
 
-		chckbxngPathIsAbsoluted = new JCheckBox(ResourceBundle.getBundle("main.messages") //$NON-NLS-1$
+		chckbxngPathIsAbsoluted = new JCheckBox(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
 				.getString("PageConfigManager.chckbxChapterLinkIsAsoluted.text")); //$NON-NLS-1$
 		panel_3.add(chckbxngPathIsAbsoluted, "3, 6, left, center");
-		chckbxngPathIsAbsoluted.setToolTipText(ResourceBundle.getBundle("main.messages") //$NON-NLS-1$
+		chckbxngPathIsAbsoluted.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
 				.getString("PageConfigManager.chckbxChapterLinkIsAbsoluted.toolTipText")); //$NON-NLS-1$
 		chckbxngPathIsAbsoluted.setSelected(true);
 
-		chckbxRevertListChapter = new JCheckBox(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.chckbxRevertListChapter.text"));
+		chckbxRevertListChapter = new JCheckBox(ResourceBundle.getBundle("resource.text.messages")
+				.getString("PageConfigManager.chckbxRevertListChapter.text"));
 		panel_3.add(chckbxRevertListChapter, "5, 6, left, center");
-		chckbxRevertListChapter.setToolTipText(ResourceBundle.getBundle("main.messages") //$NON-NLS-1$
+		chckbxRevertListChapter.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
 				.getString("PageConfigManager.chckbxRevertListChapter.toolTipText"));
 
-		JLabel lblDivchapterTitle = new JLabel(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.lblDivchapterTitle.text")); //$NON-NLS-1$ //$NON-NLS-2$
-		lblDivchapterTitle.setToolTipText(ResourceBundle.getBundle("main.messages") //$NON-NLS-1$
+		JLabel lblDivchapterTitle = new JLabel(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
+				.getString("PageConfigManager.lblDivchapterTitle.text")); //$NON-NLS-1$
+		lblDivchapterTitle.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
 				.getString("PageConfigManager.lblDivchapterTitle.toolTipText")); //$NON-NLS-1$
 		panel_3.add(lblDivchapterTitle, "1, 8, right, center");
 
 		txtChapterTitle = new JTextField();
-		txtChapterTitle.setToolTipText(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.txtChapterTitle.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
+		txtChapterTitle.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
+				.getString("PageConfigManager.txtChapterTitle.toolTipText")); //$NON-NLS-1$
 		txtChapterTitle.setColumns(10);
 		panel_3.add(txtChapterTitle, "3, 8, 3, 1, fill, center");
 
-		btnTestChapterTitle = new JButton(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.btnTestChapterTitle.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		btnTestChapterTitle = new JButton(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
+				.getString("PageConfigManager.btnTestChapterTitle.text")); //$NON-NLS-1$
 		btnTestChapterTitle.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				getTestChapterTitle();
 			}
 		});
 		panel_3.add(btnTestChapterTitle, "7, 8, fill, top");
 
-		JLabel lblDivchapterContent = new JLabel(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.lblDivchapterContent.text")); //$NON-NLS-1$ //$NON-NLS-2$
-		lblDivchapterContent.setToolTipText(ResourceBundle.getBundle("main.messages") //$NON-NLS-1$
+		JLabel lblDivchapterContent = new JLabel(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
+				.getString("PageConfigManager.lblDivchapterContent.text")); //$NON-NLS-1$
+		lblDivchapterContent.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
 				.getString("PageConfigManager.lblDivchapterContent.toolTipText")); //$NON-NLS-1$
 		panel_3.add(lblDivchapterContent, "1, 10, right, center");
 
 		txtChapterContent = new JTextField();
-		txtChapterContent.setToolTipText(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.txtChapterContent.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
+		txtChapterContent.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
+				.getString("PageConfigManager.txtChapterContent.toolTipText")); //$NON-NLS-1$
 		txtChapterContent.setColumns(10);
 		panel_3.add(txtChapterContent, "3, 10, 3, 1, fill, center");
 
-		btnTestChapterContent = new JButton(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.btnTestChapterContent.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		btnTestChapterContent = new JButton(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
+				.getString("PageConfigManager.btnTestChapterContent.text")); //$NON-NLS-1$
 		btnTestChapterContent.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				getTestChapterContent();
 			}
 		});
 		panel_3.add(btnTestChapterContent, "7, 10, fill, top");
 
-		JLabel labelCssRemoveContent = new JLabel(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.labelCssRemoveContent.text")); //$NON-NLS-1$ //$NON-NLS-2$
-		labelCssRemoveContent.setToolTipText(ResourceBundle.getBundle("main.messages") //$NON-NLS-1$
+		JLabel labelCssRemoveContent = new JLabel(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
+				.getString("PageConfigManager.labelCssRemoveContent.text")); //$NON-NLS-1$
+		labelCssRemoveContent.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
 				.getString("PageConfigManager.labelCssRemoveContent.toolTipText")); //$NON-NLS-1$
 		panel_3.add(labelCssRemoveContent, "1, 12, right, center");
 
 		txtCssRemoveContent = new JTextField();
-		txtCssRemoveContent.setToolTipText(ResourceBundle.getBundle("main.messages") //$NON-NLS-1$
+		txtCssRemoveContent.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
 				.getString("PageConfigManager.txtCssRemoveContent.toolTipText")); //$NON-NLS-1$
 		txtCssRemoveContent.setColumns(10);
 		panel_3.add(txtCssRemoveContent, "3, 12, 3, 1, fill, top");
 
 		JLabel lblGuide = new JLabel(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.lblGuide.text"));
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.lblGuide.text"));
 		panel_2.add(lblGuide, "2, 13, right, center");
 
 		scrollPane_1 = new JScrollPane();
@@ -853,21 +503,24 @@ public class PageConfigManager extends JFrame {
 						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("235px:grow"), }));
 
 		btnRefresh = new JButton(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.btnRefresh.text")); //$NON-NLS-1$ //$NON-NLS-2$
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.btnRefresh.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		panel_4.add(btnRefresh, "1, 1, fill, center");
-		btnRefresh.setToolTipText(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.btnRefresh.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
+		btnRefresh.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
+				.getString("PageConfigManager.btnRefresh.toolTipText")); //$NON-NLS-1$
 
-		btnAdd = new JButton(ResourceBundle.getBundle("main.messages").getString("PageConfigManager.btnAdd.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		btnAdd = new JButton(
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.btnAdd.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		panel_4.add(btnAdd, "1, 3, fill, fill");
 
-		btnEdit = new JButton(ResourceBundle.getBundle("main.messages").getString("PageConfigManager.btnEdit.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		btnEdit = new JButton(
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.btnEdit.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		panel_4.add(btnEdit, "1, 5, fill, center");
 
 		btnDelete = new JButton(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.btnDelete.text")); //$NON-NLS-1$ //$NON-NLS-2$
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.btnDelete.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		panel_4.add(btnDelete, "1, 7, fill, center");
 		btnDelete.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				setLogColorAndActionType(FONT_TYPE.DELETE);
 				setComponentEnable(true);
@@ -875,13 +528,15 @@ public class PageConfigManager extends JFrame {
 			}
 		});
 
-		btnSave = new JButton(ResourceBundle.getBundle("main.messages").getString("PageConfigManager.btnSave.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		btnSave = new JButton(
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.btnSave.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		panel_4.add(btnSave, "1, 9, fill, center");
 
 		btnCancel = new JButton(
-				ResourceBundle.getBundle("main.messages").getString("PageConfigManager.btnCancel.text")); //$NON-NLS-1$ //$NON-NLS-2$
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.btnCancel.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		panel_4.add(btnCancel, "1, 11, fill, top");
 		btnCancel.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				setLogColorAndActionType(FONT_TYPE.NONE);
 				setComponentEnable(false);
@@ -893,12 +548,14 @@ public class PageConfigManager extends JFrame {
 			}
 		});
 		btnSave.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				saveAction();
 			}
 
 		});
 		btnEdit.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				setLogColorAndActionType(FONT_TYPE.EDIT);
 				setComponentEnable(true);
@@ -906,6 +563,7 @@ public class PageConfigManager extends JFrame {
 			}
 		});
 		btnAdd.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				setLogColorAndActionType(FONT_TYPE.ADD);
 				setComponentEnable(true);
@@ -913,6 +571,7 @@ public class PageConfigManager extends JFrame {
 			}
 		});
 		btnRefresh.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				GetListToCombo("");
 			}
@@ -920,6 +579,7 @@ public class PageConfigManager extends JFrame {
 
 		JScrollPane scrollPane = new JScrollPane();
 		scrollPane.addMouseWheelListener(new MouseWheelListener() {
+			@Override
 			public void mouseWheelMoved(MouseWheelEvent e) {
 				if (e.isControlDown() && e.getWheelRotation() > 0) {
 					btnSmall.doClick();
@@ -948,6 +608,7 @@ public class PageConfigManager extends JFrame {
 
 		btnDefault = new JButton("");
 		btnDefault.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				txtLog.setFont(new Font("Monospaced", Font.PLAIN, 12));
 			}
@@ -961,6 +622,7 @@ public class PageConfigManager extends JFrame {
 
 		btnBig = new JButton("");
 		btnBig.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				int size = txtLog.getFont().getSize();
 				if (size < 24) {
@@ -979,6 +641,7 @@ public class PageConfigManager extends JFrame {
 
 		btnSmall = new JButton("");
 		btnSmall.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				int size = txtLog.getFont().getSize();
 				if (size > 6) {
@@ -994,6 +657,266 @@ public class PageConfigManager extends JFrame {
 		btnSmall.setBorderPainted(false);
 		btnSmall.setContentAreaFilled(false);
 		panel_1.add(btnSmall);
+	}
+
+	void GetListToCombo(String filterChain) {
+
+		cboPageConfigList.removeAllItems();
+		if (filterChain.length() < 3) {
+			for (PageConfig pageConfig : Config.getAll()) {
+				cboPageConfigList.addItem(pageConfig);
+			}
+		} else {
+			for (PageConfig pageConfig : Config.getAll()) {
+				if (pageConfig.getPageCode().contains(filterChain)) {
+					cboPageConfigList.addItem(pageConfig);
+				}
+			}
+		}
+		actionType = FONT_TYPE.NONE;
+	}
+
+	void getTestAllHtml() {
+		txtLog.setText("");
+		if (txtHost.getText() != "" && txtPagePattern.getText() != "") {
+			try {
+				URL u = new URL(txtHost.getText().trim());
+
+				if (!txtCssTestAll.getText().equals("")) {
+
+					Document doc = Jsoup.connect(u.toString())
+							.userAgent(
+									"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
+							.timeout(10 * 1000).get();
+					Elements testAll = doc.select(txtCssTestAll.getText().trim());
+
+					if (testAll != null) {
+						txtLog.setText("CHILD COUNT: " + (chkTestSelectAll.isSelected() == true ? testAll.size()
+								: testAll.first().childNodeSize()));
+						txtLog.append("\nHTML:\n\n" + (chkTestSelectAll.isSelected() == true ? testAll.toString()
+								: testAll.first().toString()));
+
+					}
+
+				} else {
+					JOptionPane.showMessageDialog(null, Messages.getGlobalString("warning.clickTestAllBefore"));
+					return;
+				}
+
+			} catch (IOException e) {
+
+				StringBuilder sb = new StringBuilder();
+				sb.append(e.getMessage() + "\n");
+				for (int i = 0; i < e.getStackTrace().length; i++) {
+					sb.append(e.getStackTrace()[i] + "\n");
+				}
+
+				txtLog.append("Error:\n" + sb.toString()
+						+ "\n\nLưu ý nếu lỗi 3xx(là do trang bị chuyển hướng)\nhoặc 4xx là do không đủ quyền\n"
+						+ "Lỗi không đủ quyền là do trang đó chặn tools :)))");
+				e.printStackTrace();
+			}
+		} else {
+			JOptionPane.showMessageDialog(null, Messages.getGlobalString("warning.inputPattenAndHostFirst"));
+		}
+	}
+
+	void getTestChapterContent() {
+		txtLog.setText("");
+		if (txtHost.getText() != "" && txtPagePattern.getText() != "") {
+			try {
+				if (txtListChapter.getText().trim() == "") {
+					JOptionPane.showMessageDialog(null, Messages.getGlobalString("warning.inputDivListChapterFirst"));
+					return;
+				}
+				// get listchapter if not press
+				if (eDivListChapter == null) {
+					btnTestListChapter.doClick();
+				}
+				txtLog.setText("");
+
+				if (eDivListChapter != null) {
+					String chapter = eDivListChapter.select("a").eq(0).attr("href").toString();
+					int i = 1;
+					while (chapter.contains("javascript:") && !chapter.startsWith("http://")) {
+						chapter = eDivListChapter.select("a").eq(i).attr("href").toString();
+						i++;
+					}
+					Document docChapter = Jsoup.connect(chapter)
+							.userAgent(
+									"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
+							.timeout(10 * 1000).get();
+
+					txtLog.setText("Text: " + docChapter.select(txtChapterContent.getText().trim()).text());
+					txtLog.append("\n\n\n--------------------------------\nContent: "
+							+ docChapter.select(txtChapterContent.getText().trim()).toString());
+				} else {
+					txtLog.append(Messages.getGlobalString("log.notFoundChapterPlsClickTestAll") + "\n");
+				}
+
+			} catch (IOException e) {
+
+				StringBuilder sb = new StringBuilder();
+				sb.append(e.getMessage() + "\n");
+				for (int i = 0; i < e.getStackTrace().length; i++) {
+					sb.append(e.getStackTrace()[i] + "\n");
+				}
+
+				txtLog.append("Error:\n" + sb.toString()
+						+ "\n\nLưu ý nếu lỗi 3xx(là do trang bị chuyển hướng)\nhoặc 4xx là do không đủ quyền\n"
+						+ "Lỗi không đủ quyền là do trang đó chặn tools :)))");
+				e.printStackTrace();
+			}
+		} else {
+			JOptionPane.showMessageDialog(null, Messages.getGlobalString("warning.inputPattenAndHostFirst"));
+		}
+	}
+
+	void getTestChapterTitle() {
+		if (txtHost.getText() != "" && txtPagePattern.getText() != "") {
+			try {
+				if (txtListChapter.getText().trim() == "") {
+					JOptionPane.showMessageDialog(null, Messages.getGlobalString("warning.inputDivListChapterFirst"));
+					return;
+				}
+				// get listchapter if not press
+				if (eDivListChapter == null) {
+					btnTestListChapter.doClick();
+				}
+				txtLog.setText("");
+
+				if (eDivListChapter != null) {
+					String chapter = eDivListChapter.select("a").eq(0).attr("href").toString();
+					int i = 1;
+					while (chapter.contains("javascript:") && !chapter.startsWith("http://")) {
+						chapter = eDivListChapter.select("a").eq(i).attr("href").toString();
+						i++;
+					}
+
+					Document docChapter = Jsoup.connect(chapter)
+							.userAgent(
+									"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
+							.timeout(10 * 1000).get();
+
+					txtLog.setText("Title: " + docChapter.select(txtChapterTitle.getText().trim()).text());
+					txtLog.append("\n\n\n--------------------------------\nContent:\n"
+							+ docChapter.select(txtChapterTitle.getText().trim()).toString());
+				} else {
+					txtLog.append(Messages.getGlobalString("log.notFoundChapterPlsClickTestAll") + "\n");
+				}
+
+			} catch (IOException e) {
+
+				StringBuilder sb = new StringBuilder();
+				sb.append(e.getMessage() + "\n");
+				for (int i = 0; i < e.getStackTrace().length; i++) {
+					sb.append(e.getStackTrace()[i] + "\n");
+				}
+
+				txtLog.append("Error:\n" + sb.toString()
+						+ "\n\nLưu ý nếu lỗi 3xx(là do trang bị chuyển hướng)\nhoặc 4xx là do không đủ quyền\n"
+						+ "Lỗi không đủ quyền là do trang đó chặn tools :)))");
+				e.printStackTrace();
+			}
+		} else {
+			JOptionPane.showMessageDialog(null, Messages.getGlobalString("warning.inputPattenAndHostFirst"));
+		}
+	}
+
+	void getTestDivListChapter() {
+		txtLog.setText("");
+
+		if (txtHost.getText() != "" && txtPagePattern.getText() != "") {
+			try {
+				Document doc = Jsoup.connect(txtHost.getText())
+						.userAgent(
+								"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
+						.timeout(30 * 1000).get();
+
+				eDivListChapter = null;
+				if (chkForumType.isSelected()) {
+					eDivListChapter = GetHtmlCsMix.getTotalPageOfForum(doc, txtHost.getText(), txtListChapter.getText(),
+							txtPagePattern.getText(), new JLabel(), txtLog);
+
+				} else if (txtListChapter.getText().trim().contains("{")) {
+
+					String cssQueryGetListChapter = txtListChapter.getText().replaceAll("\\$([\\w\\d\\\\W\\D=\\&\\;])*",
+							"");
+
+					cssQueryGetListChapter = cssQueryGetListChapter.substring(0, cssQueryGetListChapter.indexOf("{"));
+
+					ArrayList<String> arr = GetHtmlCss.getSpecialStringFromQuery(txtListChapter.getText());
+
+					eDivListChapter = GetHtmlCss.getListTagAUrlSpecialCssQuery(doc, cssQueryGetListChapter, arr);
+				} else if (txtListChapter.getText().trim().contains(";")) {
+					eDivListChapter = doc.select(txtListChapter.getText().trim().split(";")[0]).first();
+				} else {
+					eDivListChapter = doc.select(txtListChapter.getText().trim()).first();
+				}
+
+				URL u = new URL(txtHost.getText().trim());
+
+				Thread t = new Thread(new Runnable() {
+					@Override
+					public void run() {
+						txtLog.setText(String.format(Messages.getGlobalString("txtLog.totalChapter"),
+								eDivListChapter.children().size()));
+
+						txtLog.append(String.format(Messages.getGlobalString("txtLog.listChapterLink")));
+						// spect host
+						String patterHost = UrlHandler.getHostFromPattern(txtListChapter.getText(), txtHost.getText());
+						String newLink = "";
+						for (int i = 0; i < eDivListChapter.children().size(); i++) {
+							if (!eDivListChapter.select("a").eq(i).attr("href").contains("javascript:")) {
+								if (chckbxngPathIsAbsoluted.isSelected()) {
+									newLink = UrlHandler
+											.normalizeHost(eDivListChapter.select("a").eq(i).attr("href").toString());
+									txtLog.append(newLink + "\n");
+									eDivListChapter.select("a").eq(i).attr("href", newLink);
+								} else {
+
+									if (txtListChapter.getText().contains(";")) {
+										if (i == 0) {
+											patterHost = UrlHandler.getHostFromPattern(txtListChapter.getText(),
+													txtHost.getText());
+										}
+
+										newLink = UrlHandler.normalizeHostAndPath(patterHost,
+												eDivListChapter.select("a").eq(i).attr("href"));
+									} else {
+										newLink = UrlHandler.normalizeHostAndPath(u.getHost(),
+												eDivListChapter.select("a").eq(i).attr("href"));
+									}
+									eDivListChapter.select("a").eq(i).attr("href", newLink);
+									txtLog.append(newLink + "\n");
+								}
+							}
+
+							txtLog.getScrollableTracksViewportHeight();
+						}
+
+					}
+				});
+
+				t.start();
+
+			} catch (IOException e) {
+
+				StringBuilder sb = new StringBuilder();
+				sb.append(e.getMessage() + "\n");
+				for (int i = 0; i < e.getStackTrace().length; i++) {
+					sb.append(e.getStackTrace()[i] + "\n");
+				}
+
+				txtLog.append("Error:\n" + sb.toString()
+						+ "\n\nLưu ý nếu lỗi 3xx(là do trang bị chuyển hướng)\nhoặc 4xx là do không đủ quyền\n"
+						+ "Lỗi không đủ quyền là do trang đó chặn tools :)))");
+				e.printStackTrace();
+			}
+		} else {
+			JOptionPane.showMessageDialog(null, Messages.getGlobalString("warning.inputPattenAndHostFirst"));
+		}
+
 	}
 
 	/**
@@ -1034,14 +957,14 @@ public class PageConfigManager extends JFrame {
 				p.setIsRevertChapterList(chckbxRevertListChapter.isSelected());
 				p.setCssFilter(txtCssRemoveContent.getText());
 				p.setTextGuide(txtGuide.getText());
-				p.setIsForumType(chckbxForumType.isSelected());
+				p.setIsForumType(chkForumType.isSelected());
 				if (Config.isSupport(p.getPageCode()) != 0) {
-					JOptionPane.showMessageDialog(null,
-							"Host \"" + p.getPageCode() + "\" đã có, hãy sửa chọn chức năng sửa để cập nhật Config");
+					JOptionPane.showMessageDialog(null, String.format(
+							Messages.getGlobalString("notify.hostAlreadyExistTryEditFunction"), p.getPageCode()));
 					return;
 				} else {
 					Config.add(p);
-					txtLog.append("Đã thêm trang: " + p.getPageCode());
+					txtLog.append(String.format(Messages.getGlobalString("log.addedHost"), p.getPageCode()));
 				}
 
 				break;
@@ -1072,17 +995,19 @@ public class PageConfigManager extends JFrame {
 				p.setIsRevertChapterList(chckbxRevertListChapter.isSelected());
 				p.setCssFilter(txtCssRemoveContent.getText());
 				p.setTextGuide(txtGuide.getText());
-				p.setIsForumType(chckbxForumType.isSelected());
+				p.setIsForumType(chkForumType.isSelected());
 
 				Config.edit((PageConfig) cboPageConfigList.getSelectedItem(), p);
 				txtLog.append("Đã sửa trang: " + p.getPageCode());
 				break;
 			case DELETE:
 				p = new PageConfig(u.getHost().toLowerCase());
-				if (JOptionPane.showConfirmDialog(null, "Xác nhận xóa trang: " + u.getHost(), "Xóa",
-						JOptionPane.YES_NO_CANCEL_OPTION, JOptionPane.QUESTION_MESSAGE) == JOptionPane.YES_OPTION) {
+				if (JOptionPane.showConfirmDialog(null,
+						String.format(Messages.getGlobalString("question.confirmDelete"), u.getHost()),
+						Messages.getGlobalString("title.delete"), JOptionPane.YES_NO_CANCEL_OPTION,
+						JOptionPane.QUESTION_MESSAGE) == JOptionPane.YES_OPTION) {
 					Config.delete(p.getPageCode());
-					txtLog.append("Đã xóa trang: " + p.getPageCode());
+					txtLog.append(String.format(Messages.getGlobalString("log.deletedHost"), p.getPageCode()));
 				}
 				break;
 			default:
@@ -1103,5 +1028,124 @@ public class PageConfigManager extends JFrame {
 		// update GetHtml Frame
 		Main.window.GetListToCombo("");
 
+	}
+
+	void setComponentEnable(Boolean b) {
+
+		// clean control
+		chckboxUseForManualGET.setSelected(false);
+		chckbxEnableChapterSign.setSelected(false);
+		chckbxRevertListChapter.setSelected(false);
+		chkTestSelectAll.setSelected(false);
+		chkForumType.setSelected(false);
+
+		txtChapterContent.setText("");
+		txtChapterTitle.setText("");
+		txtHost.setText("");
+		txtListChapter.setText("");
+		txtPagePattern.setText("");
+		txtCssRemoveContent.setText("");
+		txtGuide.setText("");
+		txtCssTestAll.setText("");
+
+		// button
+		btnEdit.setEnabled(!b);
+		btnDelete.setEnabled(!b);
+		btnAdd.setEnabled(!b);
+		btnRefresh.setEnabled(!b);
+		cboPageConfigList.setEnabled(!b);
+		txtFilter.setEnabled(!b);
+
+		btnCancel.setVisible(b);
+		btnSave.setVisible(b);
+
+		// control for edit
+		chckboxUseForManualGET.setEnabled(b);
+		chckbxngPathIsAbsoluted.setEnabled(b);
+		chckbxEnableChapterSign.setEnabled(b);
+		chckbxRevertListChapter.setEnabled(b);
+		chkTestSelectAll.setEnabled(b);
+		chkForumType.setEnabled(b);
+
+		txtChapterContent.setEnabled(b);
+		txtChapterTitle.setEnabled(b);
+		txtHost.setEnabled(b);
+		txtListChapter.setEnabled(b);
+		txtPagePattern.setEnabled(b);
+		txtGuide.setEnabled(b);
+		txtCssRemoveContent.setEnabled(b);
+		txtCssTestAll.setEnabled(b);
+
+		btnTestChapterContent.setEnabled(b);
+		btnTestChapterTitle.setEnabled(b);
+		btnTestListChapter.setEnabled(b);
+		btnTestAll.setEnabled(b);
+
+		cboPageStateWhenOver.setEnabled(b);
+
+		PageConfig p = (PageConfig) cboPageConfigList.getSelectedItem();
+		switch (actionType) {
+		case ADD:
+			txtLog.append(Messages.getGlobalString("log.addNewHost"));
+			txtCssRemoveContent.setText("[style];form;button;script;");
+
+			txtHost.requestFocus();
+			break;
+		case EDIT:
+			txtLog.append(String.format(Messages.getGlobalString("log.edittingHost"), p.getPageCode()));
+			txtChapterContent.setText(p.getCssQueryGetChapterContent());
+			txtChapterTitle.setText(p.getCssQueryGetChapterTitle());
+			txtHost.setText(p.getUrlPageTest());
+			txtListChapter.setText(p.getCssQueryGetListChapter());
+			txtPagePattern.setText(p.getPagingPattern());
+			txtCssRemoveContent.setText(p.getCssFilter());
+			txtGuide.setText(p.getTextGuide());
+			cboPageStateWhenOver.setSelectedItem(p.getOverMaxSizePageCountState());
+			chckbxngPathIsAbsoluted.setSelected(p.getIsChapterLinkAsolute());
+			chckboxUseForManualGET.setSelected(p.getIsManualGet());
+			chckbxEnableChapterSign.setSelected(p.getIsEnableChapterSign());
+			chckbxRevertListChapter.setSelected(p.getIsRevertChapterList());
+			chkForumType.setSelected(p.getIsForumType());
+
+			txtListChapter.requestFocus();
+			break;
+		case DELETE:
+			txtChapterContent.setText(p.getCssQueryGetChapterContent());
+			txtChapterTitle.setText(p.getCssQueryGetChapterTitle());
+			txtHost.setText(p.getUrlPageTest());
+			txtListChapter.setText(p.getCssQueryGetListChapter());
+			txtCssRemoveContent.setText(p.getCssFilter());
+			txtGuide.setText(p.getTextGuide());
+			txtPagePattern.setText(p.getPagingPattern());
+			cboPageStateWhenOver.setSelectedItem(p.getOverMaxSizePageCountState());
+			chckbxngPathIsAbsoluted.setSelected(p.getIsChapterLinkAsolute());
+			chckbxEnableChapterSign.setSelected(p.getIsEnableChapterSign());
+			chckbxRevertListChapter.setSelected(p.getIsRevertChapterList());
+			chkForumType.setSelected(p.getIsForumType());
+			txtLog.append(String.format(Messages.getGlobalString("log.prepareDeleteHost"), p.getPageCode()));
+			break;
+
+		default:
+			break;
+		}
+	}
+
+	void setLogColorAndActionType(FONT_TYPE font) {
+		switch (font) {
+		case NORMAL:
+			txtLog.setForeground(Color.WHITE);
+		case ADD:
+			txtLog.setForeground(Color.GREEN);
+			break;
+		case DELETE:
+			txtLog.setForeground(Color.RED);
+			break;
+		case EDIT:
+			txtLog.setForeground(Color.ORANGE);
+		default:
+			break;
+		}
+		txtLog.setText("");
+		actionType = font;
 	}
 }

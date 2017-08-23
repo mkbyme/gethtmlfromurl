@@ -14,38 +14,10 @@ public class UrlHandler {
 		} else if (eval.contains("+")) {
 			arr = eval.split("+");
 			return Integer.parseInt(arr[0]) + Integer.parseInt(arr[1]);
-		} else
+		} else {
 			return Integer.parseInt(eval);
-
-	}
-
-	public static String normalizePath(String path) {
-		if (path.startsWith("/"))
-			return path;
-		return "/" + path;
-	}
-
-	public static String normalizeHost(String host) {
-		if (host.startsWith("//")) {
-			host = host.substring(2);
 		}
-		if (!host.startsWith("http"))
-			host = "http://" + host;
-		if (host.endsWith("/"))
-			return host.substring(0, host.length() - 1);
-		return host;
-	}
 
-	public static String normalizeHostAndPath(String host, String path) {
-		host = host.trim();
-		path = path.trim();
-		if (!host.startsWith("http"))
-			host = "http://" + host;
-		if (host.endsWith("/"))
-			host = host.substring(0, host.length() - 1);
-		if (!path.startsWith("/"))
-			path = "/" + path;
-		return host + path;
 	}
 
 	public static String getHostFromPattern(String cssQuery, String storyUrl) {
@@ -58,8 +30,9 @@ public class UrlHandler {
 				if (arrHostPatternAndValue.length > 1) {
 					String regex = arrHostPatternAndValue[0].split("\\=")[1];
 					String replacement = "";
-					if (arrHostPatternAndValue.length > 2)
+					if (arrHostPatternAndValue.length > 2) {
 						replacement = arrHostPatternAndValue[1].split("\\=")[1];
+					}
 
 					return storyUrl.replaceAll(regex, replacement);
 				}
@@ -80,9 +53,46 @@ public class UrlHandler {
 	public static String getPagePatternUrl(String pagePattern, String storyUrl, String replacment) {
 		if (pagePattern.contains(";")) {
 			String pattern = getHostFromPattern(pagePattern, storyUrl);
-			pattern += replacment;// = normalizeHostAndPath(pattern, replacment);
+			pattern += replacment;// = normalizeHostAndPath(pattern,
+									// replacment);
 			return pattern;
-		} else
+		} else {
 			return normalizeHostAndPath(storyUrl, replacment);
+		}
+	}
+
+	public static String normalizeHost(String host) {
+		if (host.startsWith("//")) {
+			host = host.substring(2);
+		}
+		if (!host.startsWith("http")) {
+			host = "http://" + host;
+		}
+		if (host.endsWith("/")) {
+			return host.substring(0, host.length() - 1);
+		}
+		return host;
+	}
+
+	public static String normalizeHostAndPath(String host, String path) {
+		host = host.trim();
+		path = path.trim();
+		if (!host.startsWith("http")) {
+			host = "http://" + host;
+		}
+		if (host.endsWith("/")) {
+			host = host.substring(0, host.length() - 1);
+		}
+		if (!path.startsWith("/")) {
+			path = "/" + path;
+		}
+		return host + path;
+	}
+
+	public static String normalizePath(String path) {
+		if (path.startsWith("/")) {
+			return path;
+		}
+		return "/" + path;
 	}
 }

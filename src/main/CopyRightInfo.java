@@ -10,7 +10,6 @@ import java.awt.event.FocusEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.util.Locale;
-import java.util.ResourceBundle;
 
 import javax.swing.JButton;
 import javax.swing.JFrame;
@@ -21,6 +20,7 @@ import javax.swing.JTextField;
 import javax.swing.JTextPane;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import javax.swing.WindowConstants;
 import javax.swing.border.EtchedBorder;
 
 import org.eclipse.wb.swing.FocusTraversalOnArray;
@@ -32,7 +32,9 @@ import com.jgoodies.forms.layout.RowSpec;
 
 import mkgethtml.Config;
 import mkgethtml.Enumeration.EnumConfigKey;
+import resource.text.Messages;
 import utils.CommonValue;
+import java.awt.Toolkit;
 
 public class CopyRightInfo extends JFrame {
 
@@ -40,22 +42,13 @@ public class CopyRightInfo extends JFrame {
 	 * 
 	 */
 	private static final long serialVersionUID = -4908021877809214828L;
-	private JPanel contentPane;
-	private JTextField txtEbookCreator;
-	private JTextField txtConverter;
-	private JTextField txtSource;
-	private JTextPane txtInfo;
-	public String ebookInfo;
-	private JTextField txtAuthor;
-	private JTextField txtName;
-	private JTextField txtStatus;
-	private JButton btnDownloadInit;
 
 	/**
 	 * Launch the application.
 	 */
 	public static void main(String[] args) {
 		EventQueue.invokeLater(new Runnable() {
+			@Override
 			public void run() {
 				try {
 					CopyRightInfo frame = new CopyRightInfo();
@@ -67,10 +60,23 @@ public class CopyRightInfo extends JFrame {
 		});
 	}
 
+	private JPanel contentPane;
+	private JTextField txtEbookCreator;
+	private JTextField txtConverter;
+	private JTextField txtSource;
+	private JTextPane txtInfo;
+	public String ebookInfo;
+	private JTextField txtAuthor;
+	private JTextField txtName;
+	private JTextField txtStatus;
+
+	private JButton btnDownloadInit;
+
 	/**
 	 * Create the frame.
 	 */
 	public CopyRightInfo() {
+		setIconImage(Toolkit.getDefaultToolkit().getImage(CopyRightInfo.class.getResource("/resource/box-16.png")));
 		init();
 	}
 
@@ -99,13 +105,18 @@ public class CopyRightInfo extends JFrame {
 				txtAuthor.setText(Config.get(EnumConfigKey.AUTHOR).toString());
 				txtName.setText(Config.get(EnumConfigKey.EBOOKNAME).toString());
 				txtStatus.setText(Config.get(EnumConfigKey.STATUS).toString());
-				txtInfo.setText(Config.get(EnumConfigKey.INFO).toString());
+				String sInfo = Config.get(EnumConfigKey.INFO).toString();
+				if (sInfo.isEmpty()) {
+					txtInfo.setText(String.format(Messages.getGlobalString("text.ebookIntro"), CommonValue.getAppName()));
+				} else {
+					txtInfo.setText(sInfo);
+				}
 
 				txtEbookCreator.setFocusable(true);
 			}
 		});
-		setTitle(ResourceBundle.getBundle("main.messages").getString("CopyRightInfo.this.title")); //$NON-NLS-1$ //$NON-NLS-2$
-		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+		setTitle(Messages.getString("CopyRightInfo.this.title")); //$NON-NLS-1$
+		setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 		setBounds(100, 100, 487, 349);
 		contentPane = new JPanel();
 		contentPane.setBorder(new EtchedBorder(EtchedBorder.LOWERED, null, null));
@@ -113,14 +124,11 @@ public class CopyRightInfo extends JFrame {
 
 		JScrollPane scrollPane = new JScrollPane();
 
-		JLabel lblEbookCreator = new JLabel(
-				ResourceBundle.getBundle("main.messages").getString("CopyRightInfo.lblEbookCreator.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JLabel lblEbookCreator = new JLabel(Messages.getString("CopyRightInfo.lblEbookCreator.text")); //$NON-NLS-1$
 
-		JLabel lblConverter = new JLabel(
-				ResourceBundle.getBundle("main.messages").getString("CopyRightInfo.lblConverter.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JLabel lblConverter = new JLabel(Messages.getString("CopyRightInfo.lblConverter.text")); //$NON-NLS-1$
 
-		JLabel lblSource = new JLabel(
-				ResourceBundle.getBundle("main.messages").getString("CopyRightInfo.lblSource.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JLabel lblSource = new JLabel(Messages.getString("CopyRightInfo.lblSource.text")); //$NON-NLS-1$
 
 		txtEbookCreator = new JTextField();
 		txtEbookCreator.addFocusListener(new FocusAdapter() {
@@ -149,9 +157,9 @@ public class CopyRightInfo extends JFrame {
 			}
 		});
 
-		JButton btnDownload = new JButton(
-				ResourceBundle.getBundle("main.messages").getString("CopyRightInfo.btnDownload.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JButton btnDownload = new JButton(Messages.getString("CopyRightInfo.btnDownload.text")); //$NON-NLS-1$
 		btnDownload.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 
 				ebookInfo = CommonValue.getEbookInfoOpen();
@@ -184,33 +192,30 @@ public class CopyRightInfo extends JFrame {
 			}
 		});
 
-		JButton btnSave = new JButton(
-				ResourceBundle.getBundle("main.messages").getString("CopyRightInfo.btnSave.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JButton btnSave = new JButton(Messages.getString("CopyRightInfo.btnSave.text")); //$NON-NLS-1$
 		btnSave.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				Config.put(EnumConfigKey.EBOOKCREATOR,txtEbookCreator.getText());
-				Config.put(EnumConfigKey.CONVERTER,txtConverter.getText());
-				Config.put(EnumConfigKey.SOURCE,txtSource.getText());
-				Config.put(EnumConfigKey.AUTHOR,txtAuthor.getText());
-				Config.put(EnumConfigKey.EBOOKNAME,txtName.getText());
-				Config.put(EnumConfigKey.STATUS,txtStatus.getText());
-				Config.put(EnumConfigKey.INFO,txtInfo.getText());
+				Config.put(EnumConfigKey.EBOOKCREATOR, txtEbookCreator.getText());
+				Config.put(EnumConfigKey.CONVERTER, txtConverter.getText());
+				Config.put(EnumConfigKey.SOURCE, txtSource.getText());
+				Config.put(EnumConfigKey.AUTHOR, txtAuthor.getText());
+				Config.put(EnumConfigKey.EBOOKNAME, txtName.getText());
+				Config.put(EnumConfigKey.STATUS, txtStatus.getText());
+				Config.put(EnumConfigKey.INFO, txtInfo.getText());
 				Config.saveConfig();
 
 				btnDownload.doClick();
 			}
 		});
 
-		JLabel lblIntro = new JLabel(
-				ResourceBundle.getBundle("main.messages").getString("CopyRightInfo.lblIntro.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JLabel lblIntro = new JLabel(Messages.getString("CopyRightInfo.lblIntro.text")); //$NON-NLS-1$
 
-		JLabel lblAuthor = new JLabel(
-				ResourceBundle.getBundle("main.messages").getString("CopyRightInfo.lblAuthor.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JLabel lblAuthor = new JLabel(Messages.getString("CopyRightInfo.lblAuthor.text")); //$NON-NLS-1$
 
-		JLabel lblName = new JLabel(ResourceBundle.getBundle("main.messages").getString("CopyRightInfo.lblName.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JLabel lblName = new JLabel(Messages.getString("CopyRightInfo.lblName.text")); //$NON-NLS-1$
 
-		JLabel lblStatus = new JLabel(
-				ResourceBundle.getBundle("main.messages").getString("CopyRightInfo.lblStatus.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JLabel lblStatus = new JLabel(Messages.getString("CopyRightInfo.lblStatus.text")); //$NON-NLS-1$
 
 		txtAuthor = new JTextField();
 		txtAuthor.addFocusListener(new FocusAdapter() {
@@ -242,8 +247,7 @@ public class CopyRightInfo extends JFrame {
 			}
 		});
 
-		JLabel lblcanBeHtml = new JLabel(
-				ResourceBundle.getBundle("main.messages").getString("CopyRightInfo.lblcanBeHtml.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JLabel lblcanBeHtml = new JLabel(Messages.getString("CopyRightInfo.lblcanBeHtml.text")); //$NON-NLS-1$
 		lblcanBeHtml.setForeground(SystemColor.textHighlight);
 
 		txtInfo = new JTextPane();
@@ -267,9 +271,9 @@ public class CopyRightInfo extends JFrame {
 						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("14px"), RowSpec.decode("70px"),
 						RowSpec.decode("57px:grow"), FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("14px"), }));
 
-		JButton btnClean = new JButton(
-				ResourceBundle.getBundle("main.messages").getString("CopyRightInfo.btnClean.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JButton btnClean = new JButton(Messages.getString("CopyRightInfo.btnClean.text")); //$NON-NLS-1$
 		btnClean.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				txtConverter.setText("");
 				txtSource.setText("");

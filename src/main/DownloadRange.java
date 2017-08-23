@@ -7,13 +7,11 @@ import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
-import java.util.ResourceBundle;
 
 import javax.swing.GroupLayout;
 import javax.swing.GroupLayout.Alignment;
 import javax.swing.JButton;
 import javax.swing.JDialog;
-import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
@@ -22,37 +20,34 @@ import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
 
 import org.eclipse.wb.swing.FocusTraversalOnArray;
 
+import resource.text.Messages;
+
+/**
+ * frm show a dialog to prompt range of download chapter created by mkbyme
+ * 10/11/2016
+ */
 public class DownloadRange extends JDialog {
 
 	/**
-	 * 
+	 * declare
 	 */
 	private static final long serialVersionUID = 1L;
-	private JPanel contentPane;
 	public static int start = 0;
 	public static int end = 0;
 	public static Boolean visiable = false;
 	public static Boolean setComplete = false;
-
-	public JSpinner spinnerEnd;
-	public JSpinner spinnerStart;
-
-	public static void SetValue(int start, int end, Boolean visable) {
-		DownloadRange.start = start;
-		DownloadRange.end = end;
-		DownloadRange.visiable = visable;
-		setComplete = false;
-	}
 
 	/**
 	 * Launch the application.
 	 */
 	public static void main(String[] args) {
 		EventQueue.invokeLater(new Runnable() {
+			@Override
 			public void run() {
 				try {
 					DownloadRange frame = new DownloadRange();
@@ -63,6 +58,19 @@ public class DownloadRange extends JDialog {
 			}
 		});
 	}
+
+	public static void SetValue(int start, int end, Boolean visable) {
+		DownloadRange.start = start;
+		DownloadRange.end = end;
+		DownloadRange.visiable = visable;
+		setComplete = false;
+	}
+
+	private JPanel contentPane;
+
+	public JSpinner spinnerEnd;
+
+	public JSpinner spinnerStart;
 
 	/**
 	 * Create the frame.
@@ -76,12 +84,15 @@ public class DownloadRange extends JDialog {
 				if ((int) spinnerEnd.getValue() < (int) spinnerStart.getValue()) {
 					DownloadRange.start = -1;
 					int confirm = JOptionPane.showOptionDialog(null,
-							"Chương Kết Thúc phải >= Chương Bắt Đầu\r\n(Mặc định sẽ tải tất cả)", "Chú ý",
-							JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null,
-							new String[] { "Nhập Lại", "Bỏ Qua" }, "No");
+							Messages.getGlobalString("notify.chapterNumberEndMustBeBiggerThanStart"),
+							Messages.getGlobalString("title.notice"),
+							JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE, null, new String[] {
+									Messages.getGlobalString("btn.reinput"), Messages.getGlobalString("btn.skip") },
+							Messages.getGlobalString("btn.skip"));
 					if (confirm == JOptionPane.NO_OPTION) {
 						setVisible(false);
 						DownloadRange.setComplete = true;
+						dispose();
 					}
 
 				} else {
@@ -93,9 +104,9 @@ public class DownloadRange extends JDialog {
 
 			}
 		});
-		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+		setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
 		setAlwaysOnTop(true);
-		setTitle(ResourceBundle.getBundle("main.messages").getString("DownloadRange.this.title")); //$NON-NLS-1$ //$NON-NLS-2$
+		setTitle(Messages.getString("DownloadRange.this.title")); //$NON-NLS-1$
 		setResizable(false);
 		setBounds(100, 100, 287, 106);
 		try {
@@ -113,32 +124,35 @@ public class DownloadRange extends JDialog {
 		spinnerStart.setFocusCycleRoot(true);
 		spinnerStart.setModel(new SpinnerNumberModel(new Integer(1), new Integer(1), null, new Integer(1)));
 
-		JLabel lblNewLabel = new JLabel(
-				ResourceBundle.getBundle("main.messages").getString("DownloadRange.lblNewLabel.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JLabel lblNewLabel = new JLabel(Messages.getString("DownloadRange.lblNewLabel.text")); //$NON-NLS-1$
 
-		JLabel lblTo = new JLabel(ResourceBundle.getBundle("main.messages").getString("DownloadRange.lblTo.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JLabel lblTo = new JLabel(Messages.getString("DownloadRange.lblTo.text")); //$NON-NLS-1$
 
 		spinnerEnd = new JSpinner();
 		spinnerEnd.setFocusTraversalPolicyProvider(true);
 		spinnerEnd.setFocusCycleRoot(true);
 		spinnerEnd.setModel(new SpinnerNumberModel(new Integer(2), new Integer(2), null, new Integer(1)));
 
-		JButton btnDownload = new JButton(
-				ResourceBundle.getBundle("main.messages").getString("DownloadRange.btnDownload.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		JButton btnDownload = new JButton(Messages.getString("DownloadRange.btnDownload.text")); //$NON-NLS-1$
 		btnDownload.setFocusTraversalPolicyProvider(true);
 		btnDownload.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				DownloadRange.setComplete = false;
 				DownloadRange.start = (int) spinnerStart.getValue();
 				DownloadRange.end = (int) spinnerEnd.getValue();
-
+				Boolean isDispose = true;
 				if (DownloadRange.end < DownloadRange.start) {
-					JOptionPane.showMessageDialog(null, "Chương Kết Thúc phải lớn hơn Chương Bắt Đầu");
-					return;
+					JOptionPane.showMessageDialog(null,
+							Messages.getGlobalString("notify.chapterNumberEndMustBeBiggerThanStart"));
+					isDispose = false;
 				}
-				DownloadRange.setComplete = true;
-				setVisible(false);
-
+				//if allow dispose
+				if (isDispose) {
+					DownloadRange.setComplete = true;
+					setVisible(false);
+					dispose();
+				}
 			}
 		});
 		GroupLayout gl_contentPane = new GroupLayout(contentPane);
@@ -164,7 +178,8 @@ public class DownloadRange extends JDialog {
 		contentPane.setLayout(gl_contentPane);
 		contentPane.setFocusTraversalPolicy(
 				new FocusTraversalOnArray(new Component[] { spinnerStart, spinnerEnd, btnDownload }));
-		setFocusTraversalPolicy(new FocusTraversalOnArray(new Component[]{contentPane, spinnerStart, spinnerEnd, btnDownload}));
+		setFocusTraversalPolicy(
+				new FocusTraversalOnArray(new Component[] { contentPane, spinnerStart, spinnerEnd, btnDownload }));
 
 		// default when create frame
 		DownloadRange.setComplete = false;

@@ -18,41 +18,63 @@ import javax.swing.JLabel;
 
 import mkgethtml.Config;
 import mkgethtml.Enumeration.EnumConfigKey;
+import resource.text.Messages;
 
 public class CheckUpdate {
-	String fileToDownload = "";
+	public static void deleteOldVersion() {
+		Object lastVersionJarPathO = Config.get(EnumConfigKey.DELETE_ON_EXIST);
+		if (lastVersionJarPathO != null) {
+			String lastVersionJarPath = lastVersionJarPathO.toString();
+			try {
+				Files.deleteIfExists(Paths.get(lastVersionJarPath));
+				Config.remove(EnumConfigKey.DELETE_ON_EXIST);
+				Config.saveConfig();
 
+			} catch (Exception e) {
+				try {
+
+					Thread.sleep(1000);
+					Files.deleteIfExists(Paths.get(lastVersionJarPath));
+					Config.remove(EnumConfigKey.DELETE_ON_EXIST);
+					Config.saveConfig();
+				} catch (InterruptedException | IOException e2) {
+					e2.printStackTrace();
+				}
+				e.printStackTrace();
+			}
+
+		}
+	}
+
+	String fileToDownload = "";
 	public String jarName = "";
 	public String fileSize = "";
 	public String message = "";
 	public Date date;
 	public Boolean isAppUpdated = false;
+
 	public Boolean isConfigUpdated = false;
 
-	/**
-	 * Check update for application and config file.
-	 * 
-	 * @return true - all are update * @throws IOException
-	 */
-	public Boolean isUpdated() throws IOException {
-		Boolean bValue = checkNetworking();
-		//if not has network skip
-		if (!bValue) {
-			bValue = true;
-			isAppUpdated  = isConfigUpdated = true;
+	Boolean checkNetworking() {
+		HttpURLConnection conn;
+		try {
+			conn = (HttpURLConnection) new URL("http://google.com").openConnection();
+			conn.setConnectTimeout(3000);
+			conn.connect();
+			conn.disconnect();
+			return true;
+		} catch (IOException e) {
+			return false;
 		}
-		// check network connection is working
-		else if (bValue) {
-			// check app first
-			isAppUpdated = isAppUpdate();
-			// if app is update to date -> check config
-			if (isAppUpdated)
-				isConfigUpdated = isConfigFileUpdate();
 
-			bValue = isAppUpdated & isConfigUpdated;
-		}
-		return bValue;
+	}
 
+	void deleteOnStart() throws IOException {
+		Config.put(mkgethtml.Enumeration.EnumConfigKey.DELETE_ON_EXIST, CommonValue.getAppJARFile().getName());
+		Config.saveConfig();
+
+		java.awt.Desktop.getDesktop().open(new File(jarName));
+		System.exit(0);
 	}
 
 	public Boolean isAppUpdate() {
@@ -67,7 +89,7 @@ public class CheckUpdate {
 		try {
 			date = new SimpleDateFormat("yyyy/MM/dd").parse(updates[1]);
 		} catch (ParseException e) {
-			CommonExceptionHandle.HandleException(e, "Chuyển đổi ngày giờ từ file cập nhật bị lỗi");
+			CommonExceptionHandle.HandleException(e, Messages.getGlobalString("error.convertDatetimeError"));
 		}
 
 		fileToDownload = CommonValue.sourceForceDirectLink + jarName;
@@ -131,9 +153,40 @@ public class CheckUpdate {
 
 		IOException e) {
 			e.printStackTrace();
-			CommonExceptionHandle.HandleException(e, "Kiểm tra cập nhật config file bị lỗi");
+			CommonExceptionHandle.HandleException(e, Messages.getGlobalString("error.occurWhenCheckingUpdateConfig"));
 		}
 		return true;
+	}
+
+	/**
+	 * Check update for application and config file.
+	 * 
+	 * @return true - all are update * @throws IOException
+	 */
+	public Boolean isUpdated() throws IOException {
+		Boolean bValue = checkNetworking();
+		// if not has network skip
+		if (!bValue) {
+			bValue = true;
+			isAppUpdated = isConfigUpdated = true;
+		}
+		// check network connection is working
+		else if (bValue) {
+			// check app first
+			isAppUpdated = isAppUpdate();
+			// if app is update to date -> check config
+			if (isAppUpdated) {
+				isConfigUpdated = isConfigFileUpdate();
+			}
+
+			bValue = isAppUpdated & isConfigUpdated;
+		}
+		return bValue;
+
+	}
+
+	public void setFileDownloadLink(String link) {
+		fileToDownload = link;
 	}
 
 	public void updateApp(JLabel lblStatus) {
@@ -141,21 +194,23 @@ public class CheckUpdate {
 			@Override
 			public void run() {
 				try {
-					lblStatus.setText("Starting update...");
+					lblStatus.setText(Messages.getGlobalString("lblStatus.startingUpdate"));
 					// jar file
 					URL u = new URL(fileToDownload);
 
-					lblStatus.setText("Downloading: " + jarName + ", Size: " + fileSize);
+					lblStatus.setText(
+							String.format(Messages.getGlobalString("lblStatus.dowloadingUpdate"), jarName, fileSize));
 					ReadableByteChannel rbc = Channels.newChannel(u.openStream());
 					FileOutputStream fos = new FileOutputStream(jarName);
 					fos.getChannel().transferFrom(rbc, 0, Long.MAX_VALUE);
 
 					fos.close();
 
-					lblStatus.setText("Download " + fileToDownload + " commplete");
+					lblStatus.setText(String.format(Messages.getGlobalString("lblStatus.downloadUpdateCompleted"),
+							fileToDownload));
 
 					// config file
-					lblStatus.setText("Downloading config file: ghfuConfig.data");
+					lblStatus.setText(Messages.getGlobalString("lblStatus.downloadConfigFile"));
 					u = new URL(CommonValue.sourceForceDirectLink + "ghfuConfig.data");
 					rbc = Channels.newChannel(u.openStream());
 					fos = new FileOutputStream(CommonValue.configDataPath);
@@ -163,12 +218,15 @@ public class CheckUpdate {
 
 					fos.close();
 
-					lblStatus.setText("Downloading config file ghfuConfig.data complete");
+					lblStatus.setText(Messages.getGlobalString("lblStatus.downloadConfigFileCompleted"));
 					// complete
-					lblStatus.setText("Hoàn tất cập nhật, Khởi động lại phần mềm sau 3s");
-					lblStatus.setText("Khởi động lại phần mềm trong 2s");
+					lblStatus.setText(
+							String.format(Messages.getGlobalString("lblStatus.updateCompleteRestartAfterSecs"), 3));
+					lblStatus.setText(
+							String.format(Messages.getGlobalString("lblStatus.updateCompleteRestartAfterSecs"), 2));
 					Thread.sleep(1000);
-					lblStatus.setText("Khởi động lại phần mềm trong 1s");
+					lblStatus.setText(
+							String.format(Messages.getGlobalString("lblStatus.updateCompleteRestartAfterSecs"), 1));
 					Thread.sleep(1000);
 
 					// delete current file at start and exit
@@ -176,7 +234,7 @@ public class CheckUpdate {
 
 				} catch (HeadlessException | IOException | InterruptedException e) {
 					e.printStackTrace();
-					CommonExceptionHandle.HandleException(e, "Cập nhật app bị lỗi, kiểm tra mạng của bạn");
+					CommonExceptionHandle.HandleException(e, Messages.getGlobalString("error.updateError"));
 				}
 			}
 		});
@@ -189,24 +247,25 @@ public class CheckUpdate {
 			@Override
 			public void run() {
 				try {
-					lblStatus.setText("Starting update config...");
+					lblStatus.setText(Messages.getGlobalString("lblStatus.startingUpdate"));
 
 					URL u = new URL(CommonValue.sourceForceDirectLink + "ghfuConfig.data");
-					lblStatus.setText("Downloading config file: ghfuConfig.data");
+					lblStatus.setText(Messages.getGlobalString("lblStatus.downloadConfigFile"));
 					ReadableByteChannel rbc = Channels.newChannel(u.openStream());
 					FileOutputStream fos = new FileOutputStream(CommonValue.configDataPath);
 					fos.getChannel().transferFrom(rbc, 0, Long.MAX_VALUE);
 					fos.close();
-					lblStatus.setText("Downloading config file ghfuConfig.data complete");
+					lblStatus.setText(Messages.getGlobalString("lblStatus.downloadConfigFileCompleted"));
 					// complete
-					lblStatus.setText("Hoàn tất cập nhật, Khởi động lại phần mềm sau 3s");
-					lblStatus.setText("Khởi động lại phần mềm trong 2s");
+					lblStatus.setText(
+							String.format(Messages.getGlobalString("lblStatus.updateCompleteRestartAfterSecs"), 3));
+					lblStatus.setText(
+							String.format(Messages.getGlobalString("lblStatus.updateCompleteRestartAfterSecs"), 2));
 					Thread.sleep(1000);
-					lblStatus.setText("Khởi động lại phần mềm trong 1s");
+					lblStatus.setText(
+							String.format(Messages.getGlobalString("lblStatus.updateCompleteRestartAfterSecs"), 1));
 					Thread.sleep(1000);
-
 					// restart app
-					// java.awt.Desktop.getDesktop().open(new File(jarName));
 					java.awt.Desktop.getDesktop().open(CommonValue.getAppJARFile());
 
 					System.exit(0);
@@ -217,57 +276,6 @@ public class CheckUpdate {
 			}
 		});
 		t.start();
-	}
-
-	void deleteOnStart() throws IOException {
-		Config.put(mkgethtml.Enumeration.EnumConfigKey.DELETE_ON_EXIST, CommonValue.getAppJARFile().getName());
-		Config.saveConfig();
-
-		java.awt.Desktop.getDesktop().open(new File(jarName));
-		System.exit(0);
-	}
-
-	public static void deleteOldVersion() {
-		Object lastVersionJarPathO = Config.get(EnumConfigKey.DELETE_ON_EXIST);
-		if (lastVersionJarPathO != null) {
-			String lastVersionJarPath = lastVersionJarPathO.toString();
-			try {
-				Files.deleteIfExists(Paths.get(lastVersionJarPath));
-				Config.remove(EnumConfigKey.DELETE_ON_EXIST);
-				Config.saveConfig();
-
-			} catch (Exception e) {
-				try {
-
-					Thread.sleep(1000);
-					Files.deleteIfExists(Paths.get(lastVersionJarPath));
-					Config.remove(EnumConfigKey.DELETE_ON_EXIST);
-					Config.saveConfig();
-				} catch (InterruptedException | IOException e2) {
-					e2.printStackTrace();
-				}
-				e.printStackTrace();
-			}
-
-		}
-	}
-
-	public void setFileDownloadLink(String link) {
-		fileToDownload = link;
-	}
-
-	Boolean checkNetworking() {
-		HttpURLConnection conn;
-		try {
-			conn = (HttpURLConnection) new URL("http://google.com").openConnection();
-			conn.setConnectTimeout(3000);
-			conn.connect();
-			conn.disconnect();
-			return true;
-		} catch (IOException e) {
-			return false;
-		}
-
 	}
 
 }

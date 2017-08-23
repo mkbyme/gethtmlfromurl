@@ -23,7 +23,14 @@ import javax.swing.JTextArea;
 import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
+import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
+
+import resource.text.Messages;
+import utils.CommonExceptionHandle;
+
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 public class JExceptionDialog extends JDialog {
 
@@ -31,10 +38,6 @@ public class JExceptionDialog extends JDialog {
 	 * 
 	 */
 	private static final long serialVersionUID = 1L;
-	private final JPanel contentPanel = new JPanel();
-	String error = "";
-	JTextArea txtText;
-	private JTextArea txtText_1;
 
 	/**
 	 * Launch the application.
@@ -42,11 +45,25 @@ public class JExceptionDialog extends JDialog {
 	public static void main(String[] args) {
 		try {
 			JExceptionDialog dialog = new JExceptionDialog();
-			dialog.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+			dialog.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 			dialog.setVisible(true);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
+	}
+
+	private final JPanel contentPanel = new JPanel();
+	String error = "";
+	JTextArea txtText;
+
+	private JTextArea txtText_1;
+
+	public JExceptionDialog() {
+
+		setType(Type.POPUP);
+		setAlwaysOnTop(true);
+
+		init();
 	}
 
 	/**
@@ -58,37 +75,30 @@ public class JExceptionDialog extends JDialog {
 		init();
 	}
 
-	public JExceptionDialog() {
-		setType(Type.POPUP);
-		setAlwaysOnTop(true);
-
-		init();
-	}
-
 	private void init() {
-		setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
+		setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 		try {
 			UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");
 		} catch (ClassNotFoundException | InstantiationException | IllegalAccessException
 				| UnsupportedLookAndFeelException e2) {
 		}
 		setIconImage(Toolkit.getDefaultToolkit().getImage(JExceptionDialog.class.getResource("/resource/box-32.png")));
-		setTitle("Lỗi");
+		setTitle(Messages.getString("JExceptionDialog.title"));
 		setBounds(100, 100, 600, 396);
 		getContentPane().setLayout(new BorderLayout());
 		contentPanel.setBorder(new EmptyBorder(5, 5, 5, 5));
 		getContentPane().add(contentPanel, BorderLayout.CENTER);
 
-		JLabel lblNewLabel = new JLabel("Hãy gửi lỗi cho Dev để bạn có thể được sử dụng tốt nhất, cảm ơn.");
+		JLabel lblTop = new JLabel(Messages.getString("JExceptionDialog.lblTop.text"));
 
 		JScrollPane scrollPane = new JScrollPane();
 		GroupLayout gl_contentPanel = new GroupLayout(contentPanel);
 		gl_contentPanel.setHorizontalGroup(gl_contentPanel
 				.createParallelGroup(Alignment.LEADING).addGroup(gl_contentPanel.createSequentialGroup()
-						.addComponent(lblNewLabel).addContainerGap(107, Short.MAX_VALUE))
+						.addComponent(lblTop).addContainerGap(107, Short.MAX_VALUE))
 				.addComponent(scrollPane, GroupLayout.DEFAULT_SIZE, 424, Short.MAX_VALUE));
 		gl_contentPanel.setVerticalGroup(gl_contentPanel.createParallelGroup(Alignment.LEADING)
-				.addGroup(gl_contentPanel.createSequentialGroup().addComponent(lblNewLabel)
+				.addGroup(gl_contentPanel.createSequentialGroup().addComponent(lblTop)
 						.addPreferredGap(ComponentPlacement.RELATED).addComponent(scrollPane, GroupLayout.DEFAULT_SIZE,
 								198, Short.MAX_VALUE)));
 
@@ -96,8 +106,8 @@ public class JExceptionDialog extends JDialog {
 		txtText_1.setFont(new Font("Segoe UI", Font.PLAIN, 12));
 		txtText_1.setForeground(Color.RED);
 		txtText_1.setEditable(false);
-		txtText_1.setText("Đã có lỗi xảy ra, hãy copy vào gửi lên bài đăng để báo với Dev\n"
-				+ "-----------------------------------------------\n\n" + error);
+		txtText_1.setText(Messages.getString("JExceptionDialog.errorText")
+				+ "\n-----------------------------------------------\n\n" + error);
 		scrollPane.setViewportView(txtText_1);
 		contentPanel.setLayout(gl_contentPanel);
 		{
@@ -105,11 +115,12 @@ public class JExceptionDialog extends JDialog {
 			buttonPane.setLayout(new FlowLayout(FlowLayout.RIGHT));
 			getContentPane().add(buttonPane, BorderLayout.SOUTH);
 			{
-				JButton btnOK = new JButton("Sao chép & Đăng lỗi");
+				JButton btnOK = new JButton(Messages.getString("JExceptionDialog.btnCopyAndPost.txt"));
 				btnOK.addActionListener(new ActionListener() {
+					@Override
 					public void actionPerformed(ActionEvent arg0) {
 						java.awt.Toolkit.getDefaultToolkit().getSystemClipboard()
-								.setContents(new StringSelection("[COLOR=\"#FF0000\"]"+error+"[/COLOR]"), null);
+								.setContents(new StringSelection("[COLOR=\"#FF0000\"]" + error + "[/COLOR]"), null);
 						try {
 							java.awt.Desktop.getDesktop()
 									.browse(new URI("http://forum.truyencv.com/newreply.php?p=29792&noquote=1"));
@@ -120,22 +131,34 @@ public class JExceptionDialog extends JDialog {
 						dispose();
 					}
 				});
-				btnOK.setActionCommand("OK");
+				btnOK.setActionCommand(Messages.getGlobalString("btn.ok"));
 				buttonPane.add(btnOK);
 				getRootPane().setDefaultButton(btnOK);
 			}
 			{
-				JButton btnSkip = new JButton("Bỏ Qua");
+				JButton btnSkip = new JButton(Messages.getGlobalString("btn.skip"));
 				btnSkip.addActionListener(new ActionListener() {
+					@Override
 					public void actionPerformed(ActionEvent e) {
 						setVisible(false);
 						dispose();
 					}
 				});
-				btnSkip.setActionCommand("Cancel");
+				btnSkip.setActionCommand(Messages.getGlobalString("btn.cancel"));
 				buttonPane.add(btnSkip);
 			}
 		}
+		addWindowListener(new WindowAdapter() {
+			@Override
+			public void windowClosing(WindowEvent e) {
+				CommonExceptionHandle.IsHasException = false;
+			}
+
+			@Override
+			public void windowDeactivated(WindowEvent e) {
+				CommonExceptionHandle.IsHasException = false;
+			}
+		});
 
 	}
 }

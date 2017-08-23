@@ -12,8 +12,10 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 
 import main.DownloadRange;
+import mkgethtml.Config;
 import mkgethtml.GetHtmlCss;
 import mkgethtml.UrlHandler;
+import mkgethtml.Enumeration.EnumConfigKey;
 import models.PageConfig;
 
 public class TManual extends TAuto implements Runnable {
@@ -34,21 +36,32 @@ public class TManual extends TAuto implements Runnable {
 	int getListChapter() {
 		progressBar.setMaximum(100);
 		progressBar.setValue(0);
-
+		
+		// if config encoding already is UTF-8 then do nothing, else setup it
+		if (!Config.get(EnumConfigKey.ENCODING).equals("UTF-8")) {
+			Config.put(EnumConfigKey.ENCODING, "UTF-8");
+		}
 		Document docHTML = null;
 		try {
 			// lablel
 			// log for Range Download
-			if (DownloadRange.visiable)
+			if (DownloadRange.visiable) {
 				log.append("-----------------------------------------------------\r\n"
 						+ "ĐÃ CHỌN TẢI TRONG PHẠM VI...ĐANG CHỜ DANH SÁCH CHƯƠNG\r\n"
 						+ "-----------------------------------------------------\r\n");
+			}
 			lblStatus.setText("Kiểm tra chuỗi nhập vào");
 			log.append("Kiểm tra...\n");
 			log.setCaretPosition(log.getDocument().getLength());
 
 			try {
 				docHTML = Jsoup.parse(txtUrl);
+				// update ENCONDING
+				if (!docHTML.charset().name().equals(Config.get(EnumConfigKey.ENCODING))) {
+					Config.put(EnumConfigKey.ENCODING, docHTML.charset().name());
+				}
+
+				encoding = Config.get(EnumConfigKey.ENCODING).toString();
 			} catch (Exception e) {
 				log.append("Lỗi không thể chuyển đổi sang tài liệu HTML" + "\n\tHãy chọn đúng Host."
 						+ "\nCóp toàn bộ trang HTML: " + "\n\tChuột phải -> ViewPageSource(Xem Nguồn Trang)"
@@ -69,8 +82,9 @@ public class TManual extends TAuto implements Runnable {
 			// if has pattern
 			if (p.getCssQueryGetListChapter().contains("{")) {
 				listTagAUrl = GetHtmlCss.getListTagAUrlSpecialCssQuery(docHTML, cssQueryGetListChapter, arr);
-			} else
+			} else {
 				listTagAUrl = docHTML.select(p.getCssQueryGetListChapter()).first();
+			}
 
 			// perform change url
 			if (!p.getIsChapterLinkAsolute()) {
@@ -103,8 +117,9 @@ public class TManual extends TAuto implements Runnable {
 			for (int i = 0; i < size; i++) {
 				// check real link.
 				tempURL = listTagAUrl.select("a").eq(i).attr("href").toString();
-				if (!tempURL.startsWith("http"))
+				if (!tempURL.startsWith("http")) {
 					tempURL = UrlHandler.normalizeHost(p.getPageCode()) + UrlHandler.normalizePath(tempURL);
+				}
 				if (tempURL.trim().length() > 20) {
 					listChapter.add(tempURL);
 					log.append("Tìm thấy: " + listChapter.get(i) + "\n");
@@ -115,8 +130,9 @@ public class TManual extends TAuto implements Runnable {
 			// size
 			size = listChapter.size();
 			inteval = size / 100;
-			if (inteval == 0)
+			if (inteval == 0) {
 				inteval = 1;
+			}
 		} catch (Exception e) {
 			log.append("Lỗi: " + e.getMessage());
 			return -1;

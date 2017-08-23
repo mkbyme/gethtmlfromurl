@@ -22,43 +22,100 @@ import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
 import models.Chapter;
+import resource.text.Messages;
+import utils.CommonExceptionHandle;
 import utils.CommonValue;
 
 public class GetHtmlCsMix {
 
 	/**
-	 * Use for host truyencv.com only
+	 * Use for get content on Forum site
 	 * 
-	 * @param url
-	 * @param cssQuery
-	 *            - get button ShowChapter
-	 * @return
-	 * @throws IOException
+	 * @param isEnableChapterSign
+	 * @param cssRemoveContent
+	 * @param cssChapterContent
+	 * @param cssChapterTitle
+	 * 
+	 * @return {@link Chapter}
 	 */
-	public static ArrayList<String> getListChaptersOnPageTruyenCV(String url, String cssQuery) throws IOException {
+	public static Chapter getChapterTitleAndContentOfForum(int id, String chapterUrl, String cssChapterTitle,
+			String cssChapterContent, String cssRemoveContent, Boolean isEnableChapterSign) {
+		Chapter back = new Chapter();
+
 		Document htmlPage = null;
 
-		ArrayList<String> listChapter = new ArrayList<>();
 		try {
-			htmlPage = Jsoup.connect(url).userAgent(CommonValue.USER_AGENT).timeout(CommonValue.TIME_OUT * 1000).get();
+			htmlPage = Jsoup.connect(chapterUrl)
+					.userAgent(
+							"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
+					.timeout(CommonValue.TIME_OUT * 1000).get();
 		} catch (Exception e) {
-			return listChapter;
+			return back;
 		}
-		String type = url.replaceAll("(http:\\/\\/truyencv.com)", "");
-		type = type.replaceAll("[\\-\\/]", " ").trim();
 
-		String media_id = htmlPage.select(cssQuery).first().attr("onclick");
-		media_id = media_id.split("'")[1];
+		Elements content = htmlPage.select(cssChapterContent);
 
-		String ajaxUrl = "http://truyencv.com/index.php";
-		String urlParameters = "showChapter=1&media_id=" + media_id + "&number=9999&page=1&type=" + type;
+		if (content == null) {
+			return back;
+		}
 
-		htmlPage = Jsoup.parse(getContentFromAjaxRequest(ajaxUrl, urlParameters, null));
+		StringBuilder sb = new StringBuilder();
 
-		htmlPage.select("a").forEach((a) -> {
-			listChapter.add(a.attr("href").toString());
-		});
-		return listChapter;
+		// get list img
+		Elements imgs = content.select("img");
+		int imgsSize = imgs.size();
+		htmlPage.children().stream().close();
+
+		int startPos = 0, lastPos = -1;
+
+		if (imgsSize > 0) {
+			sb.append(content.html());
+			for (int i = 0; i < imgs.size(); i++) {
+				lastPos = sb.indexOf("<img", startPos);
+
+				String strInsert = String.format(Messages.getGlobalString("log.viewImageOfChapter"),
+						imgs.get(i).attr("src").toString(), (i + 1));
+				if (lastPos > -1) {
+					sb.insert(lastPos, strInsert);
+				}
+				startPos = lastPos + strInsert.length() + 10;
+			}
+			// cast content modifired to Node
+			htmlPage = Jsoup.parse(sb.toString());
+		}
+
+		// remove unwanted content
+		if (imgsSize > 0) {
+			htmlPage = GetHtmlCss.filterHtml(htmlPage, cssRemoveContent);
+			content = htmlPage.select("body").first().children();
+		} else {
+			content = GetHtmlCss.filterHtml(content, cssRemoveContent);
+		}
+
+		sb = new StringBuilder();
+		StringBuilder sbTitle = new StringBuilder();
+		int spaceID = id * 250 + 5;// space for auto index
+		int i = 0;
+
+		if (imgs.size() > 0) {
+			sb.append(Messages.getGlobalString("log.chapterHasImage"));
+		}
+
+		for (Iterator<Element> iterator = content.iterator(); iterator.hasNext();) {
+			Element element = iterator.next();
+			String title = CommonValue.getAnchorIDandTitle(spaceID,
+					String.format(Messages.getGlobalString("log.page"), (id + 1), ++i));
+			sbTitle.append(title);
+			sb.append(CommonValue.getIDandTitleString(spaceID,
+					String.format(Messages.getGlobalString("log.page"), (id + 1), i)));
+			sb.append(element.html());
+			spaceID++;
+		}
+
+		back.setTitle(sbTitle.toString());
+		back.setContent(sb.toString());
+
+		return back;
 	}
 
 	/**
@@ -79,15 +136,17 @@ public class GetHtmlCsMix {
 		Document htmlPage = null;
 
 		try {
-			htmlPage = Jsoup.connect(chapterUrl).userAgent(CommonValue.USER_AGENT).timeout(CommonValue.TIME_OUT * 1000).get();
+			htmlPage = Jsoup.connect(chapterUrl).userAgent(CommonValue.USER_AGENT).timeout(CommonValue.TIME_OUT * 1000)
+					.get();
 		} catch (Exception e) {
 			return back;
 		}
 
 		Elements content = htmlPage.select(cssSelectContent);
 
-		if (content == null)
+		if (content == null) {
 			return back;
+		}
 		String contentStr = content.html().replaceAll("\\;?var", "#");
 		// Get chapterID & Time
 		String[] arr = contentStr.split("#");
@@ -113,8 +172,8 @@ public class GetHtmlCsMix {
 
 		for (int i = 0; i < imgs.size(); i++) {
 			lastPos = sb.indexOf("<img", startPos);
-			String strInsert = "<a target=\"_self\" class=\"chapter-img\" href=\"" + imgs.get(i).attr("src").toString()
-					+ "\">" + "Xem ảnh " + (i + 1) + " của chương.</a><br/>";
+			String strInsert = String.format(Messages.getGlobalString("log.viewImageOfChapter"),
+					imgs.get(i).attr("src").toString(), (i + 1));
 			if (lastPos > -1) {
 				sb.insert(lastPos, strInsert);
 			}
@@ -123,21 +182,23 @@ public class GetHtmlCsMix {
 		}
 
 		if (isEnableChapterSignal) {
-			if (htmlPage.select(cssSelecTitle).size() == 0)
+			if (htmlPage.select(cssSelecTitle).size() == 0) {
 				back.setTitle(CommonValue.getChapterNameWithSignal(id + 1, ""));
-			else
+			} else {
 				back.setTitle(CommonValue.getChapterNameWithSignal(id + 1,
 						htmlPage.select(cssSelecTitle).first().text().trim()));
-		} else if (!htmlPage.select(cssSelecTitle).isEmpty())
+			}
+		} else if (!htmlPage.select(cssSelecTitle).isEmpty()) {
 			back.setTitle(htmlPage.select(cssSelecTitle).first().text().trim());
-		else
+		} else {
 			back.setTitle("");
+		}
 
 		back.setContent(CommonValue.getIDandTitleString(id, back.getTitle()) + sb.toString());
 
 		if (imgs.size() > 0) {
 			back.setContent(CommonValue.getIDandTitleString(id, back.getTitle())
-					+ "<p style=\"font-size:8pt\"><i>*Chương có nội dung hình ảnh</t></p>" + sb.toString());
+					+ Messages.getGlobalString("log.chapterHasImage") + sb.toString());
 		}
 
 		return back;
@@ -187,89 +248,43 @@ public class GetHtmlCsMix {
 	}
 
 	/**
-	 * Use for get content on Forum site
+	 * Use for host truyencv.com only
 	 * 
-	 * @param isEnableChapterSign
-	 * @param cssRemoveContent
-	 * @param cssChapterContent
-	 * @param cssChapterTitle
-	 * 
-	 * @return {@link Chapter}
+	 * @param url
+	 * @param cssQuery
+	 *            - get button ShowChapter
+	 * @return
+	 * @throws IOException
 	 */
-	public static Chapter getChapterTitleAndContentOfForum(int id, String chapterUrl, String cssChapterTitle,
-			String cssChapterContent, String cssRemoveContent, Boolean isEnableChapterSign) {
-		Chapter back = new Chapter();
-
+	public static ArrayList<String> getListChaptersOnPageTruyenCV(String url, String cssQuery) throws IOException {
 		Document htmlPage = null;
 
+		ArrayList<String> listChapter = new ArrayList<>();
 		try {
-			htmlPage = Jsoup.connect(chapterUrl)
-					.userAgent(
-							"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
-					.timeout(CommonValue.TIME_OUT * 1000).get();
+			htmlPage = Jsoup.connect(url).userAgent(CommonValue.USER_AGENT).timeout(CommonValue.TIME_OUT * 1000).get();
 		} catch (Exception e) {
-			return back;
+			CommonExceptionHandle.HandleException(e, "Lấy thông tin truyện trên truyencv thất bại");
+			return listChapter;
 		}
+		String type = url.replaceAll("(http:\\/\\/truyencv.com)", "");
+		type = type.replaceAll("[\\-\\/]", " ").trim();
 
-		Elements content = htmlPage.select(cssChapterContent);
+		String media_id = htmlPage.select(cssQuery).first().attr("onclick");
+		media_id = media_id.split("[(,]")[1];
 
-		if (content == null)
-			return back;
+		String ajaxUrl = "http://truyencv.com/index.php";
+		String urlParameters = "showChapter=1&media_id=" + media_id + "&number=9999&page=1&type=" + type;
+		HashMap<String, String> requestHeaders = new HashMap<>();
+		
+		requestHeaders.put("Host", "truyencv.com");
+		requestHeaders.put("Origin", "http://truyencv.com");
+		
+		htmlPage = Jsoup.parse(getContentFromAjaxRequest(ajaxUrl, urlParameters, null));
 
-		StringBuilder sb = new StringBuilder();
-
-		// get list img
-		Elements imgs = content.select("img");
-		int imgsSize = imgs.size();
-		htmlPage.children().stream().close();
-
-		int startPos = 0, lastPos = -1;
-
-		if (imgsSize > 0) {
-			sb.append(content.html());
-			for (int i = 0; i < imgs.size(); i++) {
-				lastPos = sb.indexOf("<img", startPos);
-				String strInsert = "<a target=\"_self\" class=\"chapter-img\" href=\""
-						+ imgs.get(i).attr("src").toString() + "\">" + "Xem ảnh " + (i + 1) + " của chương.</a><br/>";
-				if (lastPos > -1) {
-					sb.insert(lastPos, strInsert);
-				}
-				startPos = lastPos + strInsert.length() + 10;
-			}
-			// cast content modifired to Node
-			htmlPage = Jsoup.parse(sb.toString());
-		}
-
-		// remove unwanted content
-		if (imgsSize > 0) {
-			htmlPage = GetHtmlCss.filterHtml(htmlPage, cssRemoveContent);
-			content = htmlPage.select("body").first().children();
-		} else
-			content = GetHtmlCss.filterHtml(content, cssRemoveContent);
-
-		sb = new StringBuilder();
-		StringBuilder sbTitle = new StringBuilder();
-		int spaceID = id * 250 + 5;// space for auto index
-		int i = 0;
-
-		if (imgs.size() > 0) {
-			sb.append("<p style=\"font-size:8pt\"><i>*Chương có nội dung hình ảnh</t></p>");
-		}
-
-		for (Iterator<Element> iterator = content.iterator(); iterator.hasNext();) {
-			Element element = iterator.next();
-			String title = CommonValue.getAnchorIDandTitle(spaceID,
-					"Page " + (id + 1) + "#" + ++i);
-			sbTitle.append(title);
-			sb.append(CommonValue.getIDandTitleString(spaceID, "Page " + (id + 1) + "#" + i));
-			sb.append(element.html());
-			spaceID++;
-		}
-
-		back.setTitle(sbTitle.toString());
-		back.setContent(sb.toString());
-
-		return back;
+		htmlPage.select("a").forEach((a) -> {
+			listChapter.add(a.attr("href").toString());
+		});
+		return listChapter;
 	}
 
 	public static Element getTotalPageOfForum(Document docHTML, String txtUrl, String cssDivListChapter,
@@ -279,7 +294,7 @@ public class GetHtmlCsMix {
 		String pageingPatternTmp = "";
 		Element listChapter = docHTML.createElement("div");
 
-		lblStatus.setText("Leeching total page on forum...");
+		lblStatus.setText(Messages.getGlobalString("lblStatus.leechingTotalPage"));
 
 		// handing totalPageCss
 		if (totalPageCss.contains(";")) {
@@ -297,11 +312,13 @@ public class GetHtmlCsMix {
 			try {
 				totalPageInt = Integer.parseInt(matcher.group(0).replaceAll("\\D", ""));
 
-				txtLog.append("Total Page: " + totalPageInt + "\r\n");
-				txtLog.append("Add link : " + txtUrl + "\r\n");
+				txtLog.append(String.format(Messages.getGlobalString("txtLog.totalPage"), totalPageInt));
 
-				if (pagingPattern.contains(";"))
+				txtLog.append(String.format(Messages.getGlobalString("txtLog.addLink"), txtUrl));
+
+				if (pagingPattern.contains(";")) {
 					pageingPatternTmp = pagingPattern.substring(0, pagingPattern.indexOf(";"));
+				}
 
 				// add link eachpage.
 				listChapter.appendChild(docHTML.createElement("a").attr("href", txtUrl));
@@ -313,14 +330,16 @@ public class GetHtmlCsMix {
 						if (pageingPatternTmp.contains("-")) {
 							urlTemp = UrlHandler.getPagePatternUrl(pagingPattern, txtUrl,
 									pageingPatternTmp.replaceFirst("\\{[\\w\\W]*\\}", String.valueOf(i)));
-						} else
+						} else {
 							urlTemp = UrlHandler.getPagePatternUrl(pagingPattern, txtUrl,
 									pageingPatternTmp.replaceFirst("\\{\\w*\\}", String.valueOf(i + 1)));
+						}
 					}
 					listChapter.appendChild(docHTML.createElement("a").attr("href", urlTemp));
 
-					lblStatus.setText("Add link : " + (urlTemp.length() > 30 ? urlTemp.substring(0, 30) : urlTemp));
-					txtLog.append("Add link : " + urlTemp + "\r\n");
+					lblStatus.setText(String.format(Messages.getGlobalString("txtLog.addLink"),
+							(urlTemp.length() > 30 ? urlTemp.substring(0, 30) : urlTemp)));
+					txtLog.append(String.format(Messages.getGlobalString("txtLog.addLink"), urlTemp));
 
 				}
 			} catch (NumberFormatException e) {

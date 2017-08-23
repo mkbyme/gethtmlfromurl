@@ -4,27 +4,6 @@
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
     <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>SLEEP_TIME</string>
-   </object>
-   <int>30</int>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>CONVERTER</string>
-   </object>
-   <string></string>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>EBOOKNAME</string>
-   </object>
-   <string></string>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
     <string>STATUS</string>
    </object>
    <string></string>
@@ -32,16 +11,16 @@
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
     <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>RECENT_FOLDER</string>
+    <string>SLEEP_TIME</string>
    </object>
-   <string>E:\Temp</string>
+   <int>30</int>
   </void>
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
     <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>ENCODING</string>
+    <string>LINE_HEIGHT</string>
    </object>
-   <string>GBK</string>
+   <int>16</int>
   </void>
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
@@ -56,34 +35,6 @@
     <string>EBOOKCREATOR</string>
    </object>
    <string>mkbyme</string>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>INFO</string>
-   </object>
-   <string>&lt;br/&gt;Created Tools:&lt;a href =&quot;https://sourceforge.net/projects/gethtmlfromurl/&quot;&gt; GetTextFromHtml-V1.3.2&lt;/a&gt;</string>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>LANGUAGE</string>
-   </object>
-   <string>vi</string>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>MAXCONNECTION</string>
-   </object>
-   <int>6</int>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>SOURCE</string>
-   </object>
-   <string></string>
   </void>
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
@@ -141,7 +92,7 @@ Nhấn Tải xuống.</string>
     <void method="add">
      <object class="models.PageConfig">
       <void property="cssFilter">
-       <string>[style];form;button;script;a[onclick];&quot;Trùng Khải Mạt Thế, Chất Thế&quot;;button;</string>
+       <string>[style];form;button;script;a[onclick];</string>
       </void>
       <void property="cssQueryGetChapterContent">
        <string>.chapter-content</string>
@@ -229,16 +180,19 @@ Nhấn Tải xuống</string>
     <void method="add">
      <object class="models.PageConfig">
       <void property="cssFilter">
-       <string>[style];form;button;script;.miencao;em;&quot;Tư Đồ Hình,Pháp giả&quot;;</string>
+       <string>[style];form;button;script;.miencao;em;.row;iframe;</string>
       </void>
       <void property="cssQueryGetChapterContent">
-       <string>.chapter</string>
+       <string>#js-truyencv-content</string>
       </void>
       <void property="cssQueryGetChapterTitle">
        <string>h2</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>#dsc &gt; a</string>
+       <string>a[href=&apos;#truyencv-detail-chap&apos;]</string>
+      </void>
+      <void property="isRevertChapterList">
+       <object idref="Boolean1"/>
       </void>
       <void property="overMaxSizePageCountState">
        <object idref="Enumeration$OverMaxSizePageCountState1"/>
@@ -2022,7 +1976,7 @@ Nhấn Tải Xuống</string>
        <string>div[id^=post_message_]</string>
       </void>
       <void property="cssQueryGetChapterTitle">
-       <string></string>
+       <string>title</string>
       </void>
       <void property="cssQueryGetListChapter">
        <string>span.first_last&gt;a;page=\d+</string>
@@ -4168,7 +4122,10 @@ Nhấn Tải Xuống</string>
        <string></string>
       </void>
       <void property="textGuide">
-       <string>1. Truy cập trang http://www.pan8.net
+       <string>CHÚ Ý: host này tốc độ chậm nên khi tải cần giảm 
+MAXCONNECTION &lt;=2
+
+1. Truy cập trang http://www.pan8.net
 2. Chọn một truyện
 3. Nhấn vào nút Danh sách chương(最新章节) Màu cam đầu tiên từ 
 trái sang, cạnh ảnh cover
@@ -4257,7 +4214,7 @@ Nhấn Tải Xuống</string>
        <string>m.55dushu.com</string>
       </void>
       <void property="pagingPattern">
-       <string>_{i}_1/;replace=\/?$&amp;with=</string>
+       <string>_{i}_1/;replace=\/$&amp;with=</string>
       </void>
       <void property="textGuide">
        <string>1. Truy cập trang http://m.55dushu.com/
@@ -4280,7 +4237,233 @@ Nhấn Tải Xuống</string>
       </void>
      </object>
     </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];form;button;script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>.detail_con_m62topxs &gt; p:nth-child(1)</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>.story_list_m62topxs;replace= &amp;with=</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
+      </void>
+      <void property="pageCode">
+       <string>www.mytxt.cc</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.mytxt.cc/
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.mytxt.cc/read/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.mytxt.cc/read/1545/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.mytxt.cc/read/1545/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];form;button;script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>#list &gt; dl</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
+      </void>
+      <void property="pageCode">
+       <string>www.1xiaoshuo.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.1xiaoshuo.com
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.1xiaoshuo.com/[TÊN_TRUYỆN]/
+Ví dụ:
+http://www.1xiaoshuo.com/wanjietianzun/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.1xiaoshuo.com/wanjietianzun/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>#list dd{start=9&amp;end=n}</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>www.biqudu.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.biqudu.com/
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.biqudu.com/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.biqudu.com/43_43821/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.biqudu.com/43_43821/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string></string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>#list &gt; dl</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="isRevertChapterList">
+       <object idref="Boolean1"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>www.heiyange.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>CHÚ Ý: host có thể bị rớt chương do chậm đặt MAXCONNECTION &lt;=4
+1. Truy cập trang http://www.heiyange.com
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.heiyange.com/book/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.heiyange.com/book/7700/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.heiyange.com/book/7700/</string>
+      </void>
+     </object>
+    </void>
    </object>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>MAXCONNECTION</string>
+   </object>
+   <int>1</int>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>ENCODING</string>
+   </object>
+   <string>UTF-8</string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>SOURCE</string>
+   </object>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>LANGUAGE</string>
+   </object>
+   <string>vi</string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>INFO</string>
+   </object>
+   <string>&lt;br/&gt;Created Tools:&lt;a href =&quot;https://sourceforge.net/projects/gethtmlfromurl/&quot;&gt; GetTextFromHtml-V1.3.2&lt;/a&gt;</string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>RECENT_FOLDER</string>
+   </object>
+   <string>E:\Temp</string>
   </void>
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
@@ -4288,6 +4471,20 @@ Nhấn Tải Xuống</string>
     <string>TIME_OUT</string>
    </object>
    <int>25</int>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>EBOOKNAME</string>
+   </object>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>CONVERTER</string>
+   </object>
+   <string></string>
   </void>
  </object>
 </java>

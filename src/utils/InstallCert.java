@@ -64,6 +64,42 @@ import javax.net.ssl.X509TrustManager;
  */
 public class InstallCert {
 
+	private static class SavingTrustManager implements X509TrustManager {
+
+		private final X509TrustManager tm;
+		private X509Certificate[] chain;
+
+		SavingTrustManager(X509TrustManager tm) {
+			this.tm = tm;
+		}
+
+		@Override
+		public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {
+			throw new UnsupportedOperationException();
+		}
+
+		@Override
+		public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {
+			this.chain = chain;
+			tm.checkServerTrusted(chain, authType);
+		}
+
+		@Override
+		public X509Certificate[] getAcceptedIssuers() {
+
+			/**
+			 * This change has been done due to the following resolution advised
+			 * for Java 1.7+
+			 * http://infposs.blogspot.kr/2013/06/installcert-and-java-7.html
+			 **/
+
+			return new X509Certificate[0];
+			// throw new UnsupportedOperationException();
+		}
+	}
+
+	private static final char[] HEXDIGITS = "0123456789abcdef".toCharArray();
+
 	public static void main(String[] args) throws Exception {
 		String host;
 		int port;
@@ -170,15 +206,14 @@ public class InstallCert {
 
 		// hide cert file.
 		File f = new File("jssecacerts");
-		if (!f.getAbsoluteFile().isHidden())
+		if (!f.getAbsoluteFile().isHidden()) {
 			Files.setAttribute(f.toPath(), "dos:hidden", Boolean.TRUE, LinkOption.NOFOLLOW_LINKS);
+		}
 
 		// System.out.println(cert);
 		// System.out.println("Added certificate to keystore 'jssecacerts'
 		// usingalias '" + alias + "'");
 	}
-
-	private static final char[] HEXDIGITS = "0123456789abcdef".toCharArray();
 
 	@SuppressWarnings("unused")
 	private static String toHexString(byte[] bytes) {
@@ -190,36 +225,5 @@ public class InstallCert {
 			sb.append(' ');
 		}
 		return sb.toString();
-	}
-
-	private static class SavingTrustManager implements X509TrustManager {
-
-		private final X509TrustManager tm;
-		private X509Certificate[] chain;
-
-		SavingTrustManager(X509TrustManager tm) {
-			this.tm = tm;
-		}
-
-		public X509Certificate[] getAcceptedIssuers() {
-
-			/**
-			 * This change has been done due to the following resolution advised
-			 * for Java 1.7+
-			 * http://infposs.blogspot.kr/2013/06/installcert-and-java-7.html
-			 **/
-
-			return new X509Certificate[0];
-			// throw new UnsupportedOperationException();
-		}
-
-		public void checkClientTrusted(X509Certificate[] chain, String authType) throws CertificateException {
-			throw new UnsupportedOperationException();
-		}
-
-		public void checkServerTrusted(X509Certificate[] chain, String authType) throws CertificateException {
-			this.chain = chain;
-			tm.checkServerTrusted(chain, authType);
-		}
 	}
 }

@@ -13,12 +13,19 @@ import main.JExceptionDialog;
  *
  */
 public class CommonExceptionHandle {
+	
+	/**
+	 * flag, check that has exception was show on.
+	 */
+	public static Boolean IsHasException = false;
 
-	public static void HandleException(Exception ex,String desciption) {
+	public static void HandleException(Exception ex, String desciption) {
+		
+		CommonExceptionHandle.IsHasException = true;
 		DateFormat df = DateFormat.getDateTimeInstance(DateFormat.SHORT, DateFormat.SHORT);
 		StringBuilder sb = new StringBuilder();
-		sb.append("OCCUR: "+desciption+"\n");
-		sb.append("TIME: " +df.format(new Date()) + "\n");
+		sb.append("OCCUR: " + desciption + "\n");
+		sb.append("TIME: " + df.format(new Date()) + "\n");
 		sb.append("CONTENT: " + ex + "\n");
 		sb.append("STACKTRACE:\n");
 		for (StackTraceElement line : ex.getStackTrace()) {

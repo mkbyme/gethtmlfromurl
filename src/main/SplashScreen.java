@@ -9,10 +9,10 @@ import java.awt.Toolkit;
 
 import javax.swing.ImageIcon;
 import javax.swing.JDialog;
-import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
+import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
 
 import com.jgoodies.forms.layout.ColumnSpec;
@@ -20,6 +20,7 @@ import com.jgoodies.forms.layout.FormLayout;
 import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
+import resource.text.Messages;
 import utils.CommonValue;
 
 public class SplashScreen extends JDialog {
@@ -28,14 +29,13 @@ public class SplashScreen extends JDialog {
 	 * Splash Screen
 	 */
 	private static final long serialVersionUID = 1L;
-	private JPanel contentPane;
-	JLabel lblStatus;
 
 	/**
 	 * Launch the application.
 	 */
 	public static void main(String[] args) {
 		EventQueue.invokeLater(new Runnable() {
+			@Override
 			public void run() {
 				try {
 					SplashScreen frame = new SplashScreen();
@@ -47,6 +47,10 @@ public class SplashScreen extends JDialog {
 		});
 	}
 
+	private JPanel contentPane;
+
+	JLabel lblStatus;
+
 	/**
 	 * Create the frame.
 	 */
@@ -54,7 +58,7 @@ public class SplashScreen extends JDialog {
 		setUndecorated(true);
 		setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 		setResizable(false);
-		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
+		setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 		setBounds(100, 100, 472, 146);
 		contentPane = new JPanel();
 		contentPane.setBackground(new Color(0, 102, 51));
@@ -77,26 +81,26 @@ public class SplashScreen extends JDialog {
 		lblTitle.setFont(new Font("Tahoma", Font.PLAIN, 20));
 		contentPane.add(lblTitle, "2, 1, 1, 4, fill, fill");
 
-		JLabel lblPhnMmTi = new JLabel("Phần Mềm Tải Truyện Chữ Đa Năng");
-		lblPhnMmTi.setIconTextGap(1);
-		lblPhnMmTi.setHorizontalAlignment(SwingConstants.LEFT);
-		lblPhnMmTi.setForeground(new Color(0, 255, 51));
-		lblPhnMmTi.setFont(new Font("Tahoma", Font.PLAIN, 20));
-		contentPane.add(lblPhnMmTi, "3, 2, 2, 1, default, bottom");
+		JLabel lblAppName = new JLabel(Messages.getString("SplashScreen.lblAppName.txt"));
+		lblAppName.setIconTextGap(1);
+		lblAppName.setHorizontalAlignment(SwingConstants.LEFT);
+		lblAppName.setForeground(new Color(0, 255, 51));
+		lblAppName.setFont(new Font("Tahoma", Font.PLAIN, 20));
+		contentPane.add(lblAppName, "3, 2, 2, 1, default, bottom");
 
-		JLabel lblGethtmlfromurl = new JLabel("GetHTMLFromURL");
+		JLabel lblGethtmlfromurl = new JLabel(Messages.getGlobalString("app.name"));
 		lblGethtmlfromurl.setIconTextGap(1);
 		lblGethtmlfromurl.setHorizontalAlignment(SwingConstants.LEFT);
 		lblGethtmlfromurl.setForeground(new Color(0, 255, 51));
 		lblGethtmlfromurl.setFont(new Font("Tahoma", Font.BOLD, 13));
 		contentPane.add(lblGethtmlfromurl, "3, 3, left, fill");
 
-		JLabel lblVersion_1 = new JLabel("Version " + CommonValue.appVersion);
+		JLabel lblVersion_1 = new JLabel(String.format(Messages.getGlobalString("app.version"), CommonValue.appVersion));
 		lblVersion_1.setFont(new Font("Tahoma", Font.ITALIC, 11));
 		lblVersion_1.setForeground(new Color(0, 255, 0));
 		contentPane.add(lblVersion_1, "4, 3, right, top");
 
-		lblStatus = new JLabel("Status");
+		lblStatus = new JLabel(String.format(Messages.getString("SplashScreen.lblStatus.text"), ""));
 		lblStatus.setForeground(new Color(0, 255, 51));
 		contentPane.add(lblStatus, "2, 5, 2, 1, fill, bottom");
 
@@ -106,14 +110,14 @@ public class SplashScreen extends JDialog {
 		contentPane.add(lblAuthor, "4, 5, right, top");
 		// set center start position
 		Dimension dimension = Toolkit.getDefaultToolkit().getScreenSize();
-		int startX = ((int) dimension.width / 2) - getWidth() / 2;
-		int startY = ((int) dimension.height / 2) - getHeight() / 2;
+		int startX = (dimension.width / 2) - getWidth() / 2;
+		int startY = (dimension.height / 2) - getHeight() / 2;
 		setLocation(startX, startY);
 		setAlwaysOnTop(false);
 	}
 
 	public void setStatus(String text) {
-		lblStatus.setText("Status: " + text);
+		lblStatus.setText(String.format(Messages.getString("SplashScreen.lblStatus.text"), text));
 	}
 
 }

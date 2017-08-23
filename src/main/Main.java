@@ -6,6 +6,7 @@ import java.io.IOException;
 import java.util.TimerTask;
 
 import mkgethtml.Config;
+import resource.text.Messages;
 import utils.CheckUpdate;
 import utils.CommonValue;
 
@@ -24,8 +25,9 @@ public class Main {
 		}
 
 		System.setProperty("file.encoding", "UTF-8");
-		if (args.length == 0)
+		if (args.length == 0) {
 			EventQueue.invokeLater(new Runnable() {
+				@Override
 				public void run() {
 					try {
 						// splash screen
@@ -42,7 +44,7 @@ public class Main {
 									pageConfigManager = new PageConfigManager();
 									setting = new Setting();
 
-									ss.setStatus("Kiểm tra cập nhật...");
+									ss.setStatus(Messages.getGlobalString("lblStatus.checkingUpdate"));
 									// check and not show frameUpdate
 									CheckUpdate c = window.checkUpdate(true);
 									Update frameUpdate = null;
@@ -50,30 +52,36 @@ public class Main {
 									if (!c.isAppUpdated || !c.isConfigUpdated) {
 										if (!c.isAppUpdated) {
 
-											ss.setStatus("Có phiên bản mới, version: "
-													+ c.jarName.replaceAll("[^\\.\\d]", ""));
+											ss.setStatus(String.format(Messages.getGlobalString("notify.hasNewVersion"),
+													c.jarName.replaceAll("[^\\.\\d]", "")));
 											Thread.sleep(1000);
 											ss.setVisible(false);
 
 											frameUpdate = new Update(
-													"Cập nhật phần mềm - Hiện tại: " + CommonValue.appVersion
-															+ ", Mới nhất: " + c.jarName.replaceAll("[^\\.\\d]", ""),
-													c.message, "Cập Nhật", "Bỏ Qua", c);
+													String.format(Messages.getGlobalString("notify.updateSoftware"),
+															CommonValue.appVersion,
+															c.jarName.replaceAll("[^\\.\\d]", "")),
+													c.message, Messages.getGlobalString("btn.update"),
+													Messages.getGlobalString("btn.skip"), c);
 
 										} else if (!c.isConfigUpdated) {
-											ss.setStatus(
-													"Có phiên thiết lập mới: " + c.message.substring(0, 20) + "...");
+											ss.setStatus(String.format(
+													Messages.getGlobalString("lblStatus.hasNewConfigUpdate"),
+													c.message.substring(0, 20)));
 											Thread.sleep(1000);
 											ss.setVisible(false);
 
-											frameUpdate = new Update("Cập nhật file dữ liệu[Cập nhật file mới]",
-													c.message, "Cập Nhật", "Bỏ Qua", c);
+											frameUpdate = new Update(
+													Messages.getGlobalString("notify.updateNweConfigFile"), c.message,
+													Messages.getGlobalString("btn.update"),
+													Messages.getGlobalString("btn.skip"), c);
+
 										}
 										frameUpdate.frmUpdate.setVisible(true);
 									} // else show UI frame
 									else {
 										Thread.sleep(100);
-										ss.setStatus("Tất cả đã được cập nhật!");
+										ss.setStatus(Messages.getGlobalString("lblStatus.allAreUpdate"));
 										ss.setVisible(false);
 										Thread.sleep(100);
 
@@ -91,7 +99,7 @@ public class Main {
 					}
 				}
 			});
-		else {
+		} else {
 			// turn off laucher
 			if (args[0].toLowerCase().equals("launcher")) {
 				if (args[1].toLowerCase().equals("off")) {

@@ -11,22 +11,6 @@ package mkgethtml;
  */
 public class Enumeration {
 
-	public enum OverMaxSizePageCountState {
-		MOVE_TO_FIRST(1), MOVE_TO_LAST(2), MOVE_TO_PAGE_WITHOUT_CHAPTER_LIST(3);
-
-		private int value;
-
-		OverMaxSizePageCountState(int value) {
-			this.value = value;
-		}
-
-		public int getInt() {
-			return value;
-
-		}
-
-	}
-
 	/**
 	 * @author nxcuo Enum get Config Key
 	 */
@@ -63,6 +47,22 @@ public class Enumeration {
 		DELETE_ON_EXIST,
 		/// app encoding
 		ENCODING
+
+	}
+
+	public enum OverMaxSizePageCountState {
+		MOVE_TO_FIRST(1), MOVE_TO_LAST(2), MOVE_TO_PAGE_WITHOUT_CHAPTER_LIST(3);
+
+		private int value;
+
+		OverMaxSizePageCountState(int value) {
+			this.value = value;
+		}
+
+		public int getInt() {
+			return value;
+
+		}
 
 	}
 }

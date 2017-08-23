@@ -10,23 +10,22 @@ import java.io.FileOutputStream;
 
 public class XMLParse {
 
-	
 	@SuppressWarnings("resource")
 	public static Object loadConfig(String filePath) throws FileNotFoundException {
 		Object o = null;
 
-		o = (Object) new XMLDecoder(new BufferedInputStream(new FileInputStream(filePath))).readObject();
+		o = new XMLDecoder(new BufferedInputStream(new FileInputStream(filePath))).readObject();
 
 		return o;
 	}
 
 	public static void saveConfig(String filePath, Object object) throws FileNotFoundException {
-		
-			XMLEncoder encoder;
-			encoder = new XMLEncoder(new BufferedOutputStream(new FileOutputStream(filePath)));
-			encoder.writeObject(object);
-			encoder.close();
-		
+
+		XMLEncoder encoder;
+		encoder = new XMLEncoder(new BufferedOutputStream(new FileOutputStream(filePath)));
+		encoder.writeObject(object);
+		encoder.close();
+
 	}
 
 }
