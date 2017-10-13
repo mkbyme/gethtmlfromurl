@@ -4,6 +4,76 @@
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
     <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>AUTHOR</string>
+   </object>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>TRUYENCVUSERID</string>
+   </object>
+   <string>USER=6ee5f5711dffa83711c8c1bf812b0025</string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>INFO</string>
+   </object>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>MAXCONNECTION</string>
+   </object>
+   <int>4</int>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>CONVERTER</string>
+   </object>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>EBOOKNAME</string>
+   </object>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>TIME_OUT</string>
+   </object>
+   <int>25</int>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>ENCODING</string>
+   </object>
+   <string>UTF-8</string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>SOURCE</string>
+   </object>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>LANGUAGE</string>
+   </object>
+   <string>en</string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
     <string>STATUS</string>
    </object>
    <string></string>
@@ -11,9 +81,16 @@
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
     <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>SLEEP_TIME</string>
+    <string>ISLOADIMAGE</string>
    </object>
-   <int>30</int>
+   <boolean>true</boolean>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>EBOOKCREATOR</string>
+   </object>
+   <string>mkbyme</string>
   </void>
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
@@ -25,16 +102,9 @@
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
     <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>AUTHOR</string>
+    <string>SLEEP_TIME</string>
    </object>
-   <string></string>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>EBOOKCREATOR</string>
-   </object>
-   <string>mkbyme</string>
+   <int>30</int>
   </void>
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
@@ -86,7 +156,6 @@ Nhấn Tải xuống.</string>
        <string>http://truyenfull.vn/dai-hoc-la-gi-inspired-by-a-true-story/</string>
       </void>
       <void id="Boolean0" property="isEnableChapterSign"/>
-      <void id="Boolean1" property="isChapterLinkAsolute"/>
      </object>
     </void>
     <void method="add">
@@ -192,7 +261,7 @@ Nhấn Tải xuống</string>
        <string>a[href=&apos;#truyencv-detail-chap&apos;]</string>
       </void>
       <void property="isRevertChapterList">
-       <object idref="Boolean1"/>
+       <boolean>true</boolean>
       </void>
       <void property="overMaxSizePageCountState">
        <object idref="Enumeration$OverMaxSizePageCountState1"/>
@@ -370,7 +439,7 @@ Nhấn Tải xuống.</string>
        <string>#table-cm</string>
       </void>
       <void property="isManualGet">
-       <object idref="Boolean1"/>
+       <boolean>true</boolean>
       </void>
       <void property="overMaxSizePageCountState">
        <object idref="Enumeration$OverMaxSizePageCountState1"/>
@@ -583,7 +652,7 @@ Nhấn Tải xuống.</string>
        <string>body</string>
       </void>
       <void property="isManualGet">
-       <object idref="Boolean1"/>
+       <boolean>true</boolean>
       </void>
       <void property="overMaxSizePageCountState">
        <object idref="Enumeration$OverMaxSizePageCountState1"/>
@@ -625,10 +694,10 @@ Và nhấn Tải Xuống.</string>
        <object idref="Boolean0"/>
       </void>
       <void property="isEnableChapterSign">
-       <object idref="Boolean1"/>
+       <boolean>true</boolean>
       </void>
       <void property="isManualGet">
-       <object idref="Boolean1"/>
+       <boolean>true</boolean>
       </void>
       <void property="overMaxSizePageCountState">
        <object idref="Enumeration$OverMaxSizePageCountState2"/>
@@ -682,7 +751,7 @@ III. Nhấn TẢI XUÔNG.</string>
        <string>div[itemprop]{start=0&amp;end=n}</string>
       </void>
       <void property="isEnableChapterSign">
-       <object idref="Boolean1"/>
+       <boolean>true</boolean>
       </void>
       <void property="overMaxSizePageCountState">
        <object idref="Enumeration$OverMaxSizePageCountState0"/>
@@ -769,7 +838,7 @@ Và nhấn Tải xuống.</string>
        <object idref="Boolean0"/>
       </void>
       <void property="isRevertChapterList">
-       <object idref="Boolean1"/>
+       <boolean>true</boolean>
       </void>
       <void property="overMaxSizePageCountState">
        <object idref="Enumeration$OverMaxSizePageCountState1"/>
@@ -905,7 +974,7 @@ Và nhấn Tải xuống.</string>
        <string>h1</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>div.centent{start=4&amp;end=n};replace=(index.html$)+&amp;with= </string>
+       <string>div.centent{start=0&amp;end=n};replace=(index.html$)+&amp;with= </string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
@@ -1188,46 +1257,6 @@ Và nhấn Tải xuống.</string>
       </void>
       <void property="urlPageTest">
        <string>http://www.wutuxs.com/html/5/5118/</string>
-      </void>
-     </object>
-    </void>
-    <void method="add">
-     <object class="models.PageConfig">
-      <void property="cssFilter">
-       <string>[style];form;button;script;</string>
-      </void>
-      <void property="cssQueryGetChapterContent">
-       <string>#htmlContent</string>
-      </void>
-      <void property="cssQueryGetChapterTitle">
-       <string>h1</string>
-      </void>
-      <void property="cssQueryGetListChapter">
-       <string>.mt10 &gt; div:nth-child(3) ul</string>
-      </void>
-      <void property="overMaxSizePageCountState">
-       <object idref="Enumeration$OverMaxSizePageCountState1"/>
-      </void>
-      <void property="pageCode">
-       <string>www.changyueba.com</string>
-      </void>
-      <void property="pagingPattern">
-       <string>page</string>
-      </void>
-      <void property="textGuide">
-       <string>1. Truy cập trang http://www.changyueba.com
-2. Chọn 1 truyện nhấn và mở đọc truyện
-3. Sao chép đường dẫn truyện ở thanh địa chỉ trình duyệt
-4. Dán vào URL trên phần mềm
-Sao chép đường dẫn có dạng
-http://www.changyueba.com/xs/[ID_TRUYỆN]
---------------------------
-ví dụ:
-http://www.changyueba.com/xs/0/602/
-Và nhấn Tải xuống.</string>
-      </void>
-      <void property="urlPageTest">
-       <string>http://www.changyueba.com/xs/0/602/</string>
       </void>
      </object>
     </void>
@@ -1616,7 +1645,7 @@ Và nhấn Tải xuống.</string>
        <object idref="Boolean0"/>
       </void>
       <void property="isEnableChapterSign">
-       <object idref="Boolean1"/>
+       <boolean>true</boolean>
       </void>
       <void property="overMaxSizePageCountState">
        <object idref="Enumeration$OverMaxSizePageCountState1"/>
@@ -1937,7 +1966,7 @@ Nhấn Tải Xuống</string>
        <string>span.first_last &gt; a;\d*\?</string>
       </void>
       <void property="isForumType">
-       <object idref="Boolean1"/>
+       <boolean>true</boolean>
       </void>
       <void property="overMaxSizePageCountState">
        <object idref="Enumeration$OverMaxSizePageCountState0"/>
@@ -1982,7 +2011,7 @@ Nhấn Tải Xuống</string>
        <string>span.first_last&gt;a;page=\d+</string>
       </void>
       <void property="isForumType">
-       <object idref="Boolean1"/>
+       <boolean>true</boolean>
       </void>
       <void property="overMaxSizePageCountState">
        <object idref="Enumeration$OverMaxSizePageCountState2"/>
@@ -2581,7 +2610,7 @@ Nhấn Tải Xuống</string>
        <string>div.PageNav &gt; nav &gt; a:nth-child(5);page-\d+</string>
       </void>
       <void property="isForumType">
-       <object idref="Boolean1"/>
+       <boolean>true</boolean>
       </void>
       <void property="overMaxSizePageCountState">
        <object idref="Enumeration$OverMaxSizePageCountState0"/>
@@ -2827,27 +2856,27 @@ Nhấn Tải Xuống</string>
        <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
-       <string>www.8dushu.com</string>
+       <string>www.88dushu.com</string>
       </void>
       <void property="pagingPattern">
        <string></string>
       </void>
       <void property="textGuide">
-       <string>1. Truy cập trang http://www.8dushu.com/
+       <string>1. Truy cập trang http://www.88dushu.com/
 2. Chọn một truyện
 3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
 4. Dán vào URL trên phần mềm
 
 Dạng URL:
-http://www.8dushu.com/xiaoshuo/[SỐ_THỂ_LOẠI]/[SỐ_ID_TRUYỆN]/
+http://www.88dushu.com/xiaoshuo/[SỐ_THỂ_LOẠI]/[SỐ_ID_TRUYỆN]/
 Ví dụ:
-http://www.8dushu.com/xiaoshuo/55/55170/
+http://www.88dushu.com/xiaoshuo/42/42653/
 là hợp lệ
 ----
 Nhấn Tải Xuống</string>
       </void>
       <void property="urlPageTest">
-       <string>http://www.8dushu.com/xiaoshuo/55/55170/</string>
+       <string>http://www.88dushu.com/xiaoshuo/42/42653/</string>
       </void>
      </object>
     </void>
@@ -3647,7 +3676,7 @@ Nhấn Tải Xuống</string>
        <string>span.first_last &gt; a ;page=\d+</string>
       </void>
       <void property="isForumType">
-       <object idref="Boolean1"/>
+       <boolean>true</boolean>
       </void>
       <void property="overMaxSizePageCountState">
        <object idref="Enumeration$OverMaxSizePageCountState1"/>
@@ -3688,22 +3717,24 @@ Nhấn Tải Xuống</string>
        <string>h1</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>#readerlists ul{start=n&amp;end=n};replace= &amp;with=</string>
+       <string>#readerlists ul{start=0&amp;end=n};replace= &amp;with=</string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+       <object idref="Enumeration$OverMaxSizePageCountState0"/>
       </void>
       <void property="pageCode">
        <string>www.miaobige.com</string>
       </void>
       <void property="pagingPattern">
-       <string></string>
+       <string>/{i}/</string>
       </void>
       <void property="textGuide">
-       <string>1. Truy cập trang http://www.miaobige.com/
+       <string>CHÚ Ý: với những truyện có phân trang thì xóa(;replace= &amp;with=) ở
+trong Div List Chapter đi để tải xuống.
+1. Truy cập trang http://www.miaobige.com/
 2. Chọn một truyện
 3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
 4. Dán vào URL trên phần mềm
@@ -3717,7 +3748,7 @@ là hợp lệ
 Nhấn Tải Xuống</string>
       </void>
       <void property="urlPageTest">
-       <string>http://www.miaobige.com/read/15292/</string>
+       <string>http://www.miaobige.com/read/16043/</string>
       </void>
      </object>
     </void>
@@ -4249,7 +4280,7 @@ Nhấn Tải Xuống</string>
        <string>h1</string>
       </void>
       <void property="cssQueryGetListChapter">
-       <string>.story_list_m62topxs;replace= &amp;with=</string>
+       <string>.story_list_m62topxs</string>
       </void>
       <void property="isChapterLinkAsolute">
        <object idref="Boolean0"/>
@@ -4390,10 +4421,10 @@ Nhấn Tải Xuống</string>
        <object idref="Boolean0"/>
       </void>
       <void property="isRevertChapterList">
-       <object idref="Boolean1"/>
+       <boolean>true</boolean>
       </void>
       <void property="overMaxSizePageCountState">
-       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
       </void>
       <void property="pageCode">
        <string>www.heiyange.com</string>
@@ -4421,42 +4452,1447 @@ Nhấn Tải Xuống</string>
       </void>
      </object>
     </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string></string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>#list dd{start=9&amp;end=n}</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
+      </void>
+      <void property="pageCode">
+       <string>www.biqudd.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string>?p=</string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.biqudd.com/
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.biqudd.com/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.biqudd.com/0_1/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.biqudd.com/0_1/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>#list &gt; dl</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
+      </void>
+      <void property="pageCode">
+       <string>www.qu.la</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.qu.la
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.qu.la/book/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.qu.la/book/24868/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.qu.la/book/24868/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string></string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#txtContent</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>#chapters-list</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
+      </void>
+      <void property="pageCode">
+       <string>www.gxwztv.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.gxwztv.com/
+2. Chọn một truyện
+3. Nhấn vào nút DANH SÁCH CHƯƠNG(MÀU ĐỎ thứ 1 từ trái sang)
+4. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+5. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.gxwztv.com/[SỐ_THỂ_LOẠI]/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.gxwztv.com/108/108601/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.gxwztv.com/108/108601/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>#list &gt; dl{start=12&amp;end=n}</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
+      </void>
+      <void property="pageCode">
+       <string>www.biquta.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string>?page=</string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.biquta.com/
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.biquta.com/[SỐ_THỂ_LOẠI]_[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.biquta.com/47_47420/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.biquta.com/47_47420/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string></string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>#list &gt; dl</string>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>www.ranwena.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.ranwena.com
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.ranwena.com/files/article/[SỐ_THỂ_LOẠI]/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.ranwena.com/files/article/79/79871/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.ranwena.com/files/article/79/79871/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string></string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>.listmain  dd{start=12&amp;end=n}</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>www.ksfdw.net</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.ksfdw.net/
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.ksfdw.net/book/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.ksfdw.net/book/32220/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.ksfdw.net/book/32220/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string></string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#book_text</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>#chapterlist li{start=0&amp;end=n}</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>www.yangguiweihuo.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.yangguiweihuo.com
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.yangguiweihuo.com/[SỐ_THỂ_LOẠI]/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.yangguiweihuo.com/0/12/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.yangguiweihuo.com/0/12/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];#txtright;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>#detaillist &gt; ul</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>www.xinguli.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.xinguli.com/
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.xinguli.com/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.xinguli.com/20388/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.xinguli.com/20388/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>.con_show_l;.clears;.con_show_r;.other_links;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>div[id~=content]</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>dl;replace= &amp;with</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>www.69kshu.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.69kshu.com/
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.69kshu.com/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.69kshu.com/13877/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.69kshu.com/13877/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>#list &gt; dl{start=9&amp;end=n}</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>www.yikanxiaoshuo.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.yikanxiaoshuo.com/
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.yikanxiaoshuo.com/yikan/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.yikanxiaoshuo.com/yikan/180871/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.yikanxiaoshuo.com/yikan/180871/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string></string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>.content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>ul.list-group</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
+      </void>
+      <void property="pageCode">
+       <string>www.wuqingshui.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.wuqingshui.com
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.8dushu.com/xiaoshuo/[SỐ_THỂ_LOẠI]/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+1. Truy cập trang http://www.8dushu.com/
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.wuqingshui.com/book/[SỐ_ID_TRUYỆN].html
+Ví dụ:
+http://www.wuqingshui.com/book/2444.html
+là hợp lệ
+----
+Nhấn Tải Xuống
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.wuqingshui.com/book/2444.html</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>script;#thumb;#guild;#shop;.content_ad;h1;#Commenddiv;#tips;#feit2;div[align];</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>body</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>dl &gt; dd{start=0&amp;end=n}</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>www.wfxs.org</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.wfxs.org/
+2. Chọn một truyện
+3. Nhấn nút DANH SÁCH CHƯƠNG(【點擊閱讀】- nút đầu tiên từ trái sang, cạnh ảnh COVER)
+4. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+5. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.wfxs.org/html/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.wfxs.org/html/1/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.wfxs.org/html/133719/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#form1 &gt; table:nth-child(6) &gt; tbody &gt; tr:nth-child(1) &gt; td &gt; div:nth-child(7)</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>#form1 &gt; div:nth-child(2) &gt; table:nth-child(12) &gt; tbody</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>www.zhsxs.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>CHÚ Ý: HOST chậm cần chuyển MAXCONNECTION trong Cài đặt &lt;= 2
+1. Truy cập trang http://www.zhsxs.com/
+2. Chọn một truyện
+3. Nhấn vào nút DANH SÁCH CHƯƠNG(单击阅读 ) nút đầu tiên từ trái sang, cạnh ảnh COVER
+4. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+5. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.zhsxs.com/zhschapter/40424/[SỐ_ID_TRUYỆN].html
+Ví dụ:
+http://www.zhsxs.com/zhschapter/40424.html
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.zhsxs.com/zhschapter/40424.html</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string></string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>#list &gt; dl{start=9&amp;end=n}</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>www.book9.net</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.book9.net/
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.book9.net/[SỐ_THỂ_LOẠI]_[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.book9.net/0_264/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.book9.net/0_264/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];form;button;script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>.w33{start=0&amp;end=n}</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>www.mianfeixiaoshuoyueduwang.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.mianfeixiaoshuoyueduwang.com/
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.mianfeixiaoshuoyueduwang.com/book/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.mianfeixiaoshuoyueduwang.com/book/1084/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.mianfeixiaoshuoyueduwang.com/book/1084/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];form;button;script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#htmlContent</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>div.book_list &gt; ul</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
+      </void>
+      <void property="pageCode">
+       <string>www.changyueba.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>CHÚ Ý: một số truyện trang này load từ nguồn khác bằng AJAX nên không tải được.
+1. Truy cập trang http://www.changyueba.com/
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.changyueba.com/[SỐ_THỂ_LOẠI]/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.changyueba.com/xs/39/39262/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.changyueba.com/xs/39/39262/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string></string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#htmlContent</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>div.book_list &gt; ul;replace= &amp;with=</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
+      </void>
+      <void property="pageCode">
+       <string>www.biquge1.org</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.biquge1.org
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.biquge1.org/xs/[SỐ_THỂ_LOẠI]/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.biquge1.org/xs/0/91/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.biquge1.org/xs/0/91/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string></string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#nr1</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>body &gt; div.cover &gt; ul</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>99yxlw.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string>_{i}/;replace=\/$&amp;with=</string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://99yxlw.com/
+2. Chọn một truyện
+3. Nhấn nút DANH SÁCH CHƯƠNG(查看目录) thứ hai từ trái sang, dưới ảnh COVER
+4. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+5. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://99yxlw.com/?wapbook-[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://99yxlw.com/?wapbook-2620/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://99yxlw.com/?wapbook-2620/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];form;button;script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>.dccss{start=0&amp;end=n}</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
+      </void>
+      <void property="pageCode">
+       <string>www.lwxiaoshuo.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.lwxiaoshuo.com
+2. Chọn một truyện
+3. Nhấn vào DANH SÁCH CHƯƠNG(开始阅读) MÀU ĐỎ thứ nhất từ trái sang, cạnh ảnh COVER
+4. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+5. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.lwxiaoshuo.com/[SỐ_THỂ_LOẠI]/[SỐ_ID_TRUYỆN]/index.html
+Ví dụ:
+http://www.lwxiaoshuo.com/3/3460/index.html
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.lwxiaoshuo.com/3/3460/index.html</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];form;button;script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#js-truyencv-content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h2</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string></string>
+      </void>
+      <void property="isRevertChapterList">
+       <boolean>true</boolean>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
+      </void>
+      <void property="pageCode">
+       <string>truyencvmanual.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string></string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://truyencvmanual.com</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];form;button;script;#adboxhide;div[style];</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>div.bookcontent</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1[style]</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>div.booklist</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
+      </void>
+      <void property="pageCode">
+       <string>tw.9pwx.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://tw.9pwx.com
+2. Chọn một truyện
+3. Nhấn vào DANH SÁCH CHƯƠNG (百煉成仙全文閱讀) nút thứ nhất từ trái sang, cạnh ảnh COVER
+4. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+5. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://tw.9pwx.com/list/2584/[SỐ_ID_TRUYỆN]/index.html
+Ví dụ:
+http://tw.9pwx.com/list/2584/index.html
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://tw.9pwx.com/list/2584/index.html</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];form;button;script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>#list &gt; dl</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
+      </void>
+      <void property="pageCode">
+       <string>www.biqugezw.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.biqugezw.com
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.biqugezw.com/[SỐ_THỂ_LOẠI]_[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.biqugezw.com/3_3749/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.biqugezw.com/3_3749/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];form;button;script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#chapter-content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h4</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>div.ln_chapters-vol_main</string>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
+      </void>
+      <void property="pageCode">
+       <string>ln.hako.re</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://ln.hako.re
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://ln.hako.re/truyen/[SỐ_ID_TRUYỆN][TÊN_TRUYỆN]
+Ví dụ:
+http://ln.hako.re/truyen/468-um-sorry-ive-been-reincarnated
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://ln.hako.re/truyen/468-um-sorry-ive-been-reincarnated</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>script;.show-page;center;hr;p[style];[style];</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>.thecontent</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>.title</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>.thecontent</string>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
+      </void>
+      <void property="pageCode">
+       <string>valvrareteam.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://valvrareteam.com
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://valvrareteam.com/[TÊN_TRUYỆN].html
+Ví dụ:
+http://valvrareteam.com/touhou-no-maou.html
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://valvrareteam.com/touhou-no-maou.html</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];form;button;script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>#list&gt;dl</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>www.biquzi.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.biquzi.com
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.biquzi.com/[SỐ_THỂ_LOẠI]_[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.biquzi.com/0_703/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.biquzi.com/0_703/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];form;button;script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content &gt; div.novel_content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>.novel_volume a{start=0&amp;end=n};replace=index.html&amp;with=</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>www.yipinxia.net</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.yipinxia.net
+2. Chọn một truyện
+3. Nhấn vào nút DANH SÁCH CHƯƠNG(点击阅读) nút màu XANH
+Đầu tiên từ trái sang, bên dưới ảnh cover
+4. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+5. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.yipinxia.net/files/article/html/[SỐ_THỂ_LOẠI]/[SỐ_ID_TRUYỆN]/index.html
+Ví dụ:
+http://www.yipinxia.net/files/article/html/1/1060/index.html
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.yipinxia.net/files/article/html/1/1060/index.html</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];form;button;script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>#list &gt; dl</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState1"/>
+      </void>
+      <void property="pageCode">
+       <string>www.biquge.cn</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.biquge.cn/
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.biquge.cn/book/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.biquge.cn/book/1077/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.biquge.cn/book/1077/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];form;button;script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>.dccss{start=0&amp;end=n};replace= &amp;with=</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>www.56shuku.net</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.56shuku.net/
+2. Chọn một truyện
+3. Nhấn nút Danh sách chương(开始阅读) MÀU ĐỎ thứ 1 từ trái sang, dưới ảnh Cover
+4. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+5. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.56shuku.net/files/article/html/[SỐ_THỂ_LOẠI]/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.56shuku.net/files/article/html/99/99437/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.56shuku.net/files/article/html/99/99437/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];form;button;script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>#list &gt; dl</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>www.biqugego.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.biqugego.com/
+2. Chọn một truyện
+3. Nhấn vào nút Danh sách chương(开始阅读) MÀU XANH, dưới ảnh cover
+4. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+5. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.biqugego.com/ml-[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.biqugego.com/ml-9952/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.biqugego.com/ml-9952/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];form;button;script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>#list &gt; dl;replace= &amp;with=</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>www.xbiquge.cc</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.xbiquge.cc
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.xbiquge.cc/book/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.xbiquge.cc/book/4772/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.xbiquge.cc/book/4772/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];form;button;script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#content</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>#box &gt; div &gt; dl</string>
+      </void>
+      <void property="isChapterLinkAsolute">
+       <object idref="Boolean0"/>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>www.123danmei.net</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang https://www.123danmei.net/
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+https://www.123danmei.net/read/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+https://www.123danmei.net/read/8314/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>https://www.123danmei.net/read/8314/</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.PageConfig">
+      <void property="cssFilter">
+       <string>[style];form;button;script;</string>
+      </void>
+      <void property="cssQueryGetChapterContent">
+       <string>#read</string>
+      </void>
+      <void property="cssQueryGetChapterTitle">
+       <string>.bookread h1</string>
+      </void>
+      <void property="cssQueryGetListChapter">
+       <string>.swbt{start=0&amp;end=n}</string>
+      </void>
+      <void property="overMaxSizePageCountState">
+       <object idref="Enumeration$OverMaxSizePageCountState2"/>
+      </void>
+      <void property="pageCode">
+       <string>www.jiashuwu.com</string>
+      </void>
+      <void property="pagingPattern">
+       <string></string>
+      </void>
+      <void property="textGuide">
+       <string>1. Truy cập trang http://www.jiashuwu.com/
+2. Chọn một truyện
+3. Sao chép đường dẫn ở thanh địa chỉ trình duyệt
+4. Dán vào URL trên phần mềm
+
+Dạng URL:
+http://www.jiashuwu.com/book/[SỐ_ID_TRUYỆN]/
+Ví dụ:
+http://www.jiashuwu.com/book/3041/
+là hợp lệ
+----
+Nhấn Tải Xuống</string>
+      </void>
+      <void property="urlPageTest">
+       <string>http://www.jiashuwu.com/book/3041/</string>
+      </void>
+     </object>
+    </void>
    </object>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>MAXCONNECTION</string>
-   </object>
-   <int>1</int>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>ENCODING</string>
-   </object>
-   <string>UTF-8</string>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>SOURCE</string>
-   </object>
-   <string></string>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>LANGUAGE</string>
-   </object>
-   <string>vi</string>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>INFO</string>
-   </object>
-   <string>&lt;br/&gt;Created Tools:&lt;a href =&quot;https://sourceforge.net/projects/gethtmlfromurl/&quot;&gt; GetTextFromHtml-V1.3.2&lt;/a&gt;</string>
   </void>
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
@@ -4464,27 +5900,6 @@ Nhấn Tải Xuống</string>
     <string>RECENT_FOLDER</string>
    </object>
    <string>E:\Temp</string>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>TIME_OUT</string>
-   </object>
-   <int>25</int>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>EBOOKNAME</string>
-   </object>
-   <string></string>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>CONVERTER</string>
-   </object>
-   <string></string>
   </void>
  </object>
 </java>

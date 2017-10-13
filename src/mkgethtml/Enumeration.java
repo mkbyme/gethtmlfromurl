@@ -46,7 +46,11 @@ public class Enumeration {
 		/// after update will delete this file
 		DELETE_ON_EXIST,
 		/// app encoding
-		ENCODING
+		ENCODING,
+		/// truyencv userid to unblock
+		TRUYENCVUSERID,
+		///browser loading image
+		ISLOADIMAGE,
 
 	}
 

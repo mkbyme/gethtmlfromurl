@@ -25,8 +25,10 @@ public class TManual extends TAuto implements Runnable {
 	}
 
 	public TManual(JButton btnCancel, JButton btnDownload, JButton btnResume, String txtUrl, String fileName,
-			JLabel lblStatus, JTextArea txtLog, JProgressBar progressBar, PageConfig pageConfig, String ebookInfo) {
-		super(btnCancel, btnDownload, btnResume, txtUrl, fileName, lblStatus, txtLog, progressBar, ebookInfo);
+			JLabel lblStatus, JTextArea txtLog, JProgressBar progressBar, PageConfig pageConfig, String ebookInfo,
+			Boolean isDivideFile) {
+		super(btnCancel, btnDownload, btnResume, txtUrl, fileName, lblStatus, txtLog, progressBar, ebookInfo,
+				isDivideFile);
 		type = 1;
 		p = pageConfig;
 
@@ -36,7 +38,7 @@ public class TManual extends TAuto implements Runnable {
 	int getListChapter() {
 		progressBar.setMaximum(100);
 		progressBar.setValue(0);
-		
+
 		// if config encoding already is UTF-8 then do nothing, else setup it
 		if (!Config.get(EnumConfigKey.ENCODING).equals("UTF-8")) {
 			Config.put(EnumConfigKey.ENCODING, "UTF-8");

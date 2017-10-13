@@ -8,6 +8,7 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
 
+import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLHandshakeException;
 
 import org.jsoup.Jsoup;
@@ -233,6 +234,7 @@ public class GetHtmlCss {
 				back.setContent(CommonValue.getIDandTitleString(id, back.getTitle())
 						+ Messages.getGlobalString("log.chapterHasImage") + content.html());
 			} else {
+				//System.out.println(content.html());
 				back.setContent(CommonValue.getIDandTitleString(id, back.getTitle()) + content.html());
 			}
 		} else {
@@ -262,7 +264,13 @@ public class GetHtmlCss {
 			conn.setRequestProperty("User-Agent", CommonValue.USER_AGENT);
 			// gen a random ip to passing
 			if (url.contains("truyencv")) {
+
 				conn.setRequestProperty("X-Forwarded-For", IpHandler.getNewIPAddress());
+				conn.setRequestProperty("Cookie", Config.get(EnumConfigKey.TRUYENCVUSERID).toString());
+			}
+			// gen a random ip to passing
+			if (url.contains("wikidich")) {
+				conn.setRequestProperty("Host", "wikidich.com");
 			}
 			conn.connect();
 			respondCode = conn.getResponseCode();
@@ -270,7 +278,22 @@ public class GetHtmlCss {
 			if (respondCode == 301) {
 				String redirect = conn.getHeaderField("Location");
 				conn.disconnect();
-				conn = (HttpURLConnection) new URL(redirect).openConnection();
+				if (redirect.startsWith("https://")) {
+					conn = (HttpsURLConnection) new URL(redirect).openConnection();
+				} else {
+					conn = (HttpURLConnection) new URL(redirect).openConnection();
+				}
+				// setup request
+				conn.setConnectTimeout(CommonValue.TIME_OUT * 1000);
+				conn.setRequestProperty("User-Agent", CommonValue.USER_AGENT);
+				// gen a random ip to passing
+				if (url.contains("truyencv")) {
+					conn.setRequestProperty("X-Forwarded-For", IpHandler.getNewIPAddress());
+				}
+				// gen a random ip to passing
+				if (url.contains("wikidich")) {
+					conn.setRequestProperty("Host", "wikidich.com");
+				}
 			}
 			is = conn.getInputStream();
 
@@ -289,10 +312,9 @@ public class GetHtmlCss {
 			if (conn != null) {
 				conn.disconnect();
 			}
-
 			return sb.toString();
 		} catch (Exception e) {
-
+			e.printStackTrace();
 		}
 		return back;
 	}

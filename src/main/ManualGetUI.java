@@ -434,7 +434,8 @@ public class ManualGetUI extends JFrame {
 				}
 
 				threadMannualGet = new TManual(btnCancel, btnDownload, btnResume, txtInput.getText(), path, lblStatus,
-						txtLog, progressBar, (PageConfig) comboBox.getSelectedItem(), cri != null ? cri.ebookInfo : "");
+						txtLog, progressBar, (PageConfig) comboBox.getSelectedItem(), cri != null ? cri.ebookInfo : "",
+						false);
 
 				threadMannualGet.start();
 			}

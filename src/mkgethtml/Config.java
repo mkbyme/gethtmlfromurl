@@ -6,6 +6,9 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.HashMap;
 
+import javax.swing.SwingUtilities;
+
+import javafx.application.Platform;
 import mkgethtml.Enumeration.EnumConfigKey;
 import models.PageConfig;
 import utils.CommonValue;
@@ -177,7 +180,45 @@ public class Config {
 	 * @param value
 	 */
 	public static void put(Enumeration.EnumConfigKey key, Object value) {
-		configData.put(key, value);
+		if (Platform.isFxApplicationThread()) {
+			SwingUtilities.invokeLater(new Runnable() {
+
+				@Override
+				public void run() {
+					configData.put(key, value);
+				}
+			});
+		} else {
+			configData.put(key, value);
+		}
+	}
+
+	/**
+	 * put value to HashMap Config
+	 * 
+	 * @param key
+	 * @param value
+	 * @param isSave
+	 *            - save after put value
+	 */
+	public static void put(Enumeration.EnumConfigKey key, Object value, Boolean isSave) {
+		if (Platform.isFxApplicationThread()) {
+			SwingUtilities.invokeLater(new Runnable() {
+
+				@Override
+				public void run() {
+					configData.put(key, value);
+					if (isSave) {
+						saveConfig();
+					}
+				}
+			});
+		} else {
+			configData.put(key, value);
+			if (isSave) {
+				saveConfig();
+			}
+		}
 	}
 
 	/**

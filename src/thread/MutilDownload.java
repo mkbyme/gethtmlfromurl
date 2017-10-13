@@ -30,8 +30,8 @@ public class MutilDownload implements Runnable {
 	Boolean isEnableChapterSign = false;
 	Boolean isForumType = false;
 	Thread t = null;
-	Path pHead, pContent, pIndex;
-	OutputStreamWriter oswHead = null, oswContent = null, oswIndex = null;
+	Path pHead, pContent, pIndex, pSingle;
+	OutputStreamWriter oswHead = null, oswContent = null, oswIndex = null, oswSingle = null;
 	TAuto tAuto;
 	/**
 	 * object hold thread
@@ -51,12 +51,18 @@ public class MutilDownload implements Runnable {
 		pContent = Paths.get(tAuto.storyTempFolder, "C" + threadID + fileName);
 		pIndex = Paths.get(tAuto.storyTempFolder, "INDEX" + threadID + ".txt");
 		try {
-			oswHead = new OutputStreamWriter(new FileOutputStream(pHead.toString(), true),
-					Charset.forName(tAuto.encoding));
-			oswContent = new OutputStreamWriter(new FileOutputStream(pContent.toString(), true),
-					Charset.forName(tAuto.encoding));
+			// not divide file
+			if (!tAuto.isDivideFile) {
+				oswHead = new OutputStreamWriter(new FileOutputStream(pHead.toString(), true),
+						Charset.forName(tAuto.encoding));
+				oswContent = new OutputStreamWriter(new FileOutputStream(pContent.toString(), true),
+						Charset.forName(tAuto.encoding));
 
-			oswIndex = new OutputStreamWriter(new FileOutputStream(pIndex.toFile(), false));
+				oswIndex = new OutputStreamWriter(new FileOutputStream(pIndex.toFile(), false));
+			} else {
+				// folder path divide single file
+				pSingle = Paths.get(tAuto.folderMutilFilePath);
+			}
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
@@ -101,12 +107,11 @@ public class MutilDownload implements Runnable {
 				if (sPageCode.equals("truyencv.com")) {
 					c = GetHtmlCss.getChapterTitleAndContent(i, tAuto.listChapter.get(i), cssChapterTitle,
 							cssChapterContent, cssRemoveContent, isEnableChapterSign);
-					//if need to do input capcha
-					if(c.getIsHasCapchaBlock())
-					{
-						//if before that is done and got RECAPTCHA then set flags to false and call
-						if(tAuto.isDoneCapcha)
-						{
+					// if need to do input capcha
+					if (c.getIsHasCapchaBlock()) {
+						// if before that is done and got RECAPTCHA then set
+						// flags to false and call
+						if (tAuto.isDoneCapcha) {
 							tAuto.isDoneCapcha = false;
 							tAuto.isShowDoCapchaDiaglog = false;
 						}
@@ -122,20 +127,41 @@ public class MutilDownload implements Runnable {
 					c = GetHtmlCss.getChapterTitleAndContent(i, tAuto.listChapter.get(i), cssChapterTitle,
 							cssChapterContent, cssRemoveContent, isEnableChapterSign);
 				}
-				if (!c.getTitle().isEmpty()) {
-					if (isForumType) {
-						oswHead.write(c.getTitle());
-					} else {
-						oswHead.write(CommonValue.getAnchorIDandTitle(i, c.getTitle()));
+
+				if (!tAuto.isDivideFile) {
+					if (!c.getTitle().isEmpty()) {
+						if (isForumType) {
+							oswHead.write(c.getTitle());
+						} else {
+							oswHead.write(CommonValue.getAnchorIDandTitle(i, c.getTitle()));
+						}
 					}
+					oswContent.write(c.getContent());
+					oswIndex = new OutputStreamWriter(new FileOutputStream(pIndex.toFile(), false));
+					oswIndex.write(String.valueOf(i));
+					oswIndex.close();
+				} else {
+					// write single file
+					Path saveSingle = Paths.get(tAuto.folderMutilFilePath,
+							tAuto.fileNameWithoutExtension + "-" + String.valueOf(i + 1) + tAuto.extension);
+					if (tAuto.extension == ".txt") {
+						c.setContent(tAuto.removeHtmlString(c.getContent()));
+					}
+					oswSingle = new OutputStreamWriter(new FileOutputStream(saveSingle.toFile()),
+							Charset.forName(tAuto.encoding));
+
+					// text
+					if (tAuto.extension == ".txt") {
+						oswSingle.write(c.getContent());
+					} else {
+						// html
+						oswSingle.write(CommonValue.getHtmlOpenString(c.getTitle() + " - " + tAuto.storyTitle));
+						oswSingle.write(c.getContent());
+						oswSingle.write(CommonValue.getHtmlCloseString());
+					}
+					oswSingle.write(c.getContent());
+					oswSingle.close();
 				}
-
-				oswContent.write(c.getContent());
-
-				oswIndex = new OutputStreamWriter(new FileOutputStream(pIndex.toFile(), false));
-				oswIndex.write(String.valueOf(i));
-				oswIndex.close();
-
 				tAuto.updateUICount(c.getTitle(), threadID, i);
 				Thread.sleep(CommonValue.SLEEP_TIME);
 
@@ -162,6 +188,13 @@ public class MutilDownload implements Runnable {
 			} catch (IOException e1) {
 				e1.printStackTrace();
 			}
+			try {
+				if (oswSingle != null) {
+					oswSingle.close();
+				}
+			} catch (IOException e1) {
+				e1.printStackTrace();
+			}
 			e.printStackTrace();
 			tAuto.log.append(e.getMessage());
 			tAuto.log.setCaretPosition(tAuto.log.getDocument().getLength());
@@ -183,6 +216,13 @@ public class MutilDownload implements Runnable {
 			try {
 				if (oswIndex != null) {
 					oswIndex.close();
+				}
+			} catch (IOException e1) {
+				e1.printStackTrace();
+			}
+			try {
+				if (oswSingle != null) {
+					oswSingle.close();
 				}
 			} catch (IOException e1) {
 				e1.printStackTrace();

@@ -205,8 +205,11 @@ public class GetHtmlCsMix {
 
 	}
 
+	/*
+	 * get content ajax
+	 */
 	public static String getContentFromAjaxRequest(String url, String urlParameters,
-			HashMap<String, String> requestHeaders) throws IOException {
+			HashMap<String, String> requestHeaders, String method) throws IOException {
 
 		byte[] postData = urlParameters.getBytes(StandardCharsets.UTF_8);
 
@@ -214,7 +217,7 @@ public class GetHtmlCsMix {
 		HttpURLConnection conn = (HttpURLConnection) u.openConnection();
 		conn.setDoOutput(true);
 		conn.setInstanceFollowRedirects(false);
-		conn.setRequestMethod("POST");
+		conn.setRequestMethod(method);
 		conn.setRequestProperty("User-Agent", CommonValue.USER_AGENT);
 
 		if (requestHeaders != null) {
@@ -275,11 +278,11 @@ public class GetHtmlCsMix {
 		String ajaxUrl = "http://truyencv.com/index.php";
 		String urlParameters = "showChapter=1&media_id=" + media_id + "&number=9999&page=1&type=" + type;
 		HashMap<String, String> requestHeaders = new HashMap<>();
-		
+
 		requestHeaders.put("Host", "truyencv.com");
 		requestHeaders.put("Origin", "http://truyencv.com");
-		
-		htmlPage = Jsoup.parse(getContentFromAjaxRequest(ajaxUrl, urlParameters, null));
+
+		htmlPage = Jsoup.parse(getContentFromAjaxRequest(ajaxUrl, urlParameters, null, "POST"));
 
 		htmlPage.select("a").forEach((a) -> {
 			listChapter.add(a.attr("href").toString());
@@ -287,6 +290,9 @@ public class GetHtmlCsMix {
 		return listChapter;
 	}
 
+	/*
+	 * get content form forum type
+	 */
 	public static Element getTotalPageOfForum(Document docHTML, String txtUrl, String cssDivListChapter,
 			String pagingPattern, JLabel lblStatus, JTextArea txtLog) throws IOException {
 		String totalPageRegex = "";
@@ -350,4 +356,72 @@ public class GetHtmlCsMix {
 		return listChapter;
 
 	}
+
+	/**
+	 * Use for host wikidich.com only
+	 * 
+	 * @param url
+	 * @param cssQuery
+	 *            - listchapter
+	 * @return
+	 * @throws IOException
+	 */
+	public static ArrayList<String> getListChaptersOnPageWikiDich(String url, String cssQuery) throws IOException {
+		Document htmlPage = null;
+
+		ArrayList<String> listChapter = new ArrayList<>();
+		try {
+			try {
+				htmlPage = Jsoup.connect(url).userAgent(CommonValue.USER_AGENT).timeout(CommonValue.TIME_OUT * 1000)
+						.get();
+			} catch (Exception e) {
+				CommonExceptionHandle.HandleException(e, "Lấy thông tin truyện trên wikidich thất bại");
+				return listChapter;
+			}
+			String bookId = htmlPage.getElementById("bookId").val();
+			Elements paging = htmlPage.select("[data-start]").size() > 1 ? htmlPage.select("[data-start]") : null;
+
+			String ajaxUrl = "http://wikidich.com/book/index";
+			String templateParas = "?bookId=%s&start=%d&size=%d";
+
+			if (paging != null) {
+				for (Element el : paging) {
+					int start = Integer.parseInt(el.attr("data-start"));
+					int size = Integer.parseInt(el.attr("data-size"));
+					String tempUrl = ajaxUrl + String.format(templateParas, bookId, start, size);
+					htmlPage = Jsoup.parse(GetHtmlCss.getHtmlStringFromURLbyCharset(tempUrl));
+					htmlPage.select("a.truncate").forEach((a) -> {
+						String link = a.attr("href").toString();
+						if (link.length() < 5) {
+							if (a.hasAttr("data-href")) {
+								link = a.attr("data-href").toString();
+							}
+						}
+						listChapter.add(link);
+					});
+					htmlPage.children().stream().close();
+				}
+			} else {
+				// not paging
+				String tempUrl = ajaxUrl + String.format(templateParas, bookId, 0, 501);
+				htmlPage = Jsoup.parse(GetHtmlCss.getHtmlStringFromURLbyCharset(tempUrl));
+				htmlPage.select("a.truncate").forEach((a) -> {
+					String link = a.attr("href").toString();
+					if (link.length() < 5) {
+						if (a.hasAttr("data-href")) {
+							link = a.attr("data-href").toString();
+						}
+					}
+					listChapter.add(link);
+				});
+				htmlPage.children().stream().close();
+			}
+
+		} catch (Exception e1) {
+			CommonExceptionHandle.HandleException(e1, "Lấy thông tin truyện trên wikidich thất bại");
+			e1.printStackTrace();
+		}
+		return listChapter;
+	}
+
 }

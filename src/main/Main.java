@@ -5,6 +5,8 @@ import java.io.File;
 import java.io.IOException;
 import java.util.TimerTask;
 
+import javafx.application.Platform;
+import mkbrowser.MKBrowser;
 import mkgethtml.Config;
 import resource.text.Messages;
 import utils.CheckUpdate;
@@ -14,10 +16,13 @@ public class Main {
 	public static UI window;
 	public static PageConfigManager pageConfigManager;
 	public static Setting setting;
+	public static MKBrowser browser;
 
 	public static void main(String args[]) throws Exception {
 
 		Config.initConfig();
+		
+		Platform.setImplicitExit(false);
 		// change cert
 		File f = new File("jssecacerts");
 		if (f.exists()) {
@@ -104,11 +109,10 @@ public class Main {
 			if (args[0].toLowerCase().equals("launcher")) {
 				if (args[1].toLowerCase().equals("off")) {
 					window = new UI();
-
 					pageConfigManager = new PageConfigManager();
 					setting = new Setting();
-
 					window.jfrmUiGetHtml.setVisible(true);
+
 				}
 			}
 		}

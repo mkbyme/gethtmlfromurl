@@ -2,11 +2,14 @@ package thread;
 
 import java.io.BufferedReader;
 import java.io.BufferedWriter;
+import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileNotFoundException;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStreamReader;
 import java.io.OutputStreamWriter;
+import java.io.UnsupportedEncodingException;
 import java.net.URI;
 import java.net.URISyntaxException;
 import java.net.URL;
@@ -30,6 +33,7 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 
 import main.DownloadRange;
+import main.Main;
 import mkgethtml.Config;
 import mkgethtml.Enumeration.EnumConfigKey;
 import mkgethtml.GetHtmlCsMix;
@@ -74,6 +78,10 @@ public class TAuto implements Runnable {
 	String encoding = "UTF-8";
 	Boolean isShowDoCapchaDiaglog = false;
 	Boolean isDoneCapcha = false;
+	Boolean isDivideFile = false;
+	String extension = "html";
+	String folderMutilFilePath = "";
+	String fileNameWithoutExtension="";
 
 	ArrayList<MutilDownload> mutilThread;
 
@@ -81,7 +89,7 @@ public class TAuto implements Runnable {
 	}
 
 	public TAuto(JButton btnCancel, JButton btnDownload, JButton btnResume, String txtUrl, String fileName,
-			JLabel lblStatus, JTextArea txtLog, JProgressBar progressBar, String ebookInfo) {
+			JLabel lblStatus, JTextArea txtLog, JProgressBar progressBar, String ebookInfo, Boolean isDivideFile) {
 
 		this.txtUrl = txtUrl;
 		this.ebookInfo = ebookInfo;
@@ -94,11 +102,16 @@ public class TAuto implements Runnable {
 		this.btnResume = btnResume;
 		this.isShowDoCapchaDiaglog = false;
 		this.isDoneCapcha = false;
+		this.isDivideFile = isDivideFile;
 		try {
 			tempFileName = Paths.get(fileName).toFile().getName();
-			if (!tempFileName.contains(".html")) {
-				tempFileName += ".html";
+			// save extension
+			if (tempFileName.contains(".txt")) {
+				extension = ".txt";
+			} else if (tempFileName.contains(".html")) {
+				extension = ".html";
 			}
+
 		} catch (Exception e1) {
 			txtLog.append(String.format(Messages.getGlobalString("error.fileNameInvalid"), e1.getMessage()));
 		}
@@ -118,6 +131,15 @@ public class TAuto implements Runnable {
 
 				if (Config.isSupport(u.getHost()) == 1) {
 					this.p = Config.getByPageCode(u.getHost());
+				}
+				if (isDivideFile) {
+					fileNameWithoutExtension = tempFileName.replaceAll(".txt", "").replaceAll(".html", "");
+					folderMutilFilePath = Paths.get(fileName).toFile().getParent() + "\\" + fileNameWithoutExtension + "_GHFU_"
+							+ String.valueOf(new Date().getTime());
+					File f = new File(folderMutilFilePath);
+					if (!f.exists()) {
+						f.mkdir();
+					}
 				}
 			} catch (IOException e) {
 				log.append(String.format(Messages.getGlobalString("error.errorMessage"), e.getMessage()));
@@ -157,72 +179,13 @@ public class TAuto implements Runnable {
 					log.setCaretPosition(log.getDocument().getLength());
 
 					progressBar.setValue(100);
-					// ghi file
-					BufferedWriter writter;
-
-					writter = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(fileName), encoding));
-
-					// if not html -> allow write table of content.
-					if (!fileName.contains(".txt")) {
-						writter.write(CommonValue.getHtmlOpenString(storyTitle));
-						if (ebookInfo != null && !ebookInfo.isEmpty()) {
-							writter.write(
-									CommonValue.getAnchorIDandTitle(-1, Messages.getGlobalString("text.ebookInfo")));
-						}
+					// not divide to mutilfile then
+					if (!isDivideFile) {
+						isError = writeConcatenateFile(isError);
+					} else {
+						// remove checked;
+						Main.window.chckbxOneFilePer.setSelected(false);
 					}
-					// concate file.
-					Path dir = Paths.get(storyTempFolder);
-					Boolean firstTime = true;
-					BufferedReader br = null;
-					try {
-						DirectoryStream<Path> stream = Files.newDirectoryStream(dir, "*.{html}");
-
-						for (Path entry : stream) {
-
-							if (firstTime) {
-								if (entry.toFile().getName().startsWith("C") && !fileName.contains(".txt")) {
-									writter.write("<a name=\"start\"></a>");
-									if (ebookInfo != null && !ebookInfo.isEmpty()) {
-										writter.write(ebookInfo);
-									}
-									firstTime = false;
-								}
-							}
-							br = new BufferedReader(
-									new InputStreamReader(new FileInputStream(entry.toFile()), encoding));
-							String line = "";
-							if (!fileName.contains(".txt")) {
-								while ((line = br.readLine()) != null) {
-									writter.write(line + lineBreak);
-								}
-							} else {
-								while ((line = br.readLine()) != null) {
-									// line break
-									line = line.replaceAll("<\\/?(?:h|br|p)[^>]*>", lineBreak);
-									// remove tag
-									line = line.replaceAll("<[^>]*>", "");
-									line = line.replace("&nbsp;", "");
-
-									writter.write(line);
-								}
-							}
-							br.close();
-						}
-					} catch (IOException x) {
-						CommonExceptionHandle.HandleException(x, Messages.getGlobalString("error.hasErrorWhenWrite"));
-						System.err.println(x);
-						x.printStackTrace();
-						isError = true;
-					} finally {
-						if (br != null) {
-							br.close();
-						}
-					}
-					if (!fileName.contains(".txt")) {
-						writter.write(CommonValue.getHtmlCloseString());
-					}
-					writter.close();
-
 					lblStatus.setText(Messages.getGlobalString("lblStatus.stop"));
 					// reenable button
 					btnCancel.setEnabled(false);
@@ -256,6 +219,92 @@ public class TAuto implements Runnable {
 				}
 			}
 		}
+	}
+
+	/**
+	 * write content file
+	 * 
+	 * @param isError
+	 * @return
+	 * @throws UnsupportedEncodingException
+	 * @throws FileNotFoundException
+	 * @throws IOException
+	 */
+	public Boolean writeConcatenateFile(Boolean isError)
+			throws UnsupportedEncodingException, FileNotFoundException, IOException {
+		BufferedWriter writter;
+		writter = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(fileName), encoding));
+
+		// if not html -> allow write table of content.
+		if (!fileName.contains(".txt")) {
+			writter.write(CommonValue.getHtmlOpenString(storyTitle));
+			if (ebookInfo != null && !ebookInfo.isEmpty()) {
+				writter.write(CommonValue.getAnchorIDandTitle(-1, Messages.getGlobalString("text.ebookInfo")));
+			}
+		}
+		// concate file.
+		Path dir = Paths.get(storyTempFolder);
+		Boolean firstTime = true;
+		BufferedReader br = null;
+		try {
+			DirectoryStream<Path> stream = Files.newDirectoryStream(dir, "*.{html}");
+
+			for (Path entry : stream) {
+
+				if (firstTime) {
+					if (entry.toFile().getName().startsWith("C") && !fileName.contains(".txt")) {
+						writter.write("<a name=\"start\"></a>");
+						if (ebookInfo != null && !ebookInfo.isEmpty()) {
+							writter.write(ebookInfo);
+						}
+						firstTime = false;
+					}
+				}
+				br = new BufferedReader(new InputStreamReader(new FileInputStream(entry.toFile()), encoding));
+				String line = "";
+				if (!fileName.contains(".txt")) {
+					while ((line = br.readLine()) != null) {
+						writter.write(line + lineBreak);
+					}
+				} else {
+					while ((line = br.readLine()) != null) {
+						line = removeHtmlString(line);
+
+						writter.write(line);
+					}
+				}
+				br.close();
+			}
+		} catch (IOException x) {
+			CommonExceptionHandle.HandleException(x, Messages.getGlobalString("error.hasErrorWhenWrite"));
+			System.err.println(x);
+			x.printStackTrace();
+			isError = true;
+		} finally {
+			if (br != null) {
+				br.close();
+			}
+		}
+		if (!fileName.contains(".txt")) {
+			writter.write(CommonValue.getHtmlCloseString());
+		}
+		writter.close();
+		return isError;
+	}
+
+	/**
+	 * remove html string from content
+	 * 
+	 * @param line
+	 * @return
+	 */
+	public String removeHtmlString(String line) {
+		// line break
+		line = line.replaceAll("<\\/?(?:h|br|p)[^>]*>", lineBreak);
+		// remove tag
+		line = line.replaceAll("<[^>]*>", "");
+		line = line.replace("&nbsp;", "");
+		return line;
 	}
 
 	void deleteOldFiles() {
@@ -428,12 +477,17 @@ public class TAuto implements Runnable {
 		Element listTagAUrl = null;
 		int totalPageCount = 0;
 		Boolean isAjax = false;
+		String hostPattern = UrlHandler.getHostFromPattern(p.getCssQueryGetListChapter(), txtUrl);
+		String pageingPattern = "";
+		Boolean isAsoluted = p.getIsChapterLinkAsolute();
+
 		// if config encoding already is UTF-8 then do nothing, else setup it
 		if (!Config.get(EnumConfigKey.ENCODING).equals("UTF-8")) {
 			Config.put(EnumConfigKey.ENCODING, "UTF-8");
 		}
 
 		try {
+			URL u = new URL(txtUrl);
 			lblStatus.setText(Messages.getGlobalString("lblStatus.checkConnection"));
 			// log for Range Download
 			if (DownloadRange.visiable) {
@@ -441,12 +495,9 @@ public class TAuto implements Runnable {
 			}
 			log.append(String.format(Messages.getGlobalString("txtLog.starting")));
 			log.setCaretPosition(log.getDocument().getLength());
-
-			// truyencv.com
-			if (p.getPageCode().equalsIgnoreCase("truyencv.com")) {
-				listChapter.addAll(GetHtmlCsMix.getListChaptersOnPageTruyenCV(txtUrl, p.getCssQueryGetListChapter()));
-				isAjax = true;
-			}
+			// is host need using ajax
+			isAjax = processAjaxSiteList(isAjax, hostPattern, isAsoluted, u);
+			// wikidich
 			if (!isAjax) {
 				ArrayList<String> arr = new ArrayList<>();
 				String cssQueryGetListChapter = p.getCssQueryGetListChapter()
@@ -456,16 +507,9 @@ public class TAuto implements Runnable {
 					cssQueryGetListChapter = cssQueryGetListChapter.substring(0, cssQueryGetListChapter.indexOf("{"));
 				}
 
-				String hostPattern = UrlHandler.getHostFromPattern(p.getCssQueryGetListChapter(), txtUrl);
-				String pageingPattern = "";
-				Boolean isAsoluted = p.getIsChapterLinkAsolute();
-				URL u = new URL(txtUrl);
-
 				// get Charset AutoMatic
-				docHTML = Jsoup.connect(txtUrl)
-						.userAgent(
-								"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
-						.timeout(30 * 1000).get();
+				docHTML = Jsoup.connect(txtUrl).userAgent(CommonValue.USER_AGENT).timeout(CommonValue.TIME_OUT * 1000)
+						.get();
 				// update ENCONDING
 				if (!docHTML.charset().name().equals(Config.get(EnumConfigKey.ENCODING))) {
 					Config.put(EnumConfigKey.ENCODING, docHTML.charset().name());
@@ -484,16 +528,9 @@ public class TAuto implements Runnable {
 
 					if (i == 0) {
 						urlTemp = txtUrl;
-						// txtUrl = UrlHandler.normalizeHost(txtUrl);
 					} else if (p.getPagingPattern().contains("{")) {
 
-						if (pageingPattern.contains("-")) {
-							urlTemp = UrlHandler.getPagePatternUrl(p.getPagingPattern(), txtUrl,
-									pageingPattern.replaceFirst("\\{[\\w\\W]*\\}", String.valueOf(i)));
-						} else {
-							urlTemp = UrlHandler.getPagePatternUrl(p.getPagingPattern(), txtUrl,
-									pageingPattern.replaceFirst("\\{\\w*\\}", String.valueOf(i + 1)));
-						}
+						urlTemp = processPagingPattern(pageingPattern, i);
 					}
 					// get doc by ENCODING
 					docHTML = Jsoup.parse(mkgethtml.GetHtmlCss.getHtmlStringFromURLbyCharset(urlTemp), encoding);
@@ -524,23 +561,7 @@ public class TAuto implements Runnable {
 					}
 					// re-link, if found listTagAUrl then check
 					if (listTagAUrl != null) {
-						if (!isAsoluted) {
-							String cssListChapterTemp = p.getCssQueryGetListChapter();
-							listTagAUrl.select("a").iterator().forEachRemaining((link) -> {
-								String newLink = "";
-								if (cssListChapterTemp.contains(";")) {
-									newLink = UrlHandler.normalizeHostAndPath(hostPattern, link.attr("href"));
-								} else {
-									newLink = UrlHandler.normalizeHostAndPath(u.getHost(), link.attr("href"));
-								}
-								link.attr("href", newLink);
-								// System.out.println(newLink);
-							});
-						} else {
-							listTagAUrl.select("a").iterator().forEachRemaining((link) -> {
-								link.attr("href", UrlHandler.normalizeHost(link.attr("href")));
-							});
-						}
+						regenLinkRelativeOrAsoluted(listTagAUrl, hostPattern, isAsoluted, u);
 					} else {
 						// end of loop, searching chapter's link
 						break;
@@ -576,18 +597,7 @@ public class TAuto implements Runnable {
 			size = listChapter.size();
 
 			// Revert List
-			if (p.getIsRevertChapterList()) {
-				int i = size - 1;
-				int j = 0;
-				while (i >= j) {
-					String temp = listChapter.get(i);
-					listChapter.set(i, listChapter.get(j));
-					listChapter.set(j, temp);
-					i--;
-					j++;
-				}
-
-			}
+			revertChapterList();
 		} catch (Exception e) {
 			log.append(String.format(Messages.getGlobalString("error.errorMessage"), e.getMessage()));
 			log.setCaretPosition(log.getDocument().getLength());
@@ -595,6 +605,127 @@ public class TAuto implements Runnable {
 		}
 		return 0;
 
+	}
+
+	/**
+	 * process special host need use ajax to get content
+	 * 
+	 * @param isAjax
+	 * @param hostPattern
+	 * @param isAsoluted
+	 * @param u
+	 * @return
+	 * @throws IOException
+	 */
+	public Boolean processAjaxSiteList(Boolean isAjax, String hostPattern, Boolean isAsoluted, URL u)
+			throws IOException {
+		switch (p.getPageCode().toLowerCase()) {
+		case "truyencv.com":
+			listChapter.addAll(GetHtmlCsMix.getListChaptersOnPageTruyenCV(txtUrl, p.getCssQueryGetListChapter()));
+			isAjax = true;
+			break;
+		case "wikidich.com":
+			listChapter.addAll(GetHtmlCsMix.getListChaptersOnPageWikiDich(txtUrl, p.getCssQueryGetListChapter()));
+			regenLinkRelativeOrAsoluted(listChapter, hostPattern, isAsoluted, u);
+			isAjax = true;
+			break;
+
+		default:
+			break;
+		}
+		return isAjax;
+	}
+
+	/**
+	 * revert chapter list
+	 */
+	public void revertChapterList() {
+		if (p.getIsRevertChapterList()) {
+			int i = size - 1;
+			int j = 0;
+			while (i >= j) {
+				String temp = listChapter.get(i);
+				listChapter.set(i, listChapter.get(j));
+				listChapter.set(j, temp);
+				i--;
+				j++;
+			}
+
+		}
+	}
+
+	/**
+	 * proccess paging pattern
+	 * 
+	 * @param pageingPattern
+	 * @param i
+	 * @return
+	 */
+	public String processPagingPattern(String pageingPattern, int i) {
+		String urlTemp;
+		if (pageingPattern.contains("-")) {
+			urlTemp = UrlHandler.getPagePatternUrl(p.getPagingPattern(), txtUrl,
+					pageingPattern.replaceFirst("\\{[\\w\\W]*\\}", String.valueOf(i)));
+		} else {
+			urlTemp = UrlHandler.getPagePatternUrl(p.getPagingPattern(), txtUrl,
+					pageingPattern.replaceFirst("\\{\\w*\\}", String.valueOf(i + 1)));
+		}
+		return urlTemp;
+	}
+
+	/*
+	 * regen link string
+	 */
+	public void regenLinkRelativeOrAsoluted(ArrayList<String> listChapter, String hostPattern, Boolean isAsoluted,
+			URL u) {
+		if (!isAsoluted) {
+			String cssListChapterTemp = p.getCssQueryGetListChapter();
+			for (int i = 0; i < listChapter.size(); i++) {
+				String link = listChapter.get(i);
+				String newLink = "";
+				if (cssListChapterTemp.contains(";")) {
+					newLink = UrlHandler.normalizeHostAndPath(hostPattern, link);
+				} else {
+					newLink = UrlHandler.normalizeHostAndPath(u.getHost(), link);
+				}
+				listChapter.set(i, newLink);
+				// System.out.println(newLink);
+			}
+
+		} else {
+			for (int i = 0; i < listChapter.size(); i++) {
+				listChapter.set(i, listChapter.get(i));
+			}
+		}
+
+	}
+
+	/**
+	 * regen link from aTag
+	 * 
+	 * @param listTagAUrl
+	 * @param hostPattern
+	 * @param isAsoluted
+	 * @param u
+	 */
+	private void regenLinkRelativeOrAsoluted(Element listTagAUrl, String hostPattern, Boolean isAsoluted, URL u) {
+		if (!isAsoluted) {
+			String cssListChapterTemp = p.getCssQueryGetListChapter();
+			listTagAUrl.select("a").iterator().forEachRemaining((link) -> {
+				String newLink = "";
+				if (cssListChapterTemp.contains(";")) {
+					newLink = UrlHandler.normalizeHostAndPath(hostPattern, link.attr("href"));
+				} else {
+					newLink = UrlHandler.normalizeHostAndPath(u.getHost(), link.attr("href"));
+				}
+				link.attr("href", newLink);
+				// System.out.println(newLink);
+			});
+		} else {
+			listTagAUrl.select("a").iterator().forEachRemaining((link) -> {
+				link.attr("href", UrlHandler.normalizeHost(link.attr("href")));
+			});
+		}
 	}
 
 	@Override

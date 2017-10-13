@@ -20,6 +20,7 @@ public class PageConfig {
 	private Boolean isForumType = false;
 	private Enumeration.OverMaxSizePageCountState overMaxSizePageCountState;
 
+
 	public PageConfig() {
 		isManualGet = false;
 		isChapterLinkAsolute = true;

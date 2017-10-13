@@ -34,7 +34,7 @@ public class CommonValue {
 	public static String releaseJSONLink = "https://sourceforge.net/projects/gethtmlfromurl/best_release.json";
 	public static String configDataPath = "ghfuConfig.data";
 	public static String appTitle = "GetTextFromHtml-V";
-	public static String appVersion = "1.3.8";
+	public static String appVersion = "1.4.0";
 
 	public static int TIME_OUT = 30;
 	public static int SLEEP_TIME = 25;
@@ -110,8 +110,8 @@ public class CommonValue {
 
 	public static String getHtmlOpenString(String title) {
 		return HTML_HEAD_O + "<meta http-equiv=\"Content-Type\" content=\"text/html; charset="
-				+ Config.get(EnumConfigKey.ENCODING) + "\" />" + "<title>Created with " + getAppName()
-				+ " Written by Mkbyme - " + title + HTML_HEAD_C + "<style>body{line-height:"
+				+ Config.get(EnumConfigKey.ENCODING) + "\" />" + "<title>" + title + "Created with " + getAppName()
+				+ " Written by Mkbyme" + HTML_HEAD_C + "<style>body{line-height:"
 				+ Config.get(EnumConfigKey.LINE_HEIGHT) + "pt;}</style>";
 	}
 
