@@ -1,4 +1,8 @@
-package mkgethtml;
+package utils;
+
+import java.util.HashMap;
+import java.util.Map;
+import java.util.regex.PatternSyntaxException;
 
 public class UrlHandler {
 	/**
@@ -95,4 +99,32 @@ public class UrlHandler {
 		}
 		return "/" + path;
 	}
+
+	/**
+	 * Convert string cookies into map, using for jsoup
+	 * 
+	 * @param cookiesString
+	 * @return Map Cookie
+	 */
+	public static Map<String, String> getCookiesMap(String cookiesString) {
+		Map<String, String> ret = new HashMap<>();
+		if (cookiesString != null && !cookiesString.isEmpty()) {
+
+			try {
+				String[] arr = cookiesString.split(";");
+				for (String string : arr) {
+					String[] keyValue = string.split("=");
+					if (keyValue.length > 1) {
+						ret.put(keyValue[0], keyValue[1]);
+					}
+				}
+			} catch (PatternSyntaxException | IndexOutOfBoundsException | NullPointerException e) {
+				e.printStackTrace();
+			}
+
+		}
+		return ret;
+
+	}
+
 }

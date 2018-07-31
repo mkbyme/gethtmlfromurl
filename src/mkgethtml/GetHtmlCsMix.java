@@ -21,10 +21,12 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
+import mkgethtml.Enumeration.EnumConfigKey;
 import models.Chapter;
 import resource.text.Messages;
 import utils.CommonExceptionHandle;
 import utils.CommonValue;
+import utils.UrlHandler;
 
 public class GetHtmlCsMix {
 
@@ -234,7 +236,8 @@ public class GetHtmlCsMix {
 
 		conn.connect();
 
-		BufferedReader br = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
+		BufferedReader br = new BufferedReader(
+				new InputStreamReader(conn.getInputStream(), Config.get(EnumConfigKey.ENCODING).toString()));
 		String tempReader = "";
 		StringBuilder sb = new StringBuilder();
 		// get respond content.
@@ -366,7 +369,8 @@ public class GetHtmlCsMix {
 	 * @return
 	 * @throws IOException
 	 */
-	public static ArrayList<String> getListChaptersOnPageWikiDich(String url, String cssQuery) throws IOException {
+	public static ArrayList<String> getListChaptersOnPageWikiDich(String url, String cssQuery, Boolean isUseJsoupGet)
+			throws IOException {
 		Document htmlPage = null;
 
 		ArrayList<String> listChapter = new ArrayList<>();
@@ -389,7 +393,7 @@ public class GetHtmlCsMix {
 					int start = Integer.parseInt(el.attr("data-start"));
 					int size = Integer.parseInt(el.attr("data-size"));
 					String tempUrl = ajaxUrl + String.format(templateParas, bookId, start, size);
-					htmlPage = Jsoup.parse(GetHtmlCss.getHtmlStringFromURLbyCharset(tempUrl));
+					htmlPage = Jsoup.parse(GetHtmlCss.getHtmlStringFromURLbyCharset(tempUrl, isUseJsoupGet));
 					htmlPage.select("a.truncate").forEach((a) -> {
 						String link = a.attr("href").toString();
 						if (link.length() < 5) {
@@ -404,7 +408,7 @@ public class GetHtmlCsMix {
 			} else {
 				// not paging
 				String tempUrl = ajaxUrl + String.format(templateParas, bookId, 0, 501);
-				htmlPage = Jsoup.parse(GetHtmlCss.getHtmlStringFromURLbyCharset(tempUrl));
+				htmlPage = Jsoup.parse(GetHtmlCss.getHtmlStringFromURLbyCharset(tempUrl, isUseJsoupGet));
 				htmlPage.select("a.truncate").forEach((a) -> {
 					String link = a.attr("href").toString();
 					if (link.length() < 5) {
@@ -422,6 +426,132 @@ public class GetHtmlCsMix {
 			e1.printStackTrace();
 		}
 		return listChapter;
+	}
+
+	/**
+	 * Use for host truyen.tangthuvien.com only
+	 * 
+	 * @param url
+	 * @param cssQuery
+	 *            - get button ShowChapter
+	 * @return
+	 * @throws IOException
+	 */
+	public static ArrayList<String> getListChaptersOnPageTruyenTangThuVien(String url, String cssQuery,
+			Boolean isUseJsoupGet) throws IOException {
+		Document htmlPage = null;
+
+		ArrayList<String> listChapter = new ArrayList<>();
+		try {
+			try {
+				htmlPage = Jsoup.connect(url).userAgent(CommonValue.USER_AGENT).timeout(CommonValue.TIME_OUT * 1000)
+						.get();
+			} catch (Exception e) {
+				CommonExceptionHandle.HandleException(e, "Lấy thông tin truyện trên truyen.tangthuvien.com thất bại");
+				return listChapter;
+			}
+			String bookId = htmlPage.getElementsByAttributeValue("name", "story_id").val();
+
+			String ajaxUrl = "https://truyen.tangthuvien.vn/story/chapters";
+			String templateParas = "?story_id=%s&chapter_id=1";
+			// not paging
+			String tempUrl = ajaxUrl + String.format(templateParas, bookId);
+			htmlPage = Jsoup.parse(GetHtmlCss.getHtmlStringFromURLbyCharset(tempUrl, false));
+			htmlPage.select("a").forEach((a) -> {
+				String link = a.attr("href").toString();
+				listChapter.add(link);
+			});
+			htmlPage.children().stream().close();
+
+		} catch (Exception e1) {
+			CommonExceptionHandle.HandleException(e1, "Lấy thông tin truyện trên truyen.tangthuvien.com thất bại");
+			e1.printStackTrace();
+		}
+		return listChapter;
+	}
+
+	/**
+	 * Use for host tangthucac.com only
+	 * 
+	 * @param url
+	 * @param cssQuery
+	 *            - get button ShowChapter
+	 * @return
+	 * @throws IOException
+	 */
+	public static Chapter getChapterTitleTangThuCacDotCom(String storyUrl, int index, String chapterUrl,
+			String cssChapterTitle, String cssChapterContent, String cssRemoveContent, Boolean isEnableChapterSign)
+			throws IOException {
+		Chapter back = new Chapter();
+		Document htmlPage = null;
+		try {
+			htmlPage = Jsoup.connect(chapterUrl).userAgent(CommonValue.USER_AGENT).timeout(CommonValue.TIME_OUT * 1000)
+					.get();
+			String title = htmlPage.select(cssChapterTitle).html();
+
+			if (storyUrl.endsWith("/")) {
+				storyUrl = storyUrl.substring(0, storyUrl.length() - 1);
+			}
+			storyUrl = storyUrl.replace("/muc-luc", "");
+			String id = storyUrl.substring(storyUrl.lastIndexOf("/") + 1);
+			String ajaxUrl = "https://tangthucac.com/chapter/" + id + "/";
+			String templateParas = "id=%s-%d";
+			templateParas = String.format(templateParas, id, index);
+			HashMap<String, String> requestHeaders = new HashMap<>();
+
+			requestHeaders.put("Host", "tangthucac.com");
+			requestHeaders.put("Origin", "https://tangthucac.com");
+
+			htmlPage = Jsoup.parse(getContentFromAjaxRequest(ajaxUrl, templateParas, requestHeaders, "POST"));
+			Elements content = htmlPage.select("body");
+
+			// get list img
+			Elements imgs = content.select("img");
+
+			StringBuilder sb = new StringBuilder();
+			int startPos = 0, lastPos = -1;
+
+			sb.append(content.toString());
+
+			for (int i = 0; i < imgs.size(); i++) {
+				lastPos = sb.indexOf("<img", startPos);
+				String strInsert = String.format(Messages.getGlobalString("log.viewImageOfChapter"),
+						imgs.get(i).attr("src").toString(), (i + 1));
+				if (lastPos > -1) {
+					sb.insert(lastPos, strInsert);
+				}
+
+				startPos = lastPos + strInsert.length() + 10;
+			}
+
+			content = Jsoup.parse(sb.toString().replaceAll("<br>\n<br>\n<br>", "")).select("body");
+			// remove unwanted content
+			content = GetHtmlCss.filterHtml(content, cssRemoveContent);
+
+			if (isEnableChapterSign) {
+				if (title == "") {
+					back.setTitle(CommonValue.getChapterNameWithSignal(index - 1, ""));
+				} else {
+					back.setTitle(CommonValue.getChapterNameWithSignal(index - 1, title));
+				}
+			} else if (title != "") {
+				back.setTitle(title);
+			} else {
+				back.setTitle("");
+			}
+
+			back.setContent(CommonValue.getIDandTitleString(index - 1, back.getTitle()) + content.html());
+
+			if (imgs.size() > 0) {
+				back.setContent(CommonValue.getIDandTitleString(index, back.getTitle())
+						+ Messages.getGlobalString("log.chapterHasImage") + content.html());
+			}
+		} catch (Exception e) {
+			CommonExceptionHandle.HandleException(e, "Lấy thông tin truyện trên tangthucac.com thất bại");
+			e.printStackTrace();
+		}
+
+		return back;
 	}
 
 }

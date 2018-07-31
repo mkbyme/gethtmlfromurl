@@ -1,7 +1,8 @@
 package models;
 
 import mkgethtml.Enumeration;
-import mkgethtml.UrlHandler;
+import resource.text.Messages;
+import utils.UrlHandler;
 
 public class PageConfig {
 
@@ -19,7 +20,9 @@ public class PageConfig {
 	private Boolean isRevertChapterList = false;
 	private Boolean isForumType = false;
 	private Enumeration.OverMaxSizePageCountState overMaxSizePageCountState;
-
+	private Boolean isUseJsoupGet = true;
+	private Boolean isVietNameseHost = false;
+	private String scriptJS ="";
 
 	public PageConfig() {
 		isManualGet = false;
@@ -47,8 +50,18 @@ public class PageConfig {
 			if (other.pageCode != null) {
 				return false;
 			}
-		} else if (!UrlHandler.normalizeHost(pageCode).equals(UrlHandler.normalizeHost(other.pageCode))) {
-			return false;
+		} else {
+			// compare * host pattern interchanges
+			if (pageCode.contains("*") || other.pageCode.contains("*")) {
+				if (pageCode.contains("*") && !other.pageCode.contains(pageCode.replace("*", ""))) {
+					return false;
+				}
+				if (other.pageCode.contains("*") && !pageCode.contains(other.pageCode.replace("*", ""))) {
+					return false;
+				}
+			} else if (!UrlHandler.normalizeHost(pageCode).equals(UrlHandler.normalizeHost(other.pageCode))) {
+				return false;
+			}
 		}
 		return true;
 	}
@@ -175,8 +188,55 @@ public class PageConfig {
 
 	@Override
 	public String toString() {
-		String text = this.pageCode + (isManualGet == true ? " - Type: Manual" : " - Type: Auto");
-		return text + (isForumType ? " @Forum" : " @Web");
+		String location = (isVietNameseHost == true ? Messages.getGlobalString("const.locationVietNam")
+				: Messages.getGlobalString("const.locationInternational"));
+		String hostType = (isForumType ? Messages.getGlobalString("const.hostType.forum")
+				: Messages.getGlobalString("const.hostType.web"));
+		return this.pageCode + " - " + hostType + ": " + location;
+	}
+
+	/**
+	 * @return the isUseJsoupGet
+	 */
+	public Boolean getIsUseJsoupGet() {
+		return isUseJsoupGet;
+	}
+
+	/**
+	 * @param isUseJsoupGet
+	 *            the isUseJsoupGet to set
+	 */
+	public void setIsUseJsoupGet(Boolean isUseJsoupGet) {
+		this.isUseJsoupGet = isUseJsoupGet;
+	}
+
+	/**
+	 * @return the isVietNameseHost
+	 */
+	public Boolean getIsVietNameseHost() {
+		return isVietNameseHost;
+	}
+
+	/**
+	 * @param isVietNameseHost
+	 *            the isVietNameseHost to set
+	 */
+	public void setIsVietNameseHost(Boolean isVietNameseHost) {
+		this.isVietNameseHost = isVietNameseHost;
+	}
+
+	/**
+	 * @return the scriptJS
+	 */
+	public String getScriptJS() {
+		return scriptJS;
+	}
+
+	/**
+	 * @param scriptJS the scriptJS to set
+	 */
+	public void setScriptJS(String scriptJS) {
+		this.scriptJS = scriptJS;
 	}
 
 }

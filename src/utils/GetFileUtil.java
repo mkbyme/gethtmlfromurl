@@ -34,4 +34,38 @@ public class GetFileUtil {
 		}
 		return "";
 	}
+	/**
+	 * getFileContent
+	 * @param url - url of file
+	 * @param timeOut - timeOut of request
+	 * @return file in string
+	 */
+	public static String getStringContentFromURI(String url,int timeOut) {
+		URL u;
+		BufferedReader br;
+		try {
+			u = new URL(url);
+			HttpURLConnection conn = (HttpURLConnection) u.openConnection();
+			conn.setDoOutput(true);
+			conn.setConnectTimeout(timeOut);
+			conn.connect();
+
+			br = new BufferedReader(new InputStreamReader(conn.getInputStream(), "UTF-8"));
+			String tempReader = "";
+			StringBuilder sb = new StringBuilder();
+			// get respond content.
+			while ((tempReader = br.readLine()) != null) {
+				sb.append(tempReader);
+				sb.append("\r\n");
+			}
+
+			br.close();
+
+			conn.disconnect();
+			return sb.toString();
+		} catch (IOException e) {
+
+		}
+		return "";
+	}
 }

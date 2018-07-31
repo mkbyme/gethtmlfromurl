@@ -27,6 +27,7 @@ import com.jgoodies.forms.layout.RowSpec;
 
 import resource.text.Messages;
 import utils.CheckUpdate;
+import utils.CommonValue;
 
 public class Update {
 
@@ -106,7 +107,7 @@ public class Update {
 			}
 		});
 		frmUpdate.setAlwaysOnTop(true);
-		frmUpdate.setTitle("Update");
+		frmUpdate.setTitle(Messages.getString("Update.frmUpdate.title")); //$NON-NLS-1$
 		frmUpdate.setIconImage(Toolkit.getDefaultToolkit().getImage(Update.class.getResource("/resource/box-16.png")));
 		frmUpdate.setBounds(100, 100, 587, 205);
 		frmUpdate.setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
@@ -129,11 +130,11 @@ public class Update {
 		txtMessage.setFont(new Font("Tahoma", Font.PLAIN, 12));
 		scrollPane.setViewportView(txtMessage);
 
-		lblStatus = new JLabel(String.format(Messages.getGlobalString("status"),""));
+		lblStatus = new JLabel(String.format(Messages.getGlobalString("status"), ""));
 		lblStatus.setIcon(new ImageIcon(Update.class.getResource("/resource/Drops-32px.gif")));
 		frmUpdate.getContentPane().add(lblStatus, "2, 4, 5, 1, fill, top");
 
-		btnSkip = new JButton(Messages.getGlobalString("skip"));
+		btnSkip = new JButton(Messages.getString("Update.btnSkip.text")); //$NON-NLS-1$
 		btnSkip.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -152,12 +153,15 @@ public class Update {
 				btnSkip.setEnabled(false);
 				// update process
 				try {
+					// open to count download on sourceforce
+					java.awt.Desktop.getDesktop().browse(new URI(CommonValue.DOWNLOAD_LASTEST_URL));
+
 					if (!checkUpdate.isAppUpdated) {
 						checkUpdate.updateApp(lblStatus);
 					} else if (!checkUpdate.isConfigUpdated) {
 						checkUpdate.updateConfig(lblStatus);
 					}
-				} catch (IOException e1) {
+				} catch (IOException | URISyntaxException e1) {
 					e1.printStackTrace();
 				}
 
@@ -187,6 +191,6 @@ public class Update {
 		});
 		frmUpdate.getContentPane().add(btnOpenDownloadPage, "2, 6, right, default");
 		frmUpdate.getContentPane().add(btnUpdate, "4, 6, fill, center");
-		frmUpdate.getContentPane().add(btnSkip, "6, 6");
+		frmUpdate.getContentPane().add(btnSkip, "6, 6, fill, fill");
 	}
 }

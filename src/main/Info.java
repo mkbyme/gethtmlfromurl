@@ -31,6 +31,7 @@ import com.jgoodies.forms.layout.FormLayout;
 import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
+import common.CommonKey;
 import resource.text.Messages;
 import utils.CommonValue;
 import utils.GetFileUtil;
@@ -71,7 +72,8 @@ public class Info extends JDialog {
 		addWindowListener(new WindowAdapter() {
 			@Override
 			public void windowOpened(WindowEvent arg0) {
-				String netInfo = GetFileUtil.getStringContentFromURI(CommonValue.sourceForceDirectLink + "README.txt");
+				String netInfo = GetFileUtil
+						.getStringContentFromURI(CommonValue.SOURCEFORCE_DIRECT_LINK + "README.txt");
 				if (netInfo != "") {
 					txtInfo.setText(netInfo);
 					txtInfo.setCaretPosition(2000);
@@ -99,9 +101,10 @@ public class Info extends JDialog {
 
 		JLabel lblWrittenByMkbyme = new JLabel(Messages.getGlobalString("app.writtenBy"));
 
-		JLabel lblVersion = new JLabel(String.format(Messages.getGlobalString("app.version"),CommonValue.appVersion));
+		JLabel lblVersion = new JLabel(String.format(Messages.getGlobalString("app.version"), CommonValue.APP_VERSION));
 
-		JLabel lblEmailMkbymegmailcom = new JLabel(String.format(Messages.getGlobalString("app.email"),"mkbyme@gmail.com"));
+		JLabel lblEmailMkbymegmailcom = new JLabel(
+				String.format(Messages.getGlobalString("app.email"), "mkbyme@gmail.com"));
 
 		JLabel lblFbFbmemkbyme = new JLabel(Messages.getGlobalString("app.facebook"));
 
@@ -112,7 +115,7 @@ public class Info extends JDialog {
 			@Override
 			public void mouseClicked(MouseEvent arg0) {
 				try {
-					java.awt.Desktop.getDesktop().browse(new URI("https://www.facebook.com/gethtmlfromurl/?rc=p"));
+					java.awt.Desktop.getDesktop().browse(new URI(CommonKey.LinkFanPage));
 				} catch (IOException e) {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
@@ -137,33 +140,18 @@ public class Info extends JDialog {
 		lblFacebook.setForeground(new Color(0, 0, 255));
 
 		JLabel lblFanpage = new JLabel(Messages.getString("Info.lblFanpage.text")); //$NON-NLS-1$
-		contentPanel.setLayout(new FormLayout(new ColumnSpec[] {
-				FormSpecs.LABEL_COMPONENT_GAP_COLSPEC,
-				ColumnSpec.decode("67px"),
-				FormSpecs.LABEL_COMPONENT_GAP_COLSPEC,
-				ColumnSpec.decode("143px"),
-				FormSpecs.RELATED_GAP_COLSPEC,
-				ColumnSpec.decode("default:grow"),
-				FormSpecs.LABEL_COMPONENT_GAP_COLSPEC,},
-			new RowSpec[] {
-				FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC,
-				RowSpec.decode("14px"),
-				FormSpecs.LINE_GAP_ROWSPEC,
-				RowSpec.decode("14px"),
-				FormSpecs.RELATED_GAP_ROWSPEC,
-				RowSpec.decode("14px"),
-				FormSpecs.RELATED_GAP_ROWSPEC,
-				RowSpec.decode("14px"),
-				FormSpecs.RELATED_GAP_ROWSPEC,
-				RowSpec.decode("14px"),
-				FormSpecs.RELATED_GAP_ROWSPEC,
-				FormSpecs.DEFAULT_ROWSPEC,
-				FormSpecs.RELATED_GAP_ROWSPEC,
-				RowSpec.decode("14px"),
-				FormSpecs.RELATED_GAP_ROWSPEC,
-				RowSpec.decode("113px:grow"),
-				FormSpecs.RELATED_GAP_ROWSPEC,
-				FormSpecs.DEFAULT_ROWSPEC,}));
+		contentPanel.setLayout(new FormLayout(
+				new ColumnSpec[] { FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, ColumnSpec.decode("67px"),
+						FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, ColumnSpec.decode("143px"),
+						FormSpecs.RELATED_GAP_COLSPEC, ColumnSpec.decode("default:grow"),
+						FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, },
+				new RowSpec[] { FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("14px"),
+						FormSpecs.LINE_GAP_ROWSPEC, RowSpec.decode("14px"), FormSpecs.RELATED_GAP_ROWSPEC,
+						RowSpec.decode("14px"), FormSpecs.RELATED_GAP_ROWSPEC, RowSpec.decode("14px"),
+						FormSpecs.RELATED_GAP_ROWSPEC, RowSpec.decode("14px"), FormSpecs.RELATED_GAP_ROWSPEC,
+						FormSpecs.DEFAULT_ROWSPEC, FormSpecs.RELATED_GAP_ROWSPEC, RowSpec.decode("14px"),
+						FormSpecs.RELATED_GAP_ROWSPEC, RowSpec.decode("113px:grow"), FormSpecs.RELATED_GAP_ROWSPEC,
+						FormSpecs.DEFAULT_ROWSPEC, }));
 
 		JLabel lblQuickLink = new JLabel(Messages.getString("Info.lblQuickLink.text"));
 		lblQuickLink.setFont(new Font("Tahoma", Font.BOLD, 11));
@@ -174,12 +162,10 @@ public class Info extends JDialog {
 			@Override
 			public void mouseClicked(MouseEvent arg0) {
 				try {
-					java.awt.Desktop.getDesktop().browse(new URI("http://forum.truyencv.com/showthread.php?t=2125"));
+					java.awt.Desktop.getDesktop().browse(new URI(CommonKey.GuideLinkHowToUse));
 				} catch (IOException e) {
-					// TODO Auto-generated catch block
 					e.printStackTrace();
 				} catch (URISyntaxException e) {
-					// TODO Auto-generated catch block
 					e.printStackTrace();
 				}
 			}
@@ -204,8 +190,7 @@ public class Info extends JDialog {
 			@Override
 			public void mouseClicked(MouseEvent arg0) {
 				try {
-					java.awt.Desktop.getDesktop().browse(
-							new URI("http://forum.truyencv.com/showthread.php?t=2125&p=29779&viewfull=1#post29779"));
+					java.awt.Desktop.getDesktop().browse(new URI(CommonKey.GuideLinkHowToCreateEbook));
 				} catch (IOException e) {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
@@ -239,7 +224,7 @@ public class Info extends JDialog {
 			@Override
 			public void mouseClicked(MouseEvent arg0) {
 				try {
-					java.awt.Desktop.getDesktop().browse(new URI("http://forum.truyencv.com/showthread.php?t=2266"));
+					java.awt.Desktop.getDesktop().browse(new URI(CommonKey.GuideLinkHowToConvert));
 				} catch (IOException e) {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
@@ -270,8 +255,7 @@ public class Info extends JDialog {
 			@Override
 			public void mouseClicked(MouseEvent arg0) {
 				try {
-					java.awt.Desktop.getDesktop().browse(new URI(
-							"http://forum.truyencv.com/showthread.php?t=2125&page=6&p=31601&viewfull=1#post31601"));
+					java.awt.Desktop.getDesktop().browse(new URI(CommonKey.GuideLinkAddHost));
 				} catch (IOException e) {
 					// TODO Auto-generated catch block
 					e.printStackTrace();
@@ -301,7 +285,7 @@ public class Info extends JDialog {
 			@Override
 			public void mouseClicked(MouseEvent arg0) {
 				try {
-					java.awt.Desktop.getDesktop().browse(new URI("https://sourceforge.net/projects/gethtmlfromurl"));
+					java.awt.Desktop.getDesktop().browse(new URI(CommonKey.LinkDownloadApp));
 				} catch (IOException e) {
 					// TODO Auto-generated catch block
 					e.printStackTrace();

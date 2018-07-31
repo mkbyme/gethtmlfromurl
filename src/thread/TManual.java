@@ -14,9 +14,9 @@ import org.jsoup.nodes.Element;
 import main.DownloadRange;
 import mkgethtml.Config;
 import mkgethtml.GetHtmlCss;
-import mkgethtml.UrlHandler;
 import mkgethtml.Enumeration.EnumConfigKey;
 import models.PageConfig;
+import utils.UrlHandler;
 
 public class TManual extends TAuto implements Runnable {
 

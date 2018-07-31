@@ -111,5 +111,30 @@ public class MKBrowser extends JFrame {
 		});
 
 	}
+	/*
+	 * load url
+	 */
+	public void loadURL(final String url,final String pageCode) {
+
+		Platform.runLater(new Runnable() {
+			@Override
+			public void run() {
+				jfxPanel.requestFocus();
+				if (controller == null) {
+					FXMLLoader loader = (FXMLLoader) jfxPanel.getScene().getUserData();
+					if (loader != null) {
+						controller = loader.getController();
+					}
+				}
+				if (controller != null) {
+
+					controller.loadAddressOnFirst(url);
+					controller.pageCode = pageCode;
+				}
+			}
+		});
+
+	}
+
 
 }

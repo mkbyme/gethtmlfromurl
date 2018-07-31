@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<java version="1.8.0_121" class="java.beans.XMLDecoder">
+ <object class="java.util.HashMap">
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>TIME_OUT</string>
+   </object>
+   <int>60</int>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>AUTHOR</string>
+   </object>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>LOGIN_INFO</string>
+   </object>
+   <object class="java.util.ArrayList">
+    <void method="add">
+     <object class="models.LoginInfo">
+      <void property="cookies">
+       <string>_ga=GA1.2.269306835.1528027907; _gid=GA1.2.385984014.1528027907; _gat=1; csrftoken=GZqByiK1UAC5L1tXTRrqyYIGkrG2DQ3a6BXiRHgQXUCIIoqtqUmOMcpEjBVGhBBZ; truyenyy_sessionid=sltk6dai7nrx19ja82eqk5o5z7h8n5oi</string>
+      </void>
+      <void property="pageCode">
+       <string>truyenyy.com</string>
+      </void>
+     </object>
+    </void>
+    <void method="add">
+     <object class="models.LoginInfo">
+      <void property="cookies">
+       <string>_ga=GA1.2.1817163449.1528032541; _gat=1</string>
+      </void>
+      <void property="pageCode">
+       <string>truyenfull.vn</string>
+      </void>
+     </object>
+    </void>
+   </object>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>STATUS</string>
+   </object>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>INFO</string>
+   </object>
+   <string>&lt;br/&gt;Created Tools:&lt;a href =&quot;https://sourceforge.net/projects/gethtmlfromurl/&quot;&gt; GetTextFromHtml-V1.4.8&lt;/a&gt;</string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>MAXCONNECTION</string>
+   </object>
+   <int>1</int>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>EBOOKNAME</string>
+   </object>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>CONVERTER</string>
+   </object>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>ENCODING</string>
+   </object>
+   <string>UTF-8</string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>LANGUAGE</string>
+   </object>
+   <string>vi</string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>EBOOKCREATOR</string>
+   </object>
+   <string>mkbyme</string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>SOURCE</string>
+   </object>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>LINE_HEIGHT</string>
+   </object>
+   <int>16</int>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>REMEMBER_ONE_PER_FILE</string>
+   </object>
+   <boolean>false</boolean>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>RECENT_FOLDER</string>
+   </object>
+   <string>E:\Temp</string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>SLEEP_TIME</string>
+   </object>
+   <int>30</int>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <string>ISLOADIMAGE</string>
+   </object>
+   <boolean>true</boolean>
+  </void>
+ </object>
+</java>

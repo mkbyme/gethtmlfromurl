@@ -21,7 +21,7 @@ public class Main {
 	public static void main(String args[]) throws Exception {
 
 		Config.initConfig();
-		
+
 		Platform.setImplicitExit(false);
 		// change cert
 		File f = new File("jssecacerts");
@@ -64,7 +64,7 @@ public class Main {
 
 											frameUpdate = new Update(
 													String.format(Messages.getGlobalString("notify.updateSoftware"),
-															CommonValue.appVersion,
+															CommonValue.APP_VERSION,
 															c.jarName.replaceAll("[^\\.\\d]", "")),
 													c.message, Messages.getGlobalString("btn.update"),
 													Messages.getGlobalString("btn.skip"), c);
@@ -86,7 +86,24 @@ public class Main {
 									} // else show UI frame
 									else {
 										Thread.sleep(100);
-										ss.setStatus(Messages.getGlobalString("lblStatus.allAreUpdate"));
+										// case to show result of update failed
+										String messageUpdateStatus = "";
+										switch (c.updateStatus) {
+										case NoNetWorking:
+											messageUpdateStatus = Messages.getGlobalString("lblStatus.noNetworking");
+											break;
+										case GetAppUpdateInfoFailed:
+											messageUpdateStatus = Messages
+													.getGlobalString("lblStatus.getUpdateInfoFailed");
+											break;
+
+										default:
+											messageUpdateStatus = Messages.getGlobalString("lblStatus.allAreUpdate");
+											break;
+										}
+
+										ss.setStatus(messageUpdateStatus);
+										Thread.sleep(250);
 										ss.setVisible(false);
 										Thread.sleep(100);
 

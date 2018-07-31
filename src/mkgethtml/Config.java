@@ -8,31 +8,161 @@ import java.util.HashMap;
 
 import javax.swing.SwingUtilities;
 
+import com.google.gson.JsonSyntaxException;
+
 import javafx.application.Platform;
+import mkgethtml.Enumeration.ConfigType;
 import mkgethtml.Enumeration.EnumConfigKey;
+import models.LoginInfo;
 import models.PageConfig;
 import utils.CommonValue;
+import utils.JSONUtil;
+import utils.XMLParse;
 
 public class Config {
-	private static HashMap<Enumeration.EnumConfigKey, Object> configData = new HashMap<>();
-	private static ArrayList<PageConfig> listPageConfig;
+	private static HashMap<Enumeration.EnumConfigKey, Object> configDataSetting = new HashMap<>();
+	private static ArrayList<PageConfig> configHost = new ArrayList<>();
+	private static ArrayList<LoginInfo> loginDataConfig = new ArrayList<>();
 
-	public static void add(PageConfig p) {
-		listPageConfig.add(p);
-
-		configData.put(EnumConfigKey.DATASITE, listPageConfig);
-		saveConfig();
+	/**
+	 * add new host
+	 * 
+	 * @param p
+	 */
+	public static void addHost(PageConfig p) {
+		configHost.add(p);
+		saveConfig(ConfigType.DataSite);
 	}
 
-	static HashMap<Enumeration.EnumConfigKey, Object> createDefaultConfig() {
+	/**
+	 * delete host by pageCode
+	 * 
+	 * @param pageCode
+	 */
+	public static void deleteHostByPageCode(String pageCode) {
+		if (configHost.contains(new PageConfig(pageCode))) {
+			configHost.remove(new PageConfig(pageCode));
+			saveConfig(ConfigType.DataSite);
+		}
+	}
+
+	/**
+	 * edit host
+	 * 
+	 * @param replace
+	 * @param replacement
+	 */
+	public static void editHost(PageConfig replace, PageConfig replacement) {
+		int indexOfPage = configHost.indexOf(replace);
+		if (indexOfPage > -1) {
+			configHost.set(indexOfPage, replacement);
+			saveConfig(ConfigType.DataSite);
+		}
+	}
+
+	/**
+	 * get list from json
+	 * 
+	 * @return
+	 */
+	public static ArrayList<PageConfig> getAllHostConfig() {
+		return configHost;
+	}
+
+	/**
+	 * @param pageCode
+	 *            - or hostname of fiction website
+	 * @return PageConfig of site if have , NULL if not
+	 */
+	public static PageConfig getHostConfigByPageCode(String pageCode) {
+		PageConfig p = new PageConfig(pageCode);
+		if (configHost.contains(p)) {
+			return configHost.get(configHost.indexOf(p));
+		}
+		return null;
+	}
+
+	/**
+	 * Check url is support by app or not
+	 * 
+	 * @param url
+	 * @return 1 if support 0 does not support and -1 using for manual only
+	 */
+	public static int isSupportHost(String url) {
+		PageConfig check = new PageConfig(url.toLowerCase());
+		for (PageConfig pageConfig : configHost) {
+			if (check.equals(pageConfig)) {
+				if (pageConfig.getIsManualGet()) {
+					return -1;
+				}
+				return 1;
+			}
+		}
+		return 0;
+	}
+
+	/**
+	 * add/edit login host info
+	 * 
+	 * @param replace
+	 * @param replacement
+	 */
+	public static void updateLoginInfo(LoginInfo loginInfo, String pageCode) {
+		int indexOfLogin = loginDataConfig.indexOf(loginInfo);
+		if (indexOfLogin > -1) {
+			loginDataConfig.set(indexOfLogin, loginInfo);
+
+		} else {
+			loginDataConfig.add(loginInfo);
+		}
+		configDataSetting.put(EnumConfigKey.LOGIN_INFO, loginDataConfig);
+		saveConfig(ConfigType.Setting);
+	}
+
+	/**
+	 * get LoginInfo by pageCode
+	 * 
+	 * @param pageCode
+	 */
+	public static LoginInfo getLoginInfoByPageCode(String pageCode) {
+		LoginInfo loginInfo = new LoginInfo(pageCode);
+		if (loginDataConfig.contains(loginInfo)) {
+			return loginDataConfig.get(loginDataConfig.indexOf(loginInfo));
+		}
+		return null;
+	}
+
+	/**
+	 * init default config for user and hostconfig
+	 * 
+	 * @param isReconfig
+	 *            - force create
+	 */
+	static void createDefaultConfig(Boolean isReconfig) {
+		createDefaultHostConfig(isReconfig);
+		createDefaultUserConfig(isReconfig);
+	}
+
+	/**
+	 * create user default config
+	 * 
+	 * @param isReconfig
+	 *            - force create
+	 */
+	static void createDefaultUserConfig(Boolean isReconfig) {
 		HashMap<Enumeration.EnumConfigKey, Object> config = new HashMap<>();
-		File f = new File(CommonValue.configDataPath);
+		String configPath = getConfigPathByConfigType(ConfigType.Setting);
 
 		try {
-			f.createNewFile();
-			// config.put("ENCODING", "UTF-8");
+			File file = new File(configPath);
+
 			config.put(EnumConfigKey.LANGUAGE, "vi");
+			config.put(EnumConfigKey.RECENT_FOLDER, "D:");
+			config.put(EnumConfigKey.LINE_HEIGHT, 16);
+			config.put(EnumConfigKey.SLEEP_TIME, 30);
+			config.put(EnumConfigKey.TIME_OUT, 60);
 			config.put(EnumConfigKey.MAXCONNECTION, 4);
+
 			config.put(EnumConfigKey.EBOOKCREATOR, "mkbyme");
 			config.put(EnumConfigKey.CONVERTER, "");
 			config.put(EnumConfigKey.SOURCE, "");
@@ -44,49 +174,71 @@ public class Config {
 							+ CommonValue.getAppName() + "</a>");
 			config.put(EnumConfigKey.ENCODING, "UTF-8");
 
-			ArrayList<PageConfig> listPageConfig = new ArrayList<>();
+			Boolean isSave = false;
+			if (!file.exists()) {
+				file.createNewFile();
+				isSave = true;
 
+			} else if (isReconfig) {
+				isSave = true;
+			}
+			if (isSave) {
+				XMLParse.saveConfig(configPath, config);
+			}
+
+		} catch (IOException e) {
+			e.printStackTrace();
+		}
+	}
+
+	/**
+	 * default list host config
+	 * 
+	 * @param isReconfig
+	 *            - force create
+	 */
+	static void createDefaultHostConfig(Boolean isReconfig) {
+		String configPath = getConfigPathByConfigType(ConfigType.DataSite);
+		try {
+			File file = new File(configPath);
+
+			ArrayList<PageConfig> listPageConfig = new ArrayList<>();
 			PageConfig p = new PageConfig();
 
 			p.setPageCode("truyenfull.vn");
+			p.setIsVietNameseHost(true);
 			p.setPagingPattern("trang-");
 			p.setCssQueryGetListChapter("#list-chapter .row ul{start=0&end=n}");
 			p.setCssQueryGetChapterTitle(".row .chapter-title");
 			p.setCssQueryGetChapterContent(".row .chapter-c");
 			p.setUrlPageTest("http://truyenfull.vn/dai-hoc-la-gi-inspired-by-a-true-story/");
 			p.setOverMaxSizePageCountState(Enumeration.OverMaxSizePageCountState.MOVE_TO_LAST);
-
+			String guide = "1. Truy cập trang http://truyenfull.vn\n" + "2. Chọn 1 truyện nhấn và mở đọc truyện\n"
+					+ "3. Sao chép đường dẫn truyện ở thanh địa chỉ trình duyệt\n" + "4. Dán vào URL trên phần mềm\n\n"
+					+ "Dạng URL:\n" + "http://truyenfull.vn/[TÊN_TRUYỆN]/\n" + "Ví dụ:\n"
+					+ "http://truyenfull.vn/dai-hoc-la-gi-inspired-by-a-true-story/\n" + "là hợp lệ\n" + "------\n"
+					+ "Nhấn Tải xuống.";
+			p.setTextGuide(guide);
 			listPageConfig.add(p);
 
-			config.put(EnumConfigKey.DATASITE, listPageConfig);
+			Boolean isSave = false;
+			if (!file.exists()) {
+				file.createNewFile();
+				isSave = true;
 
-			XMLParse.saveConfig(CommonValue.configDataPath, config);
+			} else if (isReconfig) {
+				isSave = true;
+			}
+			if (isSave) {
+				try {
+					JSONUtil.saveConfig(configPath, listPageConfig);
+				} catch (FileNotFoundException e) {
+					e.printStackTrace();
+				}
+			}
 
 		} catch (IOException e) {
 			e.printStackTrace();
-		}
-		return config;
-	}
-
-	/**
-	 * @param pageCode
-	 *            - delete PageConfig when it is wrong.
-	 */
-	public static void delete(String pageCode) {
-		if (listPageConfig.contains(new PageConfig(pageCode))) {
-			listPageConfig.remove(new PageConfig(pageCode));
-
-			configData.put(EnumConfigKey.DATASITE, listPageConfig);
-			saveConfig();
-		}
-	}
-
-	public static void edit(PageConfig replace, PageConfig replacement) {
-		if (listPageConfig.contains(replace)) {
-			listPageConfig.set(listPageConfig.indexOf(replace), replacement);
-
-			configData.put(EnumConfigKey.DATASITE, listPageConfig);
-			saveConfig();
 		}
 	}
 
@@ -97,80 +249,60 @@ public class Config {
 	 * @return
 	 */
 	public static Object get(Enumeration.EnumConfigKey key) {
-		return getConfig().get(key);
+		loadConfig();
+		return configDataSetting.get(key);
 	}
 
 	/**
-	 * get list from xml
-	 * 
-	 * @return
-	 */
-	public static ArrayList<PageConfig> getAll() {
-		return listPageConfig;
-	}
-
-	/**
-	 * @param pageCode
-	 *            - or hostname of fiction website
-	 * @return PageConfig of site if have , NULL if not
-	 */
-	public static PageConfig getByPageCode(String pageCode) {
-		PageConfig p = new PageConfig(pageCode);
-		if (listPageConfig.contains(p)) {
-			return listPageConfig.get(listPageConfig.indexOf(p));
-		}
-		return null;
-	}
-
-	@SuppressWarnings("unchecked")
-	private static HashMap<Enumeration.EnumConfigKey, Object> getConfig() {
-		if (configData.isEmpty()) {
-			try {
-				configData = (HashMap<Enumeration.EnumConfigKey, Object>) XMLParse
-						.loadConfig(CommonValue.configDataPath);
-			} catch (FileNotFoundException e) {
-				e.printStackTrace();
-			}
-			listPageConfig = (ArrayList<PageConfig>) getConfig().get(EnumConfigKey.DATASITE);
-
-		}
-
-		return configData;
-	}
-
-	/**
-	 * Default methoad need to call before using other methoad
+	 * Default method need to call before using other methoad
 	 * 
 	 * @return
 	 */
 	public static void initConfig() {
-		File f = new File(CommonValue.configDataPath);
-		if (!f.exists()) {
-			createDefaultConfig();
-		}
 
-		getConfig();
+		createDefaultConfig(false);
+
+		loadConfig();
 
 		CommonValue.initValue();
 	}
 
 	/**
-	 * Check url is support by app or not
-	 * 
-	 * @param url
-	 * @return 1 if support 0 does not support and -1 using for manual only
+	 * load config
 	 */
-	public static int isSupport(String url) {
-		PageConfig check = new PageConfig(url.toLowerCase());
-		for (PageConfig pageConfig : listPageConfig) {
-			if (check.equals(pageConfig)) {
-				if (pageConfig.getIsManualGet()) {
-					return -1;
+	@SuppressWarnings("unchecked")
+	private static void loadConfig() {
+		// load userConfig
+		if (configDataSetting.isEmpty()) {
+			try {
+				configDataSetting = (HashMap<Enumeration.EnumConfigKey, Object>) XMLParse
+						.loadConfig(getConfigPathByConfigType(ConfigType.Setting));
+			} catch (FileNotFoundException e) {
+				e.printStackTrace();
+			}
+
+		}
+		loginDataConfig = (ArrayList<LoginInfo>) configDataSetting.get(Enumeration.EnumConfigKey.LOGIN_INFO);
+		if (loginDataConfig == null) {
+			loginDataConfig = new ArrayList<>();
+		}
+		// load list host
+		if (configHost.isEmpty()) {
+			try {
+				configHost = JSONUtil.loadConfig(getConfigPathByConfigType(ConfigType.DataSite));
+			} catch (FileNotFoundException e) {
+				e.printStackTrace();
+			} catch (JsonSyntaxException e) {
+				// file host got error - reset
+				try {
+					createDefaultHostConfig(true);
+					loadConfig();
+				} catch (Exception e1) {
+					e1.printStackTrace();
 				}
-				return 1;
 			}
 		}
-		return 0;
+
 	}
 
 	/**
@@ -185,11 +317,11 @@ public class Config {
 
 				@Override
 				public void run() {
-					configData.put(key, value);
+					configDataSetting.put(key, value);
 				}
 			});
 		} else {
-			configData.put(key, value);
+			configDataSetting.put(key, value);
 		}
 	}
 
@@ -207,27 +339,34 @@ public class Config {
 
 				@Override
 				public void run() {
-					configData.put(key, value);
+					configDataSetting.put(key, value);
 					if (isSave) {
-						saveConfig();
+						saveConfig(Enumeration.ConfigType.Setting);
 					}
 				}
 			});
 		} else {
-			configData.put(key, value);
+			configDataSetting.put(key, value);
 			if (isSave) {
-				saveConfig();
+				saveConfig(Enumeration.ConfigType.Setting);
 			}
 		}
 	}
 
 	/**
-	 * Recreate file Config struc if could not be loaded
+	 * Recreate file Config struct if could not be loaded
 	 */
 	public static void reConfig() {
-		createDefaultConfig();
-		configData.clear();
-		getConfig();
+		createDefaultConfig(true);
+		if (configDataSetting != null) {
+
+			configDataSetting.clear();
+		}
+		if (loginDataConfig != null) {
+
+			loginDataConfig.clear();
+		}
+		loadConfig();
 
 	}
 
@@ -237,21 +376,62 @@ public class Config {
 	 * @param key
 	 */
 	public static void remove(Enumeration.EnumConfigKey key) {
-		if (configData != null) {
-			configData.remove(key);
+		if (configDataSetting != null) {
+			configDataSetting.remove(key);
 		}
 	}
 
-	public static void saveConfig() {
-		File f = new File(CommonValue.configDataPath);
+	/**
+	 * Save config by config Type
+	 * 
+	 * @param configType
+	 */
+	public static void saveConfig(Enumeration.ConfigType configType) {
+		String configPath = getConfigPathByConfigType(configType);
+		File f = new File(configPath);
+
 		try {
 			if (!f.exists()) {
 				f.createNewFile();
 			}
-			XMLParse.saveConfig(CommonValue.configDataPath, configData);
+			switch (configType) {
+			case DataSite:
+				JSONUtil.saveConfig(configPath, configHost);
+
+				break;
+			case Setting:
+				XMLParse.saveConfig(configPath, configDataSetting);
+				break;
+			default:
+				JSONUtil.saveConfig(configPath, configHost);
+				break;
+			}
 		} catch (IOException e) {
 			e.printStackTrace();
 		}
 	}
 
+	/**
+	 * get config path by configType
+	 * 
+	 * @param configType
+	 * @return String
+	 * 
+	 */
+	private static String getConfigPathByConfigType(Enumeration.ConfigType configType) {
+		String ret = "";
+		switch (configType) {
+		case DataSite:
+			ret = CommonValue.CONFIG_DATASITE;
+			break;
+		case Setting:
+			ret = CommonValue.CONFIG_USER_SETTING;
+			break;
+
+		default:
+			ret = CommonValue.CONFIG_DATASITE;
+			break;
+		}
+		return ret;
+	}
 }

@@ -26,6 +26,8 @@ import javax.swing.border.EmptyBorder;
 import org.eclipse.wb.swing.FocusTraversalOnArray;
 
 import resource.text.Messages;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 
 /**
  * frm show a dialog to prompt range of download chapter created by mkbyme
@@ -71,6 +73,8 @@ public class DownloadRange extends JDialog {
 	public JSpinner spinnerEnd;
 
 	public JSpinner spinnerStart;
+	
+	private JButton btnDownload ;
 
 	/**
 	 * Create the frame.
@@ -129,11 +133,17 @@ public class DownloadRange extends JDialog {
 		JLabel lblTo = new JLabel(Messages.getString("DownloadRange.lblTo.text")); //$NON-NLS-1$
 
 		spinnerEnd = new JSpinner();
+		spinnerEnd.addKeyListener(new KeyAdapter() {
+			@Override
+			public void keyReleased(KeyEvent arg0) {
+				btnDownload.doClick();
+			}
+		});
 		spinnerEnd.setFocusTraversalPolicyProvider(true);
 		spinnerEnd.setFocusCycleRoot(true);
 		spinnerEnd.setModel(new SpinnerNumberModel(new Integer(2), new Integer(2), null, new Integer(1)));
 
-		JButton btnDownload = new JButton(Messages.getString("DownloadRange.btnDownload.text")); //$NON-NLS-1$
+		btnDownload = new JButton(Messages.getString("DownloadRange.btnDownload.text")); //$NON-NLS-1$
 		btnDownload.setFocusTraversalPolicyProvider(true);
 		btnDownload.addActionListener(new ActionListener() {
 			@Override

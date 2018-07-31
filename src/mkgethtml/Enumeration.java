@@ -49,11 +49,20 @@ public class Enumeration {
 		ENCODING,
 		/// truyencv userid to unblock
 		TRUYENCVUSERID,
-		///browser loading image
+		/// browser loading image
 		ISLOADIMAGE,
-
+		// login info
+		LOGIN_INFO,
+		// checkbox chckbxOneFilePer
+		REMEMBER_ONE_PER_FILE,
 	}
 
+	/**
+	 * enum declare state of page when overload
+	 * 
+	 * @author nxcuo
+	 *
+	 */
 	public enum OverMaxSizePageCountState {
 		MOVE_TO_FIRST(1), MOVE_TO_LAST(2), MOVE_TO_PAGE_WITHOUT_CHAPTER_LIST(3);
 
@@ -67,6 +76,69 @@ public class Enumeration {
 			return value;
 
 		}
+
+	}
+
+	/**
+	 * enum of update app or config state
+	 * 
+	 * @author nxcuo
+	 *
+	 */
+	public enum UpdateState {
+
+		/**
+		 * Offline mode
+		 */
+		NoNetWorking(1),
+		/**
+		 * sourcefore is offline, this host use to check update
+		 */
+		GetAppUpdateInfoFailed(2),
+		/**
+		 * app version is obsolete
+		 */
+		AppOutOfUpdate(3),
+		/**
+		 * app is up to date
+		 */
+		AppUpdated(4),
+		/**
+		 * Config is obsolete
+		 */
+		ConfigOutOfUpdate(5),
+		/**
+		 * Config is up to date
+		 */
+		ConfigUpdated(6);
+		private int value;
+
+		UpdateState(int value) {
+			this.value = value;
+		}
+
+		public int getInt() {
+			return value;
+
+		}
+	}
+
+	/**
+	 * enum of save data type
+	 * 
+	 * @author nxcuo
+	 *
+	 */
+	public enum ConfigType {
+
+		/**
+		 * list host config
+		 */
+		DataSite,
+		/**
+		 * User config(setting, UX)
+		 */
+		Setting,
 
 	}
 }

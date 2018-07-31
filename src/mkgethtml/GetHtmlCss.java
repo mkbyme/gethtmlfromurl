@@ -7,6 +7,8 @@ import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLHandshakeException;
@@ -18,11 +20,13 @@ import org.jsoup.select.Elements;
 
 import mkgethtml.Enumeration.EnumConfigKey;
 import models.Chapter;
+import models.LoginInfo;
 import models.PageConfig;
 import resource.text.Messages;
 import utils.CommonValue;
 import utils.InstallCert;
 import utils.IpHandler;
+import utils.UrlHandler;
 
 /**
  * @author Adminz
@@ -163,22 +167,26 @@ public class GetHtmlCss {
 	 *            link
 	 * @param cssChapterTitle
 	 * @param cssChapterContent
+	 * @param isEnableChapterSign
+	 * @param isUseJsoupGet
 	 * @return models.Chapter
 	 * @throws IOException
 	 */
 	public static Chapter getChapterTitleAndContent(int id, String chapterUrl, String cssChapterTitle,
-			String cssChapterContent, String cssRemoveContent, Boolean isEnableChapterSign) throws IOException {
+			String cssChapterContent, String cssRemoveContent, Boolean isEnableChapterSign, Boolean isUseJsoupGet)
+			throws IOException {
 		Chapter back = new Chapter();
 
 		Document htmlPage = null;
 
-		String html = getHtmlStringFromURLbyCharset(chapterUrl);
+		String html = getHtmlStringFromURLbyCharset(chapterUrl, isUseJsoupGet);
 		if (html.isEmpty()) {
 			return back;
 		}
 
 		htmlPage = Jsoup.parse(html, Config.get(EnumConfigKey.ENCODING).toString());
-
+		// check and checkVip content
+		VipContentLeech.LeechVipContent(htmlPage, chapterUrl, cssChapterTitle, cssChapterContent, isEnableChapterSign, isUseJsoupGet);
 		Boolean bIsHasCapcha = checkIsHasGoogleCapchaBlock(htmlPage, chapterUrl);
 		// not has capcha then download
 		if (!bIsHasCapcha) {
@@ -234,7 +242,7 @@ public class GetHtmlCss {
 				back.setContent(CommonValue.getIDandTitleString(id, back.getTitle())
 						+ Messages.getGlobalString("log.chapterHasImage") + content.html());
 			} else {
-				//System.out.println(content.html());
+				// System.out.println(content.html());
 				back.setContent(CommonValue.getIDandTitleString(id, back.getTitle()) + content.html());
 			}
 		} else {
@@ -245,46 +253,67 @@ public class GetHtmlCss {
 	}
 
 	/**
+	 * custom content before parse to keep formatting in some page using text
+	 * format
+	 * 
+	 * @param html
+	 *            - html String
+	 * @param url
+	 *            - url get content
+	 * @return
+	 */
+	public static StringBuilder customHtmlStringBeforeParse(StringBuilder html, String url) {
+		if (url.contains("truyen.tangthuvien")) {
+			int start = 0, end = 0;
+			start = html.indexOf("box-chap");
+			if (start > 0) {
+				start += 10;
+				end = html.indexOf("</div>", start);
+			}
+			if (start > 0 && end > 0) {
+				String content = html.subSequence(start, end).toString();
+
+				content = content.replaceAll("\\r|\\n", "<br>");
+
+				html.replace(start, end, "");
+				html.insert(start, content);
+			}
+		}
+		return html;
+	}
+
+	/**
 	 * @param url
 	 *            - link of chapter want to get with encoding from Config
+	 * @param isUseJsoupGet
 	 * @return string of html site
 	 * @throws IOException
 	 */
-	public static String getHtmlStringFromURLbyCharset(String url) {
+	public static String getHtmlStringFromURLbyCharset(String url, Boolean isUseJsoupGet) {
 		String back = "";
+
 		try {
 			URL u = new URL(url);
-			InputStream is = null;
-			HttpURLConnection conn = null;
-			int respondCode = 0;
-
-			conn = (HttpURLConnection) u.openConnection();
-
-			conn.setConnectTimeout(CommonValue.TIME_OUT * 1000);
-			conn.setRequestProperty("User-Agent", CommonValue.USER_AGENT);
-			// gen a random ip to passing
-			if (url.contains("truyencv")) {
-
-				conn.setRequestProperty("X-Forwarded-For", IpHandler.getNewIPAddress());
-				conn.setRequestProperty("Cookie", Config.get(EnumConfigKey.TRUYENCVUSERID).toString());
-			}
-			// gen a random ip to passing
-			if (url.contains("wikidich")) {
-				conn.setRequestProperty("Host", "wikidich.com");
-			}
-			conn.connect();
-			respondCode = conn.getResponseCode();
-
-			if (respondCode == 301) {
-				String redirect = conn.getHeaderField("Location");
-				conn.disconnect();
-				if (redirect.startsWith("https://")) {
-					conn = (HttpsURLConnection) new URL(redirect).openConnection();
-				} else {
-					conn = (HttpURLConnection) new URL(redirect).openConnection();
+			// get cookies
+			LoginInfo loginInfo = Config.getLoginInfoByPageCode(u.getHost());
+			if (isUseJsoupGet) {
+				Map<String, String> cookiesMap = new HashMap<>();
+				if (loginInfo != null) {
+					cookiesMap = UrlHandler.getCookiesMap(loginInfo.getCookies());
 				}
-				// setup request
-				conn.setConnectTimeout(CommonValue.TIME_OUT * 1000);
+
+				Document docHTML = null;
+				docHTML = Jsoup.connect(url).userAgent(CommonValue.USER_AGENT).timeout(CommonValue.TIME_OUT * 1000)
+						.cookies(cookiesMap).get();
+				docHTML.outputSettings().charset(Config.get(EnumConfigKey.ENCODING).toString());
+				back = docHTML.html();
+			} else {
+
+				InputStream is = null;
+				HttpURLConnection conn = null;
+				int respondCode = 0;
+
+				conn = (HttpURLConnection) u.openConnection();
 				conn.setRequestProperty("User-Agent", CommonValue.USER_AGENT);
 				// gen a random ip to passing
 				if (url.contains("truyencv")) {
@@ -294,25 +323,53 @@ public class GetHtmlCss {
 				if (url.contains("wikidich")) {
 					conn.setRequestProperty("Host", "wikidich.com");
 				}
-			}
-			is = conn.getInputStream();
+				// set cookies
+				if (loginInfo != null) {
+					conn.setRequestProperty("Cookie", loginInfo.getCookies());
+				}
 
-			BufferedReader br = new BufferedReader(
-					new InputStreamReader(is, Config.get(EnumConfigKey.ENCODING).toString()));
-			String tempReader = "";
-			StringBuilder sb = new StringBuilder();
-			// get respond content.
-			while ((tempReader = br.readLine()) != null) {
-				sb.append(tempReader);
-				sb.append("\n");
-			}
+				conn.connect();
+				respondCode = conn.getResponseCode();
 
-			br.close();
+				if (respondCode == 301) {
+					String redirect = conn.getHeaderField("Location");
+					conn.disconnect();
+					if (redirect.startsWith("https://")) {
+						conn = (HttpsURLConnection) new URL(redirect).openConnection();
+					} else {
+						conn = (HttpURLConnection) new URL(redirect).openConnection();
+					}
+					// setup request
+					conn.setConnectTimeout(CommonValue.TIME_OUT * 1000);
+					conn.setRequestProperty("User-Agent", CommonValue.USER_AGENT);
+					// gen a random ip to passing
+					if (url.contains("truyencv")) {
+						conn.setRequestProperty("X-Forwarded-For", IpHandler.getNewIPAddress());
+					}
+					// gen a random ip to passing
+					if (url.contains("wikidich")) {
+						conn.setRequestProperty("Host", "wikidich.com");
+					}
+				}
+				is = conn.getInputStream();
 
-			if (conn != null) {
-				conn.disconnect();
+				BufferedReader br = new BufferedReader(new InputStreamReader(is, "UTF-8"));// Config.get(EnumConfigKey.ENCODING).toString()));
+				String tempReader = "";
+				StringBuilder sb = new StringBuilder();
+				// get respond content.
+				while ((tempReader = br.readLine()) != null) {
+					sb.append(tempReader);
+					sb.append("\n");
+				}
+
+				br.close();
+
+				if (conn != null) {
+					conn.disconnect();
+				}
+				sb = customHtmlStringBeforeParse(sb, url);
+				back = sb.toString();
 			}
-			return sb.toString();
 		} catch (Exception e) {
 			e.printStackTrace();
 		}

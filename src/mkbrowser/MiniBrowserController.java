@@ -7,12 +7,18 @@ import static javafx.concurrent.Worker.State.FAILED;
 
 import java.io.IOException;
 import java.lang.reflect.Field;
+import java.net.CookieHandler;
 import java.net.Proxy;
+import java.net.URI;
+import java.net.URISyntaxException;
 import java.net.URL;
 import java.net.URLConnection;
 import java.net.URLStreamHandler;
 import java.net.URLStreamHandlerFactory;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.ResourceBundle;
 
 import javax.swing.SwingUtilities;
@@ -27,6 +33,8 @@ import javafx.fxml.Initializable;
 import javafx.scene.control.Alert;
 import javafx.scene.control.Alert.AlertType;
 import javafx.scene.control.Button;
+import javafx.scene.control.ButtonBar.ButtonData;
+import javafx.scene.control.ButtonType;
 import javafx.scene.control.Label;
 import javafx.scene.control.MenuButton;
 import javafx.scene.control.MenuItem;
@@ -41,9 +49,11 @@ import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebEvent;
 import javafx.scene.web.WebView;
 import javafx.stage.Stage;
+import javafx.util.Callback;
 import main.Main;
 import mkgethtml.Config;
 import mkgethtml.Enumeration.EnumConfigKey;
+import models.LoginInfo;
 import resource.text.Messages;
 import utils.CommonValue;
 
@@ -59,7 +69,7 @@ public class MiniBrowserController implements Initializable {
 	private static final String IMAGE_MIME_TYPE_PREFIX = "image/";
 	private Boolean isLoadImage = true;
 	public static int MaxHistoryBackForward = 50;
-
+	public String pageCode = "";
 	/*
 	 * list address in history
 	 */
@@ -89,7 +99,7 @@ public class MiniBrowserController implements Initializable {
 	@FXML
 	MenuButton mnubFunction;
 	@FXML
-	MenuItem mnuUnblockTruyenCV;
+	MenuItem mnuSaveLoginInfo;
 	@FXML
 	MenuButton mnubSetting;
 	@FXML
@@ -219,41 +229,6 @@ public class MiniBrowserController implements Initializable {
 
 			}
 		});
-		mnuUnblockTruyenCV.setOnAction(new EventHandler<ActionEvent>() {
-
-			@Override
-			public void handle(ActionEvent event) {
-
-				String cookie = (String) engine.executeScript("document.cookie");
-				int userIndex = cookie.indexOf("USER=");
-				if (userIndex > -1) {
-					String ret = cookie.substring(userIndex, cookie.length());
-					String lstFind[] = ret.split(";");
-					if (lstFind.length > 0) {
-						String userID = lstFind[0];
-						Config.put(EnumConfigKey.TRUYENCVUSERID, userID, true);
-						System.out.println("SUCCESS: " + userID);
-						Alert alert = new Alert(AlertType.INFORMATION);
-						alert.setTitle(Messages.getString("MKBrowser.dialog.unblockTruyenCVSuccess"));
-						alert.setHeaderText(null);
-						alert.setContentText(Messages.getString("MKBrowser.dialog.unblockTruyenCVTextSuccess"));
-						Stage stage = (Stage) alert.getDialogPane().getScene().getWindow();
-						stage.getIcons().add(new Image(getClass().getResource("/resource/box-16.png").toString()));
-						alert.showAndWait();
-					}
-				} else {
-					// unlogin
-					Alert alert = new Alert(AlertType.WARNING);
-					alert.setTitle(Messages.getString("MKBrowser.dialog.unblockTruyenCVSuccess"));
-					alert.setHeaderText(null);
-					alert.setContentText(Messages.getString("MKBrowser.dialog.truyencvUnlogged"));
-					Stage stage = (Stage) alert.getDialogPane().getScene().getWindow();
-					stage.getIcons().add(new Image(getClass().getResource("/resource/box-16.png").toString()));
-					alert.showAndWait();
-				}
-
-			}
-		});
 
 		mnuEnableImage.setOnAction(new EventHandler<ActionEvent>() {
 
@@ -279,7 +254,54 @@ public class MiniBrowserController implements Initializable {
 
 			}
 		});
+		// save login info
+		mnuSaveLoginInfo.setOnAction(new EventHandler<ActionEvent>() {
 
+			@Override
+			public void handle(ActionEvent event) {
+
+				Alert alert = new Alert(AlertType.CONFIRMATION);
+				alert.setTitle(Messages.getString("MKBrowser.dialog.confirmLoggedTitle"));
+				alert.setContentText(
+						String.format(Messages.getString("MKBrowser.dialog.confirmLoggedAndSave"), pageCode));
+				alert.setHeaderText(null);
+				alert.setResultConverter(new Callback<ButtonType, ButtonType>() {
+
+					@Override
+					public ButtonType call(ButtonType param) {
+						if (param != null && param.getButtonData() == ButtonData.OK_DONE) {
+							// save cookies
+							CookieHandler cookies = CookieHandler.getDefault();
+							Map<String, List<String>> headers = new LinkedHashMap<String, List<String>>();
+							Map<String, List<String>> cookiesMap = new LinkedHashMap<String, List<String>>();
+							try {
+								String location = engine.getLocation();
+								cookiesMap = cookies.get(new URI(location), headers);
+								List<String> lstCookies = cookiesMap.get("Cookie");
+
+								if (lstCookies.size() > 0) {
+									LoginInfo loginInfo = new LoginInfo(pageCode);
+									loginInfo.setCookies(lstCookies.get(0));
+									// save cookies
+									if (location.toLowerCase().contains(pageCode.toLowerCase())) {
+										Config.updateLoginInfo(loginInfo, pageCode);
+									}
+								}
+
+							} catch (IOException | URISyntaxException e) {
+								e.printStackTrace();
+							}
+
+						}
+						return param;
+					}
+				});
+				Stage stage = (Stage) alert.getDialogPane().getScene().getWindow();
+				stage.getIcons().add(new Image(getClass().getResource("/resource/box-16.png").toString()));
+				alert.showAndWait();
+
+			}
+		});
 		webEnginEvent();
 		// handle loading image
 		handleLoadingImageOnBrowser();
@@ -291,7 +313,7 @@ public class MiniBrowserController implements Initializable {
 	 */
 	private void localized() {
 		mnubFunction.setText(Messages.getString("MKBrowser.fx.mnubFunction"));
-		mnuUnblockTruyenCV.setText(Messages.getString("MKBrowser.fx.mnuUnblockTruyenCV"));
+		mnuSaveLoginInfo.setText(Messages.getString("MKBrowser.fx.mnuSaveLoginInfo"));
 
 		mnubSetting.setText(Messages.getString("MKBrowser.fx.mnubSetting"));
 		if (isLoadImage) {

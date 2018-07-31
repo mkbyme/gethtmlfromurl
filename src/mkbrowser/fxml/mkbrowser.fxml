@@ -52,7 +52,7 @@
 				</Button>
 				<MenuButton fx:id="mnubFunction" mnemonicParsing="false" text="Function">
 					<items>
-						<MenuItem fx:id="mnuUnblockTruyenCV" mnemonicParsing="false" text="Unblock TruyenCV" />
+                  <MenuItem fx:id="mnuSaveLoginInfo" mnemonicParsing="false" text="Save Login" />
 					</items>
 					<HBox.margin>
 						<Insets left="4.0" />

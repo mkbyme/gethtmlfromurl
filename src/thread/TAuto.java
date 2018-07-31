@@ -20,6 +20,7 @@ import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Scanner;
 
 import javax.swing.JButton;
 import javax.swing.JLabel;
@@ -33,17 +34,16 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 
 import main.DownloadRange;
-import main.Main;
 import mkgethtml.Config;
 import mkgethtml.Enumeration.EnumConfigKey;
 import mkgethtml.GetHtmlCsMix;
 import mkgethtml.GetHtmlCss;
-import mkgethtml.UrlHandler;
 import models.Chapter;
 import models.PageConfig;
 import resource.text.Messages;
 import utils.CommonExceptionHandle;
 import utils.CommonValue;
+import utils.UrlHandler;
 
 /**
  * @author Adminz
@@ -81,7 +81,7 @@ public class TAuto implements Runnable {
 	Boolean isDivideFile = false;
 	String extension = "html";
 	String folderMutilFilePath = "";
-	String fileNameWithoutExtension="";
+	String fileNameWithoutExtension = "";
 
 	ArrayList<MutilDownload> mutilThread;
 
@@ -129,13 +129,13 @@ public class TAuto implements Runnable {
 			try {
 				u = new URL(txtUrl);
 
-				if (Config.isSupport(u.getHost()) == 1) {
-					this.p = Config.getByPageCode(u.getHost());
+				if (Config.isSupportHost(u.getHost()) == 1) {
+					this.p = Config.getHostConfigByPageCode(u.getHost());
 				}
 				if (isDivideFile) {
 					fileNameWithoutExtension = tempFileName.replaceAll(".txt", "").replaceAll(".html", "");
-					folderMutilFilePath = Paths.get(fileName).toFile().getParent() + "\\" + fileNameWithoutExtension + "_GHFU_"
-							+ String.valueOf(new Date().getTime());
+					folderMutilFilePath = Paths.get(fileName).toFile().getParent() + "\\" + fileNameWithoutExtension
+							+ "_GHFU_" + String.valueOf(new Date().getTime());
 					File f = new File(folderMutilFilePath);
 					if (!f.exists()) {
 						f.mkdir();
@@ -182,10 +182,8 @@ public class TAuto implements Runnable {
 					// not divide to mutilfile then
 					if (!isDivideFile) {
 						isError = writeConcatenateFile(isError);
-					} else {
-						// remove checked;
-						Main.window.chckbxOneFilePer.setSelected(false);
 					}
+
 					lblStatus.setText(Messages.getGlobalString("lblStatus.stop"));
 					// reenable button
 					btnCancel.setEnabled(false);
@@ -213,9 +211,6 @@ public class TAuto implements Runnable {
 					e.printStackTrace();
 					btnResume.setEnabled(true);
 					CommonExceptionHandle.HandleException(e, Messages.getGlobalString("error.occurWhenWrittingFile"));
-				} finally {
-					// clean temp files
-					deleteOldFiles();
 				}
 			}
 		}
@@ -235,24 +230,34 @@ public class TAuto implements Runnable {
 		BufferedWriter writter;
 		writter = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(fileName), encoding));
 
-		// if not html -> allow write table of content.
-		if (!fileName.contains(".txt")) {
+		// concate file.
+		Path dir = Paths.get(storyTempFolder);
+		BufferedReader br = null;
+		if (extension == ".html") {
+			isError = saveHtmlFile(writter, dir, br);
+		} else if (extension == ".txt") {
+			isError = saveTextFile(writter, dir, br);
+		}
+		return isError;
+	}
+
+	/*
+	 * save html file
+	 */
+	public Boolean saveHtmlFile(BufferedWriter writter, Path dir, BufferedReader br) {
+		Boolean firstTime = true;
+		Boolean isError = false;
+		try {
+			// open html
 			writter.write(CommonValue.getHtmlOpenString(storyTitle));
 			if (ebookInfo != null && !ebookInfo.isEmpty()) {
 				writter.write(CommonValue.getAnchorIDandTitle(-1, Messages.getGlobalString("text.ebookInfo")));
 			}
-		}
-		// concate file.
-		Path dir = Paths.get(storyTempFolder);
-		Boolean firstTime = true;
-		BufferedReader br = null;
-		try {
 			DirectoryStream<Path> stream = Files.newDirectoryStream(dir, "*.{html}");
-
 			for (Path entry : stream) {
 
 				if (firstTime) {
-					if (entry.toFile().getName().startsWith("C") && !fileName.contains(".txt")) {
+					if (entry.toFile().getName().startsWith("C")) {
 						writter.write("<a name=\"start\"></a>");
 						if (ebookInfo != null && !ebookInfo.isEmpty()) {
 							writter.write(ebookInfo);
@@ -262,19 +267,13 @@ public class TAuto implements Runnable {
 				}
 				br = new BufferedReader(new InputStreamReader(new FileInputStream(entry.toFile()), encoding));
 				String line = "";
-				if (!fileName.contains(".txt")) {
-					while ((line = br.readLine()) != null) {
-						writter.write(line + lineBreak);
-					}
-				} else {
-					while ((line = br.readLine()) != null) {
-						line = removeHtmlString(line);
-
-						writter.write(line);
-					}
+				while ((line = br.readLine()) != null) {
+					writter.write(line + lineBreak);
 				}
 				br.close();
 			}
+			// close html
+			writter.write(CommonValue.getHtmlCloseString());
 		} catch (IOException x) {
 			CommonExceptionHandle.HandleException(x, Messages.getGlobalString("error.hasErrorWhenWrite"));
 			System.err.println(x);
@@ -282,14 +281,70 @@ public class TAuto implements Runnable {
 			isError = true;
 		} finally {
 			if (br != null) {
-				br.close();
+				try {
+					br.close();
+				} catch (IOException e) {
+					e.printStackTrace();
+				}
+			}
+			if (writter != null) {
+				try {
+					writter.close();
+				} catch (IOException e) {
+					e.printStackTrace();
+				}
 			}
 		}
-		if (!fileName.contains(".txt")) {
-			writter.write(CommonValue.getHtmlCloseString());
-		}
-		writter.close();
 		return isError;
+
+	}
+
+	/*
+	 * save html file
+	 */
+	public Boolean saveTextFile(BufferedWriter writter, Path dir, BufferedReader br) {
+		Boolean isError = false;
+		try {
+			DirectoryStream<Path> stream = Files.newDirectoryStream(dir, "*.{txt}");
+			for (Path entry : stream) {
+				br = new BufferedReader(new InputStreamReader(new FileInputStream(entry.toFile()), encoding));
+				String line = "", bakLine = "";
+				while ((line = br.readLine()) != null) {
+					bakLine = line;
+					line = removeHtmlString(line);
+					if (line != bakLine) {
+						writter.write(line);
+					} else {
+						// not dif after remove -> this is a line of text only
+						// -> add break after
+						writter.write(line);
+						writter.write(lineBreak);
+					}
+				}
+				br.close();
+			}
+		} catch (IOException x) {
+			CommonExceptionHandle.HandleException(x, Messages.getGlobalString("error.hasErrorWhenWrite"));
+			x.printStackTrace();
+			isError = true;
+		} finally {
+			if (br != null) {
+				try {
+					br.close();
+				} catch (IOException e) {
+					e.printStackTrace();
+				}
+			}
+			if (writter != null) {
+				try {
+					writter.close();
+				} catch (IOException e) {
+					e.printStackTrace();
+				}
+			}
+		}
+		return isError;
+
 	}
 
 	/**
@@ -305,27 +360,6 @@ public class TAuto implements Runnable {
 		line = line.replaceAll("<[^>]*>", "");
 		line = line.replace("&nbsp;", "");
 		return line;
-	}
-
-	void deleteOldFiles() {
-		Path ptemp = Paths.get(System.getProperty("java.io.tmpdir"), tempFileName);
-		if (Files.exists(ptemp)) {
-			try (DirectoryStream<Path> stream = Files.newDirectoryStream(ptemp, "*")) {
-				for (Path entry : stream) {
-					Files.delete(entry);
-				}
-			} catch (IOException x) {
-				System.err.println(x);
-			}
-			try {
-				Files.delete(ptemp);
-			} catch (IOException e) {
-				e.printStackTrace();
-				log.append(String.format(Messages.getGlobalString("error.errorMessage"), e.getMessage()));
-				log.setCaretPosition(log.getDocument().getLength());
-
-			}
-		}
 	}
 
 	void doWork() {
@@ -392,10 +426,54 @@ public class TAuto implements Runnable {
 		// read last indexs
 		Path dir = Paths.get(storyTempFolder);
 		ArrayList<Integer> arr = new ArrayList<>();
-
+		Boolean success = true;
+		String fileContent = "";
 		try (DirectoryStream<Path> stream = Files.newDirectoryStream(dir, "*.{txt}")) {
 			for (Path entry : stream) {
-				arr.add(Integer.parseInt(Files.readAllLines(entry).get(0)));
+				if (!entry.toString().endsWith(".bak.txt")) {
+					try {
+						File file = entry.toFile();
+						Scanner scanner = new Scanner(file);
+						fileContent = scanner.nextLine();
+						scanner.close();
+
+					} catch (Exception e) {
+
+						e.printStackTrace();
+					}
+					try {
+						arr.add(Integer.parseInt(fileContent));
+					} catch (NumberFormatException e) {
+						success = false;
+						e.printStackTrace();
+					}
+				}
+
+			}
+			if (!success) {
+				arr.removeAll(arr);
+				for (Path entry : stream) {
+					if (entry.toString().endsWith(".bak.txt")) {
+						try {
+							File file = entry.toFile();
+							Scanner scanner = new Scanner(file);
+							fileContent = scanner.nextLine();
+							scanner.close();
+
+						} catch (Exception e) {
+
+							e.printStackTrace();
+						}
+						try {
+							arr.add(Integer.parseInt(fileContent));
+						} catch (NumberFormatException e) {
+							CommonExceptionHandle.HandleException(e,
+									"Thử vào thư mục %temp% và sửa lại chỉ số INDEX.. để tải tiếp");
+							e.printStackTrace();
+						}
+					}
+
+				}
 			}
 		} catch (IOException x) {
 			System.err.println(x);
@@ -416,7 +494,7 @@ public class TAuto implements Runnable {
 	void generateNewMutilThread() {
 		try {
 			// Create temp folder, gen random file
-			tempFileName = "GHFU" + String.valueOf(new Date().getTime()) + tempFileName;
+			tempFileName = CommonValue.TMP_PREFIX + String.valueOf(new Date().getTime()) + tempFileName;
 			Path ptemp = Paths.get(System.getProperty("java.io.tmpdir"), tempFileName);
 
 			Files.createDirectory(ptemp);
@@ -480,6 +558,7 @@ public class TAuto implements Runnable {
 		String hostPattern = UrlHandler.getHostFromPattern(p.getCssQueryGetListChapter(), txtUrl);
 		String pageingPattern = "";
 		Boolean isAsoluted = p.getIsChapterLinkAsolute();
+		Boolean isUseJsoupGet = p.getIsUseJsoupGet();
 
 		// if config encoding already is UTF-8 then do nothing, else setup it
 		if (!Config.get(EnumConfigKey.ENCODING).equals("UTF-8")) {
@@ -533,7 +612,9 @@ public class TAuto implements Runnable {
 						urlTemp = processPagingPattern(pageingPattern, i);
 					}
 					// get doc by ENCODING
-					docHTML = Jsoup.parse(mkgethtml.GetHtmlCss.getHtmlStringFromURLbyCharset(urlTemp), encoding);
+					// get Charset AutoMatic
+					docHTML = Jsoup.parse(mkgethtml.GetHtmlCss.getHtmlStringFromURLbyCharset(urlTemp, isUseJsoupGet),
+							encoding);
 
 					// first only
 					if (i == 0) {
@@ -625,7 +706,14 @@ public class TAuto implements Runnable {
 			isAjax = true;
 			break;
 		case "wikidich.com":
-			listChapter.addAll(GetHtmlCsMix.getListChaptersOnPageWikiDich(txtUrl, p.getCssQueryGetListChapter()));
+			listChapter.addAll(GetHtmlCsMix.getListChaptersOnPageWikiDich(txtUrl, p.getCssQueryGetListChapter(),
+					p.getIsUseJsoupGet()));
+			regenLinkRelativeOrAsoluted(listChapter, hostPattern, isAsoluted, u);
+			isAjax = true;
+			break;
+		case "truyen.tangthuvien.vn":
+			listChapter.addAll(GetHtmlCsMix.getListChaptersOnPageTruyenTangThuVien(txtUrl,
+					p.getCssQueryGetListChapter(), p.getIsUseJsoupGet()));
 			regenLinkRelativeOrAsoluted(listChapter, hostPattern, isAsoluted, u);
 			isAjax = true;
 			break;
@@ -815,7 +903,8 @@ public class TAuto implements Runnable {
 							// re-get chapter has been detect that's
 							// robot
 							c = GetHtmlCss.getChapterTitleAndContent(chapterIndex, listChapter.get(chapterIndex),
-									cssChapterTitle, cssChapterContent, cssRemoveContent, isEnableChapterSign);
+									cssChapterTitle, cssChapterContent, cssRemoveContent, isEnableChapterSign,
+									p.getIsUseJsoupGet());
 							lockO.notifyAll();
 						} else {
 							bIsStopDownload = true;
@@ -846,7 +935,8 @@ public class TAuto implements Runnable {
 							cancel();
 						} else {
 							c = GetHtmlCss.getChapterTitleAndContent(chapterIndex, listChapter.get(chapterIndex),
-									cssChapterTitle, cssChapterContent, cssRemoveContent, isEnableChapterSign);
+									cssChapterTitle, cssChapterContent, cssRemoveContent, isEnableChapterSign,
+									p.getIsUseJsoupGet());
 						}
 
 					}

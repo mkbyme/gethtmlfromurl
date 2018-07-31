@@ -42,6 +42,7 @@ import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
 import mkgethtml.Config;
+import mkgethtml.Enumeration;
 import mkgethtml.Enumeration.EnumConfigKey;
 import utils.CommonValue;
 
@@ -364,7 +365,7 @@ public class Setting extends JDialog {
 
 	void writeConfig() {
 
-		Config.saveConfig();
+		Config.saveConfig(Enumeration.ConfigType.Setting);
 		Locale.setDefault(new Locale(Config.get(EnumConfigKey.LANGUAGE).toString()));
 		setTitle(ResourceBundle.getBundle("resource.text.messages").getString("Setting.this.title"));
 		rdbtnVietnamese

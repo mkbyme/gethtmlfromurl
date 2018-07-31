@@ -72,9 +72,11 @@ import com.jgoodies.forms.layout.FormLayout;
 import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
+import common.CommonKey;
 import javafx.application.Platform;
 import mkbrowser.MKBrowser;
 import mkgethtml.Config;
+import mkgethtml.Enumeration;
 import mkgethtml.Enumeration.EnumConfigKey;
 import mkgethtml.GetHtmlCss;
 import models.PageConfig;
@@ -82,6 +84,8 @@ import resource.text.Messages;
 import thread.TAuto;
 import utils.CheckUpdate;
 import utils.CommonValue;
+import utils.FileUtil;
+import utils.UrlHandler;
 
 public class UI {
 	private static void addPopup(Component component, final JPopupMenu popup) {
@@ -134,13 +138,19 @@ public class UI {
 	JButton btnCancel;
 	JButton btnDownload;
 	JButton btnResume;
-	JTextArea txtLog;
+	public JTextArea txtLog;
 	JPopupMenu popupMenu;
 	JCheckBox chckbxAddEbookInfo;
 	JCheckBox chckbxDownloadFrom;
 	public JCheckBox chckbxOneFilePer;
 	JButton btnHelp;
 	PageConfig p;
+	JComboBox<String> cboHostType;
+	JMenuItem mntmLoginTo;
+	/*
+	 * button count host
+	 */
+	public JButton btnHostCount;
 
 	CopyRightInfo cri;
 
@@ -155,6 +165,17 @@ public class UI {
 	 */
 	public UI() {
 		initialize();
+
+		try {
+			// set User UX
+			Object chkOneFilePerChapState = Config.get(Enumeration.EnumConfigKey.REMEMBER_ONE_PER_FILE);
+			if (chkOneFilePerChapState != null) {
+				Boolean chkState = (Boolean) chkOneFilePerChapState;
+				chckbxOneFilePer.setSelected(chkState);
+			}
+		} catch (Exception e) {
+			e.printStackTrace();
+		}
 	}
 
 	CheckUpdate checkUpdate(Boolean isCheckOnly) throws IOException {
@@ -163,7 +184,7 @@ public class UI {
 			Update frameUpdate = null;
 			if (!check.isAppUpdated) {
 				frameUpdate = new Update(
-						String.format(Messages.getGlobalString("notify.updateSoftware"), CommonValue.appVersion,
+						String.format(Messages.getGlobalString("notify.updateSoftware"), CommonValue.APP_VERSION,
 								check.jarName.replaceAll("[^\\.\\d]", "")),
 						check.message, Messages.getGlobalString("btn.update"), Messages.getGlobalString("btn.skip"),
 						check);
@@ -191,7 +212,7 @@ public class UI {
 		try {
 			URL u = new URL(txtURL.getText());
 			// check program can serilizaber this host or not
-			int checkHost = Config.isSupport(u.getHost());
+			int checkHost = Config.isSupportHost(u.getHost());
 			if (checkHost == 0) {
 				JOptionPane.showMessageDialog(null,
 						String.format(Messages.getGlobalString("notify.hostDoesNotSupportTryAddOne"), u.getHost()));
@@ -284,10 +305,10 @@ public class UI {
 			}
 			// save recent folder;
 			Config.put(EnumConfigKey.RECENT_FOLDER, jfc.getSelectedFile().getParentFile().getPath());
-			Config.saveConfig();
+			Config.saveConfig(Enumeration.ConfigType.Setting);
 
 			tAuto = new TAuto(btnCancel, btnDownload, btnResume, u.toString(), path, lblStatus, txtLog, progressBar,
-					cri != null ? cri.ebookInfo : "",chckbxOneFilePer.isSelected());
+					cri != null ? cri.ebookInfo : "", chckbxOneFilePer.isSelected());
 			tAuto.start();
 
 		} catch (MalformedURLException e) {
@@ -295,22 +316,47 @@ public class UI {
 		}
 	}
 
+	void updateHostCount() {
+		btnHostCount.setText(Config.getAllHostConfig().size() + " Host");
+	}
+
 	/*
 	 * Load pageconfig from ghfuConfig.data to combobox with filter
 	 */
-	void GetListToCombo(String filterChain) {
+	void getListToCombo(String filterChain) {
 
 		cboPageConfigList.removeAllItems();
+		int filterGroup = 0;// All
+		filterGroup = cboHostType.getSelectedIndex();
+
 		if (filterChain.length() < 3) {
-			for (PageConfig pageConfig : Config.getAll()) {
+			for (PageConfig pageConfig : Config.getAllHostConfig()) {
 				if (!pageConfig.getIsManualGet()) {
-					cboPageConfigList.addItem(pageConfig);
+					// all
+					if (filterGroup == 0) {
+						cboPageConfigList.addItem(pageConfig);
+
+					} else if (filterGroup == 1 && pageConfig.getIsVietNameseHost()) {
+						// viet nam's host
+						cboPageConfigList.addItem(pageConfig);
+					} else if (filterGroup == 2 && !pageConfig.getIsVietNameseHost()) {
+						cboPageConfigList.addItem(pageConfig);
+					}
 				}
 			}
 		} else {
-			for (PageConfig pageConfig : Config.getAll()) {
+			for (PageConfig pageConfig : Config.getAllHostConfig()) {
 				if (!pageConfig.getIsManualGet() && pageConfig.getPageCode().contains(filterChain)) {
-					cboPageConfigList.addItem(pageConfig);
+					// all
+					if (filterGroup == 0) {
+						cboPageConfigList.addItem(pageConfig);
+
+					} else if (filterGroup == 1 && pageConfig.getIsVietNameseHost()) {
+						// viet nam's host
+						cboPageConfigList.addItem(pageConfig);
+					} else if (filterGroup == 2) {
+						cboPageConfigList.addItem(pageConfig);
+					}
 				}
 			}
 		}
@@ -349,25 +395,29 @@ public class UI {
 			public void windowClosing(WindowEvent arg0) {
 				if (!btnDownload.isEnabled()) {
 					int confirm = JOptionPane.showOptionDialog(null, Messages.getGlobalString("warning.inDownloading"),
-							Messages.getGlobalString("title.Downloading"), JOptionPane.YES_NO_OPTION,
+							Messages.getGlobalString("title.downloading"), JOptionPane.YES_NO_OPTION,
 							JOptionPane.QUESTION_MESSAGE, null,
 							new String[] { Messages.getGlobalString("btn.yes"), Messages.getGlobalString("btn.no") },
 							Messages.getGlobalString("btn.no"));
 					if (confirm == JOptionPane.YES_OPTION) {
 						Platform.exit();
+						FileUtil.deleteOldFiles();
 						System.exit(0);
 					}
 
 				} else {
 					Platform.exit();
+					FileUtil.deleteOldFiles();
 					System.exit(0);
 				}
 			}
 
 			@Override
 			public void windowOpened(WindowEvent arg0) {
-				GetListToCombo("");
+				getListToCombo("");
+				btnHostCount.setText(Config.getAllHostConfig().size() + " Host");
 			}
+
 		});
 		jfrmUiGetHtml.setIconImage(Toolkit.getDefaultToolkit().getImage(UI.class.getResource("/resource/box-16.png")));
 		jfrmUiGetHtml.setTitle(CommonValue.getAppName() + " - by Mkbyme");
@@ -501,7 +551,7 @@ public class UI {
 			public void actionPerformed(ActionEvent e) {
 				if (!btnDownload.isEnabled()) {
 					int confirm = JOptionPane.showOptionDialog(null, Messages.getGlobalString("warning.inDownloading"),
-							Messages.getGlobalString("title.Downloading"), JOptionPane.YES_NO_OPTION,
+							Messages.getGlobalString("title.downloading"), JOptionPane.YES_NO_OPTION,
 							JOptionPane.QUESTION_MESSAGE, null,
 							new String[] { Messages.getGlobalString("btn.yes"), Messages.getGlobalString("btn.no") },
 							Messages.getGlobalString("btn.no"));
@@ -579,7 +629,7 @@ public class UI {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				try {
-					java.awt.Desktop.getDesktop().browse(new URI("https://sourceforge.net/projects/gethtmlfromurl/"));
+					java.awt.Desktop.getDesktop().browse(new URI(CommonKey.LinkDownloadApp));
 				} catch (IOException e) {
 					e.printStackTrace();
 				} catch (URISyntaxException e) {
@@ -598,7 +648,7 @@ public class UI {
 			@Override
 			public void actionPerformed(ActionEvent e2) {
 				try {
-					java.awt.Desktop.getDesktop().browse(new URI("https://www.facebook.com/gethtmlfromurl/?rc=p"));
+					java.awt.Desktop.getDesktop().browse(new URI(CommonKey.LinkFanPage));
 				} catch (IOException e) {
 					e.printStackTrace();
 				} catch (URISyntaxException e) {
@@ -617,7 +667,7 @@ public class UI {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 				try {
-					java.awt.Desktop.getDesktop().browse(new URI("http://forum.truyencv.com/showthread.php?t=2125"));
+					java.awt.Desktop.getDesktop().browse(new URI(CommonKey.GuideLinkHowToUse));
 				} catch (IOException e) {
 					e.printStackTrace();
 				} catch (URISyntaxException e) {
@@ -633,7 +683,7 @@ public class UI {
 			@Override
 			public void actionPerformed(ActionEvent e1) {
 				try {
-					java.awt.Desktop.getDesktop().browse(new URI("http://forum.truyencv.com/showthread.php?t=2266"));
+					java.awt.Desktop.getDesktop().browse(new URI(CommonKey.GuideLinkHowToConvert));
 				} catch (IOException e) {
 					e.printStackTrace();
 				} catch (URISyntaxException e) {
@@ -649,8 +699,7 @@ public class UI {
 			@Override
 			public void actionPerformed(ActionEvent e1) {
 				try {
-					java.awt.Desktop.getDesktop().browse(new URI(
-							"http://forum.truyencv.com/showthread.php?t=2125&page=6&p=31601&viewfull=1#post31601"));
+					java.awt.Desktop.getDesktop().browse(new URI(CommonKey.GuideLinkAddHost));
 				} catch (IOException e) {
 					e.printStackTrace();
 				} catch (URISyntaxException e) {
@@ -685,18 +734,28 @@ public class UI {
 		JMenu mnTweak = new JMenu(Messages.getString("UI.mnTweak.text")); //$NON-NLS-1$
 		menuBar.add(mnTweak);
 
-		JMenuItem mntmTruyencvUnlimit = new JMenuItem(Messages.getString("UI.mntmTruyencvUnlimit.text"));
-		mntmTruyencvUnlimit.addActionListener(new ActionListener() {
-			public void actionPerformed(ActionEvent e) {
+		mntmLoginTo = new JMenuItem(Messages.getString("UI.mntmLoginto.text")); //$NON-NLS-1$
+		mntmLoginTo.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				// login menu action
 				if (Main.browser == null) {
 					Main.browser = new MKBrowser();
 				}
+				cboPageConfigList.getSelectedItem();
 				Main.browser.setVisible(true);
-				Main.browser.loadURL("http://truyencv.com/");
+				p = (PageConfig) cboPageConfigList.getSelectedItem();
+				String url = "https://google.com";
+				String pageCode = "google.com";
+				if (p != null) {
+					pageCode = p.getPageCode();
+					url = UrlHandler.normalizeHost(pageCode);
+				}
+				// load and save pageCode -> to save LoginInfo for later
+				Main.browser.loadURL(url, pageCode);
 			}
 		});
-		mntmTruyencvUnlimit.setIcon(new ImageIcon(UI.class.getResource("/resource/truyencvfav.png")));
-		mnTweak.add(mntmTruyencvUnlimit);
+		mntmLoginTo.setIcon(new ImageIcon(UI.class.getResource("/resource/login-icon-16.png")));
+		mnTweak.add(mntmLoginTo);
 
 		JLabel lblUrl = new JLabel(Messages.getString("UI.lblUrl.text")); //$NON-NLS-1$ //$NON-NLS-2$
 
@@ -755,9 +814,12 @@ public class UI {
 		cboPageConfigList.addItemListener(new ItemListener() {
 			@Override
 			public void itemStateChanged(ItemEvent arg0) {
+				// update text guid and login
 				p = (PageConfig) cboPageConfigList.getSelectedItem();
 				if (p != null) {
 					btnHelp.setText(Messages.getString("UI.btnHelp.text") + "\"" + p.getPageCode() + "\"");
+					mntmLoginTo
+							.setText(String.format(Messages.getString("UI.mntmLoginto.textFormat"), p.getPageCode()));
 				}
 			}
 		});
@@ -798,43 +860,41 @@ public class UI {
 		btnHelp.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
+				int buttonOption = JOptionPane.YES_NO_OPTION;
 				String options[] = new String[] { Messages.getGlobalString("btn.copyLinkDemo"),
 						Messages.getGlobalString("btn.close") };
-				if (JOptionPane.showOptionDialog(null, p.getTextGuide(), Messages.getGlobalString("title.help"),
-						JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options,
-						options[0]) == JOptionPane.YES_OPTION) {
-					Clipboard c = Toolkit.getDefaultToolkit().getSystemClipboard();
+
+				if (!p.getScriptJS().trim().isEmpty()) {
+					options = new String[] { Messages.getGlobalString("btn.copyLinkDemo"),
+							Messages.getGlobalString("btn.copyScript"), Messages.getGlobalString("btn.close") };
+					buttonOption = JOptionPane.YES_NO_CANCEL_OPTION;
+				}
+				int result = JOptionPane.showOptionDialog(null, p.getTextGuide(),
+						Messages.getGlobalString("title.help"), buttonOption, JOptionPane.INFORMATION_MESSAGE, null,
+						options, options[0]);
+				Clipboard c = Toolkit.getDefaultToolkit().getSystemClipboard();
+				if (result == JOptionPane.YES_OPTION) {
+
 					c.setContents(new StringSelection(p.getUrlPageTest()), null);
+				} else if (result == JOptionPane.NO_OPTION) {
+					c.setContents(new StringSelection(p.getScriptJS()), null);
 				}
 			}
 		});
 		btnHelp.setIcon(new ImageIcon(UI.class.getResource("/resource/help-desk-icon.png")));
 		jfrmUiGetHtml.getContentPane()
-				.setLayout(new FormLayout(new ColumnSpec[] {
-				FormSpecs.LABEL_COMPONENT_GAP_COLSPEC,
-				ColumnSpec.decode("80px"),
-				FormSpecs.LABEL_COMPONENT_GAP_COLSPEC,
-				ColumnSpec.decode("319px:grow"),
-				FormSpecs.LABEL_COMPONENT_GAP_COLSPEC,
-				ColumnSpec.decode("110px"),
-				FormSpecs.LABEL_COMPONENT_GAP_COLSPEC,},
-			new RowSpec[] {
-				FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC,
-				RowSpec.decode("23px"),
-				FormSpecs.UNRELATED_GAP_ROWSPEC,
-				RowSpec.decode("24px"),
-				RowSpec.decode("30px"),
-				FormSpecs.RELATED_GAP_ROWSPEC,
-				RowSpec.decode("25px"),
-				FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC,
-				RowSpec.decode("top:74px:grow"),
-				FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC,
-				RowSpec.decode("23px"),
-				FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC,
-				RowSpec.decode("24px"),
-				FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC,
-				RowSpec.decode("155px:grow"),
-				FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC,}));
+				.setLayout(new FormLayout(new ColumnSpec[] { FormSpecs.LABEL_COMPONENT_GAP_COLSPEC,
+						ColumnSpec.decode("99px"), FormSpecs.LABEL_COMPONENT_GAP_COLSPEC,
+						ColumnSpec.decode("319px:grow"), FormSpecs.LABEL_COMPONENT_GAP_COLSPEC,
+						ColumnSpec.decode("110px"), FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, },
+						new RowSpec[] { FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("23px"),
+								FormSpecs.UNRELATED_GAP_ROWSPEC, RowSpec.decode("24px"), RowSpec.decode("30px"),
+								FormSpecs.RELATED_GAP_ROWSPEC, RowSpec.decode("25px"),
+								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("top:74px:grow"),
+								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("23px"),
+								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("24px"),
+								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("155px:grow"),
+								FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, }));
 
 		JLabel lblFilterHost = new JLabel(Messages.getString("UI.lblFilterHost.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		jfrmUiGetHtml.getContentPane().add(lblFilterHost, "2, 4, right, fill");
@@ -844,30 +904,25 @@ public class UI {
 		panel_2.setAlignmentX(0.0f);
 		jfrmUiGetHtml.getContentPane().add(panel_2, "4, 4, fill, center");
 		panel_2.setLayout(
-				new FormLayout(new ColumnSpec[] { ColumnSpec.decode("122px:grow"), ColumnSpec.decode("20px"), },
+				new FormLayout(
+						new ColumnSpec[] { ColumnSpec.decode("left:max(60dlu;default)"),
+								ColumnSpec.decode("122px:grow"), ColumnSpec.decode("20px"), },
 						new RowSpec[] { RowSpec.decode("24px"), }));
-		JButton btnX = new JButton("");
-		btnX.setToolTipText(Messages.getString("UI.btnX.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
-		panel_2.add(btnX, "2, 1, left, top");
-		btnX.setInheritsPopupMenu(true);
-		btnX.setDefaultCapable(false);
-		btnX.setSelectedIcon(new ImageIcon(UI.class.getResource("/resource/Delete-16-hover.png")));
-		btnX.setIcon(new ImageIcon(UI.class.getResource("/resource/Delete-16.png")));
-		btnX.setPreferredSize(new Dimension(45, 24));
-		btnX.setMargin(new Insets(0, 0, 0, 0));
-		btnX.setForeground(Color.GRAY);
-		btnX.setBorder(new CompoundBorder());
-		btnX.setBackground(SystemColor.control);
-		btnX.setFocusable(false);
-		btnX.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent arg0) {
-				txtFilter.setText("");
-				GetListToCombo("");
+
+		cboHostType = new JComboBox<String>();
+		cboHostType.addItem(Messages.getGlobalString("const.hostType.All"));
+		cboHostType.addItem(Messages.getGlobalString("const.hostType.vietnam"));
+		cboHostType.addItem(Messages.getGlobalString("const.hostType.International"));
+		cboHostType.setSelectedIndex(0);
+		cboHostType.addItemListener(new ItemListener() {
+			public void itemStateChanged(ItemEvent arg0) {
+				getListToCombo("");
 			}
 		});
+		panel_2.add(cboHostType, "1, 1, fill, fill");
 
 		txtFilter = new JTextField();
+		panel_2.add(txtFilter, "2, 1, fill, fill");
 		txtFilter.addInputMethodListener(new InputMethodListener() {
 			@Override
 			public void caretPositionChanged(InputMethodEvent arg0) {
@@ -881,11 +936,10 @@ public class UI {
 			public void inputMethodTextChanged(InputMethodEvent arg0) {
 			}
 		});
-		panel_2.add(txtFilter, "1, 1, fill, fill");
 		txtFilter.addKeyListener(new KeyAdapter() {
 			@Override
 			public void keyReleased(KeyEvent arg0) {
-				GetListToCombo(txtFilter.getText());
+				getListToCombo(txtFilter.getText());
 				// if length >= 3 and key == Enter show form help
 				if (txtFilter.getText().length() > 2 && arg0.getKeyCode() == '\n' && isHelpShowHitCount == 0) {
 					isHelpShowHitCount++;
@@ -919,70 +973,131 @@ public class UI {
 
 		txtFilter.setText(Messages.getString("UI.txtFilter.text"));
 		txtFilter.setColumns(10);
-								
-								JPanel pnlOption = new JPanel();
-								jfrmUiGetHtml.getContentPane().add(pnlOption, "4, 9, fill, fill");
-								pnlOption.setLayout(new FormLayout(new ColumnSpec[] {
-										ColumnSpec.decode("max(120dlu;default)"),
-										FormSpecs.LABEL_COMPONENT_GAP_COLSPEC,
-										ColumnSpec.decode("default:grow"),},
-									new RowSpec[] {
-										RowSpec.decode("default:grow"),}));
-								
-										JPanel panel_1 = new JPanel();
-										pnlOption.add(panel_1, "1, 1, default, fill");
-										panel_1.setBorder(new TitledBorder(null, Messages.getString("UI.panel_1.borderTitle"), //$NON-NLS-1$ //$NON-NLS-2$
-												TitledBorder.LEFT, TitledBorder.TOP, null, null));
-										panel_1.setLayout(new FormLayout(new ColumnSpec[] { ColumnSpec.decode("143px"), },
-												new RowSpec[] { RowSpec.decode("max(20px;default)"), FormSpecs.LINE_GAP_ROWSPEC,
-														RowSpec.decode("max(20px;default)"), }));
-										
-												chckbxDownloadFrom = new JCheckBox(Messages.getString("UI.chckbxDownloadFrom.text"));
-												panel_1.add(chckbxDownloadFrom, "1, 1, fill, fill");
-												chckbxDownloadFrom.addMouseListener(new MouseAdapter() {
-													@Override
-													public void mouseReleased(MouseEvent arg0) {
-														if (arg0.isPopupTrigger()) {
-															popupMenu.show(arg0.getComponent(), arg0.getX(), arg0.getY());
-														}
-													}
-												});
-												
-														chckbxAddEbookInfo = new JCheckBox(Messages.getString("UI.chckbxAddEbookInfo.text"));
-														chckbxAddEbookInfo.addActionListener(new ActionListener() {
-															@Override
-															public void actionPerformed(ActionEvent arg0) {
-																if (txtURL.getText().trim().equals("")) {
-																	JOptionPane.showMessageDialog(null, Messages.getGlobalString("warning.inputFilePathFirst"));
-																	txtURL.requestFocus();
-																} else if (chckbxAddEbookInfo.isSelected()) {
-																	cri = new CopyRightInfo(btnDownload);
-																	cri.setVisible(true);
-																}
-																chckbxAddEbookInfo.setSelected(false);
-															}
-														});
-														panel_1.add(chckbxAddEbookInfo, "1, 3, fill, fill");
-														
-														JPanel panel_3 = new JPanel();
-														panel_3.setBorder(new TitledBorder(null, Messages.getString("UI.panel_3.borderTitle"), TitledBorder.LEADING, TitledBorder.TOP, null, null)); //$NON-NLS-1$
-														pnlOption.add(panel_3, "3, 1, fill, fill");
-														panel_3.setLayout(new FormLayout(new ColumnSpec[] {
-																FormSpecs.RELATED_GAP_COLSPEC,
-																ColumnSpec.decode("default:grow"),},
-															new RowSpec[] {
-																FormSpecs.DEFAULT_ROWSPEC,}));
-														
-														chckbxOneFilePer = new JCheckBox(Messages.getString("UI.chckbxOneFilePer.text")); //$NON-NLS-1$
-														panel_3.add(chckbxOneFilePer, "2, 1, fill, center");
-														chckbxAddEbookInfo.addMouseListener(new MouseAdapter() {
-															@Override
-															public void mouseReleased(MouseEvent arg0) {
-																if (arg0.isPopupTrigger()) {
-																	popupMenu.show(arg0.getComponent(), arg0.getX(), arg0.getY());
-																}
-															}
-														});
+		JButton btnX = new JButton("");
+		btnX.setToolTipText(Messages.getString("UI.btnX.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
+		panel_2.add(btnX, "3, 1, left, top");
+		btnX.setInheritsPopupMenu(true);
+		btnX.setDefaultCapable(false);
+		btnX.setSelectedIcon(new ImageIcon(UI.class.getResource("/resource/Delete-16-hover.png")));
+		btnX.setIcon(new ImageIcon(UI.class.getResource("/resource/Delete-16.png")));
+		btnX.setPreferredSize(new Dimension(45, 24));
+		btnX.setMargin(new Insets(0, 0, 0, 0));
+		btnX.setForeground(Color.GRAY);
+		btnX.setBorder(new CompoundBorder());
+		btnX.setBackground(SystemColor.control);
+		btnX.setFocusable(false);
+		btnX.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				txtFilter.setText("");
+				getListToCombo("");
+			}
+		});
+
+		btnHostCount = new JButton(Messages.getString("UI.btnBtnhostcount.text")); //$NON-NLS-1$
+		btnHostCount.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent arg0) {
+				String message = Messages.getString("UI.hostInfoMessage");
+				int totalHost = Config.getAllHostConfig().size();
+				int countList[] = new int[4];
+				countList[0] = 0;
+				countList[1] = 0;
+				countList[2] = 0;
+				countList[3] = 0;// host việt
+				Config.getAllHostConfig().forEach(a -> {
+					if (a.getIsManualGet()) {
+						countList[1]++;
+					} else if (a.getIsForumType()) {
+						countList[2]++;
+					} else if (a.getIsVietNameseHost()) {
+						countList[3]++;// host việt
+					} else {
+						countList[0]++;
+					}
+				});
+				message = String.format(message, countList[0], countList[1], countList[2], countList[3], totalHost);
+				JOptionPane.showMessageDialog(null, message, Messages.getString("UI.hostInfoMesageTitle"),
+						JOptionPane.INFORMATION_MESSAGE);
+			}
+		});
+		btnHostCount.setFont(new Font("Tahoma", Font.BOLD, 13));
+		btnHostCount.setToolTipText(Messages.getString("UI.btnBtnhostcount.toolTipText")); //$NON-NLS-1$
+		btnHostCount.setHorizontalAlignment(SwingConstants.RIGHT);
+		btnHostCount.setContentAreaFilled(false);
+		btnHostCount.setBorderPainted(false);
+		btnHostCount.setBorder(null);
+		btnHostCount.setForeground(new Color(50, 205, 50));
+		btnHostCount.setBackground(Color.LIGHT_GRAY);
+		jfrmUiGetHtml.getContentPane().add(btnHostCount, "2, 5, fill, fill");
+
+		JPanel pnlOption = new JPanel();
+		jfrmUiGetHtml.getContentPane().add(pnlOption, "4, 9, fill, fill");
+		pnlOption
+				.setLayout(new FormLayout(
+						new ColumnSpec[] { ColumnSpec.decode("max(120dlu;default)"),
+								FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, ColumnSpec.decode("default:grow"), },
+						new RowSpec[] { RowSpec.decode("default:grow"), }));
+
+		JPanel panel_1 = new JPanel();
+		pnlOption.add(panel_1, "1, 1, default, fill");
+		panel_1.setBorder(new TitledBorder(null, Messages.getString("UI.panel_1.borderTitle"), //$NON-NLS-1$ //$NON-NLS-2$
+				TitledBorder.LEFT, TitledBorder.TOP, null, null));
+		panel_1.setLayout(new FormLayout(new ColumnSpec[] { ColumnSpec.decode("143px"), },
+				new RowSpec[] { RowSpec.decode("max(20px;default)"), FormSpecs.LINE_GAP_ROWSPEC,
+						RowSpec.decode("max(20px;default)"), }));
+
+		chckbxDownloadFrom = new JCheckBox(Messages.getString("UI.chckbxDownloadFrom.text"));
+		panel_1.add(chckbxDownloadFrom, "1, 1, fill, fill");
+		chckbxDownloadFrom.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseReleased(MouseEvent arg0) {
+				if (arg0.isPopupTrigger()) {
+					popupMenu.show(arg0.getComponent(), arg0.getX(), arg0.getY());
+				}
+			}
+		});
+
+		chckbxAddEbookInfo = new JCheckBox(Messages.getString("UI.chckbxAddEbookInfo.text"));
+		chckbxAddEbookInfo.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				if (txtURL.getText().trim().equals("")) {
+					JOptionPane.showMessageDialog(null, Messages.getGlobalString("warning.inputFilePathFirst"));
+					txtURL.requestFocus();
+				} else if (chckbxAddEbookInfo.isSelected()) {
+					cri = new CopyRightInfo(btnDownload);
+					cri.setVisible(true);
+				}
+				chckbxAddEbookInfo.setSelected(false);
+			}
+		});
+		panel_1.add(chckbxAddEbookInfo, "1, 3, fill, fill");
+
+		JPanel panel_3 = new JPanel();
+		panel_3.setBorder(new TitledBorder(null, Messages.getString("UI.panel_3.borderTitle"), TitledBorder.LEADING, //$NON-NLS-1$
+				TitledBorder.TOP, null, null));
+		pnlOption.add(panel_3, "3, 1, fill, fill");
+		panel_3.setLayout(new FormLayout(
+				new ColumnSpec[] { FormSpecs.RELATED_GAP_COLSPEC, ColumnSpec.decode("default:grow"), }, new RowSpec[] {
+						FormSpecs.DEFAULT_ROWSPEC, FormSpecs.RELATED_GAP_ROWSPEC, FormSpecs.DEFAULT_ROWSPEC, }));
+
+		chckbxOneFilePer = new JCheckBox(Messages.getString("UI.chckbxOneFilePer.text")); //$NON-NLS-1$
+		chckbxOneFilePer.addItemListener(new ItemListener() {
+			public void itemStateChanged(ItemEvent arg0) {
+				// remember Checkbox one file per chapter state
+				Config.put(EnumConfigKey.REMEMBER_ONE_PER_FILE, chckbxOneFilePer.isSelected(), true);
+			}
+		});
+		panel_3.add(chckbxOneFilePer, "2, 1, fill, center");
+		chckbxAddEbookInfo.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseReleased(MouseEvent arg0) {
+				if (arg0.isPopupTrigger()) {
+					popupMenu.show(arg0.getComponent(), arg0.getX(), arg0.getY());
+				}
+			}
+		});
 
 		JLabel lblTrngThi = new JLabel(Messages.getString("UI.lblTrngThi.text"));
 		jfrmUiGetHtml.getContentPane().add(lblTrngThi, "2, 11, right, default");

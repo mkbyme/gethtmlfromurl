@@ -11,7 +11,9 @@ import java.awt.HeadlessException;
 import java.awt.Insets;
 import java.awt.SystemColor;
 import java.awt.Toolkit;
+import java.awt.datatransfer.Clipboard;
 import java.awt.datatransfer.DataFlavor;
+import java.awt.datatransfer.StringSelection;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
@@ -66,6 +68,7 @@ import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
 import mkgethtml.Config;
+import mkgethtml.Enumeration;
 import mkgethtml.Enumeration.EnumConfigKey;
 import models.PageConfig;
 import resource.text.Messages;
@@ -166,7 +169,7 @@ public class ManualGetUI extends JFrame {
 	void getListToCombo() {
 
 		comboBox.removeAllItems();
-		ArrayList<PageConfig> list = Config.getAll();
+		ArrayList<PageConfig> list = Config.getAllHostConfig();
 		for (PageConfig pageConfig : list) {
 			if (pageConfig.getIsManualGet()) {
 				comboBox.addItem(pageConfig);
@@ -313,10 +316,24 @@ public class ManualGetUI extends JFrame {
 		btnHelp.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				JOptionPane.showMessageDialog(null, p.getTextGuide(),
-						Messages.getString("ManualGetUI.btnHelp.text") + p.getPageCode(),
-						JOptionPane.INFORMATION_MESSAGE);
+
+				if (p.getScriptJS().trim() != "") {
+					String options[] = new String[] { Messages.getGlobalString("btn.copyScript"),
+							Messages.getGlobalString("btn.close") };
+					Clipboard c = Toolkit.getDefaultToolkit().getSystemClipboard();
+					if (JOptionPane.showOptionDialog(null, p.getTextGuide(), Messages.getGlobalString("title.help"),
+							JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options,
+							options[0]) == JOptionPane.YES_OPTION) {
+
+						c.setContents(new StringSelection(p.getScriptJS()), null);
+					}
+				} else {
+					JOptionPane.showMessageDialog(null, p.getTextGuide(),
+							Messages.getString("ManualGetUI.btnHelp.text") + p.getPageCode(),
+							JOptionPane.INFORMATION_MESSAGE);
+				}
 			}
+
 		});
 		btnHelp.setIcon(new ImageIcon(ManualGetUI.class.getResource("/resource/help-desk-icon.png")));
 		btnHelp.setBorder(null);
@@ -422,7 +439,7 @@ public class ManualGetUI extends JFrame {
 				}
 				// save recent folder;
 				Config.put(EnumConfigKey.RECENT_FOLDER, jfc.getSelectedFile().getParentFile().getPath());
-				Config.saveConfig();
+				Config.saveConfig(Enumeration.ConfigType.Setting);
 
 				txtLog.setText("");
 

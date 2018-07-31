@@ -3,6 +3,7 @@ package thread;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.OutputStreamWriter;
+import java.io.RandomAccessFile;
 import java.nio.charset.Charset;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -29,9 +30,11 @@ public class MutilDownload implements Runnable {
 	Boolean isChapterLinkAsolute = true;
 	Boolean isEnableChapterSign = false;
 	Boolean isForumType = false;
+	Boolean isUseHttpURLConnection = true;
 	Thread t = null;
-	Path pHead, pContent, pIndex, pSingle;
-	OutputStreamWriter oswHead = null, oswContent = null, oswIndex = null, oswSingle = null;
+	Path pHead, pContent, pIndex, pSingle, pIndexBak;
+	OutputStreamWriter oswHead = null, oswContent = null, oswSingle = null;
+	RandomAccessFile ranIndex = null, ranIndexBak = null;
 	TAuto tAuto;
 	/**
 	 * object hold thread
@@ -50,6 +53,7 @@ public class MutilDownload implements Runnable {
 		pHead = Paths.get(tAuto.storyTempFolder, "AH" + threadID + fileName);
 		pContent = Paths.get(tAuto.storyTempFolder, "C" + threadID + fileName);
 		pIndex = Paths.get(tAuto.storyTempFolder, "INDEX" + threadID + ".txt");
+		pIndexBak = Paths.get(tAuto.storyTempFolder, "INDEX" + threadID + ".bak.txt");
 		try {
 			// not divide file
 			if (!tAuto.isDivideFile) {
@@ -58,7 +62,8 @@ public class MutilDownload implements Runnable {
 				oswContent = new OutputStreamWriter(new FileOutputStream(pContent.toString(), true),
 						Charset.forName(tAuto.encoding));
 
-				oswIndex = new OutputStreamWriter(new FileOutputStream(pIndex.toFile(), false));
+				ranIndex = new RandomAccessFile(pIndex.toFile(), "rw");
+				ranIndexBak = new RandomAccessFile(pIndexBak.toFile(), "rw");
 			} else {
 				// folder path divide single file
 				pSingle = Paths.get(tAuto.folderMutilFilePath);
@@ -77,6 +82,42 @@ public class MutilDownload implements Runnable {
 			t.checkAccess();
 			t.interrupt();
 			t = null;
+			try {
+				if (ranIndex != null) {
+					ranIndex.close();
+				}
+			} catch (IOException e1) {
+				e1.printStackTrace();
+			}
+			try {
+				if (ranIndexBak != null) {
+					ranIndexBak.close();
+				}
+			} catch (IOException e1) {
+				e1.printStackTrace();
+			}
+			try {
+				if (oswHead != null) {
+					oswHead.close();
+				}
+			} catch (IOException e1) {
+				e1.printStackTrace();
+			}
+			try {
+				if (oswContent != null) {
+					oswContent.close();
+				}
+			} catch (IOException e1) {
+				e1.printStackTrace();
+			}
+			try {
+				if (oswSingle != null) {
+					oswSingle.close();
+				}
+			} catch (IOException e1) {
+				e1.printStackTrace();
+			}
+
 		}
 	}
 
@@ -88,6 +129,7 @@ public class MutilDownload implements Runnable {
 		isChapterLinkAsolute = tAuto.p.getIsChapterLinkAsolute();
 		isEnableChapterSign = tAuto.p.getIsEnableChapterSign();
 		isForumType = tAuto.p.getIsForumType();
+		isUseHttpURLConnection = tAuto.p.getIsUseJsoupGet();
 		String sPageCode = tAuto.p.getPageCode().toLowerCase();
 
 		try {
@@ -104,9 +146,13 @@ public class MutilDownload implements Runnable {
 							cssChapterContent, isEnableChapterSign);
 					// default (all)
 				}
-				if (sPageCode.equals("truyencv.com")) {
+				// tangthucac.com (specs host)
+				else if (sPageCode.equals("tangthucac.com")) {
+					c = GetHtmlCsMix.getChapterTitleTangThuCacDotCom(tAuto.txtUrl, i + 1, tAuto.listChapter.get(i),
+							cssChapterTitle, cssChapterContent, cssRemoveContent, isEnableChapterSign);
+				} else if (sPageCode.equals("truyencv.com")) {
 					c = GetHtmlCss.getChapterTitleAndContent(i, tAuto.listChapter.get(i), cssChapterTitle,
-							cssChapterContent, cssRemoveContent, isEnableChapterSign);
+							cssChapterContent, cssRemoveContent, isEnableChapterSign, isUseHttpURLConnection);
 					// if need to do input capcha
 					if (c.getIsHasCapchaBlock()) {
 						// if before that is done and got RECAPTCHA then set
@@ -125,7 +171,7 @@ public class MutilDownload implements Runnable {
 
 				} else {
 					c = GetHtmlCss.getChapterTitleAndContent(i, tAuto.listChapter.get(i), cssChapterTitle,
-							cssChapterContent, cssRemoveContent, isEnableChapterSign);
+							cssChapterContent, cssRemoveContent, isEnableChapterSign, isUseHttpURLConnection);
 				}
 
 				if (!tAuto.isDivideFile) {
@@ -137,15 +183,27 @@ public class MutilDownload implements Runnable {
 						}
 					}
 					oswContent.write(c.getContent());
-					oswIndex = new OutputStreamWriter(new FileOutputStream(pIndex.toFile(), false));
-					oswIndex.write(String.valueOf(i));
-					oswIndex.close();
+					if (i > -1) {
+						String value = String.valueOf(i);
+						ranIndex.setLength(0);
+						ranIndex.writeBytes(value);
+						ranIndexBak.setLength(0);
+						ranIndexBak.writeBytes(value);
+					}
 				} else {
 					// write single file
 					Path saveSingle = Paths.get(tAuto.folderMutilFilePath,
 							tAuto.fileNameWithoutExtension + "-" + String.valueOf(i + 1) + tAuto.extension);
 					if (tAuto.extension == ".txt") {
+						c.setTitle(tAuto.removeHtmlString(c.getTitle()));
 						c.setContent(tAuto.removeHtmlString(c.getContent()));
+					}
+					if (!c.getContent().contains(c.getTitle())) {
+						if (tAuto.extension == ".txt") {
+							c.setContent(c.getTitle() + TAuto.lineBreak + c.getContent());
+						} else {
+							c.setContent(c.getTitle() + "<br/>" + c.getContent());
+						}
 					}
 					oswSingle = new OutputStreamWriter(new FileOutputStream(saveSingle.toFile()),
 							Charset.forName(tAuto.encoding));
@@ -159,7 +217,6 @@ public class MutilDownload implements Runnable {
 						oswSingle.write(c.getContent());
 						oswSingle.write(CommonValue.getHtmlCloseString());
 					}
-					oswSingle.write(c.getContent());
 					oswSingle.close();
 				}
 				tAuto.updateUICount(c.getTitle(), threadID, i);
@@ -167,6 +224,20 @@ public class MutilDownload implements Runnable {
 
 			}
 		} catch (IOException | InterruptedException e) {
+			try {
+				if (ranIndex != null) {
+					ranIndex.close();
+				}
+			} catch (IOException e1) {
+				e1.printStackTrace();
+			}
+			try {
+				if (ranIndexBak != null) {
+					ranIndexBak.close();
+				}
+			} catch (IOException e1) {
+				e1.printStackTrace();
+			}
 			try {
 				if (oswHead != null) {
 					oswHead.close();
@@ -177,13 +248,6 @@ public class MutilDownload implements Runnable {
 			try {
 				if (oswContent != null) {
 					oswContent.close();
-				}
-			} catch (IOException e1) {
-				e1.printStackTrace();
-			}
-			try {
-				if (oswIndex != null) {
-					oswIndex.close();
 				}
 			} catch (IOException e1) {
 				e1.printStackTrace();
@@ -200,6 +264,20 @@ public class MutilDownload implements Runnable {
 			tAuto.log.setCaretPosition(tAuto.log.getDocument().getLength());
 		} finally {
 			try {
+				if (ranIndex != null) {
+					ranIndex.close();
+				}
+			} catch (IOException e1) {
+				e1.printStackTrace();
+			}
+			try {
+				if (ranIndexBak != null) {
+					ranIndexBak.close();
+				}
+			} catch (IOException e1) {
+				e1.printStackTrace();
+			}
+			try {
 				if (oswHead != null) {
 					oswHead.close();
 				}
@@ -209,13 +287,6 @@ public class MutilDownload implements Runnable {
 			try {
 				if (oswContent != null) {
 					oswContent.close();
-				}
-			} catch (IOException e1) {
-				e1.printStackTrace();
-			}
-			try {
-				if (oswIndex != null) {
-					oswIndex.close();
 				}
 			} catch (IOException e1) {
 				e1.printStackTrace();

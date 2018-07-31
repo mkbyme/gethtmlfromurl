@@ -1,4 +1,4 @@
-package mkgethtml;
+package utils;
 
 import java.beans.XMLDecoder;
 import java.beans.XMLEncoder;
@@ -13,9 +13,7 @@ public class XMLParse {
 	@SuppressWarnings("resource")
 	public static Object loadConfig(String filePath) throws FileNotFoundException {
 		Object o = null;
-
 		o = new XMLDecoder(new BufferedInputStream(new FileInputStream(filePath))).readObject();
-
 		return o;
 	}
 

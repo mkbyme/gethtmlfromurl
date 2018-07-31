@@ -62,14 +62,18 @@ import mkgethtml.Enumeration;
 import mkgethtml.Enumeration.EnumConfigKey;
 import mkgethtml.GetHtmlCsMix;
 import mkgethtml.GetHtmlCss;
-import mkgethtml.UrlHandler;
 import models.PageConfig;
 import resource.text.Messages;
+import utils.UrlHandler;
+
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import javax.swing.JTabbedPane;
 
 public class PageConfigManager extends JFrame {
 
 	enum FONT_TYPE {
-		NORMAL, ADD, EDIT, DELETE, NONE
+		NORMAL, ADD, EDIT, DELETE, NONE, DUPLICATE
 	}
 
 	/**
@@ -134,6 +138,14 @@ public class PageConfigManager extends JFrame {
 	private JCheckBox chkForumType;
 
 	private JTextField txtFilter;
+	private JCheckBox chkIsVietNamHost;
+	private JLabel lblDivchapter;
+	private JCheckBox chkIsUseJsoupGet;
+	private JTabbedPane tabbedPane;
+	private JScrollPane scrollPane_2;
+	private JTextArea txtScript;
+	private JButton btnClearLog;
+	private JButton btnDuplicate;
 
 	/**
 	 * Create the frame.
@@ -215,9 +227,10 @@ public class PageConfigManager extends JFrame {
 				TitledBorder.LEADING, TitledBorder.TOP, null, null));
 		panel_2.setLayout(new FormLayout(
 				new ColumnSpec[] { FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, ColumnSpec.decode("112px"),
-						FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, ColumnSpec.decode("196px"),
-						FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, ColumnSpec.decode("287px:grow"),
-						FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, },
+						FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, ColumnSpec.decode("196px:grow"),
+						FormSpecs.RELATED_GAP_COLSPEC, FormSpecs.DEFAULT_COLSPEC, FormSpecs.RELATED_GAP_COLSPEC,
+						FormSpecs.DEFAULT_COLSPEC, FormSpecs.LABEL_COMPONENT_GAP_COLSPEC,
+						ColumnSpec.decode("18px:grow"), FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, },
 				new RowSpec[] { FormSpecs.MIN_ROWSPEC, FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, FormSpecs.MIN_ROWSPEC,
 						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, FormSpecs.MIN_ROWSPEC,
 						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, FormSpecs.MIN_ROWSPEC,
@@ -270,7 +283,7 @@ public class PageConfigManager extends JFrame {
 
 		chckboxUseForManualGET.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
 				.getString("PageConfigManager.chckbxIsManualGet.toolTipText"));
-		panel_2.add(chckboxUseForManualGET, "4, 1, 3, 1, left, center");
+		panel_2.add(chckboxUseForManualGET, "4, 1, 7, 1, left, center");
 
 		JLabel lblMTrang = new JLabel(
 				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.lblHost.text")); //$NON-NLS-1$ //$NON-NLS-2$
@@ -278,7 +291,7 @@ public class PageConfigManager extends JFrame {
 
 		txtHost = new JTextField();
 		txtHost.setColumns(10);
-		panel_2.add(txtHost, "4, 3, 3, 1, fill, top");
+		panel_2.add(txtHost, "4, 3, 7, 1, fill, top");
 
 		JLabel lblPagePattern = new JLabel(
 				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.lblPagePattern.text")); //$NON-NLS-1$ //$NON-NLS-2$
@@ -290,7 +303,7 @@ public class PageConfigManager extends JFrame {
 		txtPagePattern.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
 				.getString("PageConfigManager.txtPagePattern.toolTipText")); //$NON-NLS-1$
 		txtPagePattern.setColumns(10);
-		panel_2.add(txtPagePattern, "4, 5, 3, 1, fill, top");
+		panel_2.add(txtPagePattern, "4, 5, 7, 1, fill, top");
 
 		cboPageStateWhenOver = new JComboBox<>();// $NON-NLS-1$
 		cboPageStateWhenOver.addItem(Enumeration.OverMaxSizePageCountState.MOVE_TO_FIRST);
@@ -305,17 +318,43 @@ public class PageConfigManager extends JFrame {
 		// //$NON-NLS-2$
 		cboPageStateWhenOver.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
 				.getString("PageConfigManager.chckbxOverloadGotoFirst.toolTipText")); //$NON-NLS-1$
-		panel_2.add(cboPageStateWhenOver, "4, 7, 3, 1, fill, top");
+		panel_2.add(cboPageStateWhenOver, "4, 7, 7, 1, fill, top");
 
 		chckbxEnableChapterSign = new JCheckBox(ResourceBundle.getBundle("resource.text.messages")
 				.getString("PageConfigManager.chckbxEnableChapterSign.text"));
-		panel_2.add(chckbxEnableChapterSign, "4, 9, left, center");
+		panel_2.add(chckbxEnableChapterSign, "4, 9, fill, fill");
+
+		chkForumType = new JCheckBox(
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.chckbxForumType.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		chkForumType.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				txtListChapter.setEnabled(chkForumType.isSelected());
+
+				if (chkForumType.isSelected()) {
+					lblDivchapter.setText(Messages.getString("PageConfigManager.lblDivchapter.textSelectAll"));
+				} else {
+					lblDivchapter.setText(Messages.getString("PageConfigManager.lblDivchapter.text"));
+				}
+			}
+		});
+		panel_2.add(chkForumType, "6, 9, fill, fill");
+
+		chkIsVietNamHost = new JCheckBox(
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.cbIsVietNamHost.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		panel_2.add(chkIsVietNamHost, "8, 9, fill, fill");
+
+		chkIsUseJsoupGet = new JCheckBox(
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.cbIsUseJsoupGet.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		chkIsUseJsoupGet.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
+				.getString("PageConfigManager.cbIsUseJsoupGet.toolTipText")); //$NON-NLS-1$
+		panel_2.add(chkIsUseJsoupGet, "10, 9, fill, fill");
 
 		JPanel panel_3 = new JPanel();
 		panel_3.setBorder(new TitledBorder(null,
 				ResourceBundle.getBundle("resource.text.messages").getString("Setting.panel_3.borderTitle"), //$NON-NLS-1$ //$NON-NLS-2$
 				TitledBorder.LEADING, TitledBorder.TOP, null, null));
-		panel_2.add(panel_3, "2, 11, 6, 1, fill, fill");
+		panel_2.add(panel_3, "2, 11, 10, 1, fill, fill");
 		panel_3.setLayout(new FormLayout(
 				new ColumnSpec[] { ColumnSpec.decode("103px"), FormSpecs.LABEL_COMPONENT_GAP_COLSPEC,
 						ColumnSpec.decode("193px"), FormSpecs.LABEL_COMPONENT_GAP_COLSPEC,
@@ -375,21 +414,6 @@ public class PageConfigManager extends JFrame {
 		lblDivchapter.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
 				.getString("PageConfigManager.lblDivchapter.toolTipText")); //$NON-NLS-1$
 		lblDivchapter.setHorizontalAlignment(SwingConstants.CENTER);
-
-		chkForumType = new JCheckBox(
-				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.chckbxForumType.text")); //$NON-NLS-1$ //$NON-NLS-2$
-		chkForumType.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent arg0) {
-				txtListChapter.setEnabled(chkForumType.isSelected());
-				if (chkForumType.isSelected()) {
-					lblDivchapter.setText(Messages.getString("PageConfigManager.lblDivchapter.textSelectAll"));
-				} else {
-					lblDivchapter.setText(Messages.getString("PageConfigManager.lblDivchapter.text"));
-				}
-			}
-		});
-		panel_2.add(chkForumType, "6, 9, left, center");
 
 		panel_3.add(lblDivchapter, "1, 4, right, center");
 
@@ -482,21 +506,51 @@ public class PageConfigManager extends JFrame {
 
 		JLabel lblGuide = new JLabel(
 				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.lblGuide.text"));
-		panel_2.add(lblGuide, "2, 13, right, center");
+		lblGuide.setToolTipText(
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.lblGuide.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
+		lblGuide.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent arg0) {
+				panel_3.setVisible(!panel_3.isVisible());
+			}
+		});
+		panel_2.add(lblGuide, "2, 13, right, fill");
+
+		tabbedPane = new JTabbedPane(JTabbedPane.RIGHT);
+		panel_2.add(tabbedPane, "4, 13, 7, 1, fill, fill");
 
 		scrollPane_1 = new JScrollPane();
+		tabbedPane.addTab(
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.scrollPane_1.title"), //$NON-NLS-1$ //$NON-NLS-2$
+				null, scrollPane_1,
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.scrollPane_1.tooltip")); //$NON-NLS-1$ //$NON-NLS-2$
 		txtGuide = new JTextArea();
 		txtGuide.setFont(UIManager.getFont("TextArea.font"));
 		txtGuide.setForeground(new Color(240, 248, 255));
 		txtGuide.setBackground(new Color(0, 128, 0));
 		txtGuide.setText("");
 		scrollPane_1.setViewportView(txtGuide);
-		panel_2.add(scrollPane_1, "4, 13, 3, 1, fill, fill");
+
+		scrollPane_2 = new JScrollPane();
+		tabbedPane.addTab(
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.scrollPane_2.title"), //$NON-NLS-1$ //$NON-NLS-2$
+				null, scrollPane_2,
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.scrollPane_2.tooltip")); //$NON-NLS-1$ //$NON-NLS-2$
+		tabbedPane.setEnabledAt(1, true);
+
+		txtScript = new JTextArea();
+		txtScript.setCaretColor(Color.WHITE);
+		txtScript.setText("");
+		txtScript.setForeground(new Color(240, 248, 255));
+		txtScript.setFont(UIManager.getFont("TextArea.font"));
+		txtScript.setBackground(Color.GRAY);
+		scrollPane_2.setViewportView(txtScript);
 
 		panel_4 = new JPanel();
 		contentPane.add(panel_4, "4, 2, right, top");
 		panel_4.setLayout(new FormLayout(new ColumnSpec[] { ColumnSpec.decode("right:default"), },
 				new RowSpec[] { RowSpec.decode("23px"), FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("23px"),
+						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, FormSpecs.DEFAULT_ROWSPEC,
 						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("23px"),
 						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("23px"),
 						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("23px"),
@@ -511,14 +565,19 @@ public class PageConfigManager extends JFrame {
 		btnAdd = new JButton(
 				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.btnAdd.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		panel_4.add(btnAdd, "1, 3, fill, fill");
+		// duplicate
+		btnDuplicate = new JButton(
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.btnDuplicate.text")); //$NON-NLS-1$ //$NON-NLS-2$
+
+		panel_4.add(btnDuplicate, "1, 5, fill, fill");
 
 		btnEdit = new JButton(
 				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.btnEdit.text")); //$NON-NLS-1$ //$NON-NLS-2$
-		panel_4.add(btnEdit, "1, 5, fill, center");
+		panel_4.add(btnEdit, "1, 7, fill, center");
 
 		btnDelete = new JButton(
 				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.btnDelete.text")); //$NON-NLS-1$ //$NON-NLS-2$
-		panel_4.add(btnDelete, "1, 7, fill, center");
+		panel_4.add(btnDelete, "1, 9, fill, center");
 		btnDelete.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -530,11 +589,11 @@ public class PageConfigManager extends JFrame {
 
 		btnSave = new JButton(
 				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.btnSave.text")); //$NON-NLS-1$ //$NON-NLS-2$
-		panel_4.add(btnSave, "1, 9, fill, center");
+		panel_4.add(btnSave, "1, 11, fill, center");
 
 		btnCancel = new JButton(
 				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.btnCancel.text")); //$NON-NLS-1$ //$NON-NLS-2$
-		panel_4.add(btnCancel, "1, 11, fill, top");
+		panel_4.add(btnCancel, "1, 13, fill, top");
 		btnCancel.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -576,7 +635,13 @@ public class PageConfigManager extends JFrame {
 				GetListToCombo("");
 			}
 		});
+		btnDuplicate.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				setLogColorAndActionType(FONT_TYPE.DUPLICATE);
+				setComponentEnable(true);
 
+			}
+		});
 		JScrollPane scrollPane = new JScrollPane();
 		scrollPane.addMouseWheelListener(new MouseWheelListener() {
 			@Override
@@ -607,6 +672,8 @@ public class PageConfigManager extends JFrame {
 		panel_1.setLayout(new FlowLayout(FlowLayout.LEFT, 5, 5));
 
 		btnDefault = new JButton("");
+		btnDefault.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
+				.getString("PageConfigManager.btnDefault.toolTipText")); //$NON-NLS-1$
 		btnDefault.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
@@ -621,6 +688,8 @@ public class PageConfigManager extends JFrame {
 		panel_1.add(btnDefault);
 
 		btnBig = new JButton("");
+		btnBig.setToolTipText(
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.btnBig.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
 		btnBig.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -640,6 +709,8 @@ public class PageConfigManager extends JFrame {
 		panel_1.add(btnBig);
 
 		btnSmall = new JButton("");
+		btnSmall.setToolTipText(
+				ResourceBundle.getBundle("resource.text.messages").getString("PageConfigManager.btnSmall.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
 		btnSmall.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
@@ -657,17 +728,33 @@ public class PageConfigManager extends JFrame {
 		btnSmall.setBorderPainted(false);
 		btnSmall.setContentAreaFilled(false);
 		panel_1.add(btnSmall);
+
+		btnClearLog = new JButton("");
+		btnClearLog.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseClicked(MouseEvent e) {
+				txtLog.setText("");
+			}
+		});
+		btnClearLog.setToolTipText(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
+				.getString("PageConfigManager.btnClearLog.toolTipText")); //$NON-NLS-1$
+		btnClearLog.setIcon(new ImageIcon(PageConfigManager.class.getResource("/resource/Delete-16-hover.png")));
+		btnClearLog.setPreferredSize(new Dimension(16, 16));
+		btnClearLog.setIconTextGap(0);
+		btnClearLog.setContentAreaFilled(false);
+		btnClearLog.setBorderPainted(false);
+		panel_1.add(btnClearLog);
 	}
 
 	void GetListToCombo(String filterChain) {
 
 		cboPageConfigList.removeAllItems();
 		if (filterChain.length() < 3) {
-			for (PageConfig pageConfig : Config.getAll()) {
+			for (PageConfig pageConfig : Config.getAllHostConfig()) {
 				cboPageConfigList.addItem(pageConfig);
 			}
 		} else {
-			for (PageConfig pageConfig : Config.getAll()) {
+			for (PageConfig pageConfig : Config.getAllHostConfig()) {
 				if (pageConfig.getPageCode().contains(filterChain)) {
 					cboPageConfigList.addItem(pageConfig);
 				}
@@ -930,6 +1017,7 @@ public class PageConfigManager extends JFrame {
 
 			switch (actionType) {
 			case ADD:
+			case DUPLICATE:
 				p = new PageConfig();
 				if (!chckboxUseForManualGET.isSelected()) {
 					p.setPageCode(u.getHost().toString().toLowerCase());
@@ -957,13 +1045,17 @@ public class PageConfigManager extends JFrame {
 				p.setIsRevertChapterList(chckbxRevertListChapter.isSelected());
 				p.setCssFilter(txtCssRemoveContent.getText());
 				p.setTextGuide(txtGuide.getText());
+				p.setScriptJS(txtScript.getText());
 				p.setIsForumType(chkForumType.isSelected());
-				if (Config.isSupport(p.getPageCode()) != 0) {
+				p.setIsVietNameseHost(chkIsVietNamHost.isSelected());
+				p.setIsUseJsoupGet(chkIsUseJsoupGet.isSelected());
+
+				if (Config.isSupportHost(p.getPageCode()) != 0) {
 					JOptionPane.showMessageDialog(null, String.format(
 							Messages.getGlobalString("notify.hostAlreadyExistTryEditFunction"), p.getPageCode()));
 					return;
 				} else {
-					Config.add(p);
+					Config.addHost(p);
 					txtLog.append(String.format(Messages.getGlobalString("log.addedHost"), p.getPageCode()));
 				}
 
@@ -996,9 +1088,12 @@ public class PageConfigManager extends JFrame {
 				p.setCssFilter(txtCssRemoveContent.getText());
 				p.setTextGuide(txtGuide.getText());
 				p.setIsForumType(chkForumType.isSelected());
+				p.setIsVietNameseHost(chkIsVietNamHost.isSelected());
+				p.setIsUseJsoupGet(chkIsUseJsoupGet.isSelected());
+				p.setScriptJS(txtScript.getText());
 
-				Config.edit((PageConfig) cboPageConfigList.getSelectedItem(), p);
-				txtLog.append("Đã sửa trang: " + p.getPageCode());
+				Config.editHost((PageConfig) cboPageConfigList.getSelectedItem(), p);
+				txtLog.append(Messages.getGlobalString("log.editedHost") + p.getPageCode());
 				break;
 			case DELETE:
 				p = new PageConfig(u.getHost().toLowerCase());
@@ -1006,7 +1101,7 @@ public class PageConfigManager extends JFrame {
 						String.format(Messages.getGlobalString("question.confirmDelete"), u.getHost()),
 						Messages.getGlobalString("title.delete"), JOptionPane.YES_NO_CANCEL_OPTION,
 						JOptionPane.QUESTION_MESSAGE) == JOptionPane.YES_OPTION) {
-					Config.delete(p.getPageCode());
+					Config.deleteHostByPageCode(p.getPageCode());
 					txtLog.append(String.format(Messages.getGlobalString("log.deletedHost"), p.getPageCode()));
 				}
 				break;
@@ -1021,23 +1116,28 @@ public class PageConfigManager extends JFrame {
 
 		setLogColorAndActionType(FONT_TYPE.NONE);
 		setComponentEnable(false);
-
 		GetListToCombo("");
 		// clear filter
 		txtFilter.setText("");
 		// update GetHtml Frame
-		Main.window.GetListToCombo("");
+		Main.window.getListToCombo("");
+		Main.window.updateHostCount();
 
 	}
 
 	void setComponentEnable(Boolean b) {
-
+		// reset tabpanel state to default tab 0
+		if (!b) {
+			tabbedPane.setSelectedIndex(0);
+		}
 		// clean control
 		chckboxUseForManualGET.setSelected(false);
 		chckbxEnableChapterSign.setSelected(false);
 		chckbxRevertListChapter.setSelected(false);
 		chkTestSelectAll.setSelected(false);
 		chkForumType.setSelected(false);
+		chkIsUseJsoupGet.setSelected(false);
+		chkIsVietNamHost.setSelected(false);
 
 		txtChapterContent.setText("");
 		txtChapterTitle.setText("");
@@ -1047,12 +1147,14 @@ public class PageConfigManager extends JFrame {
 		txtCssRemoveContent.setText("");
 		txtGuide.setText("");
 		txtCssTestAll.setText("");
+		txtScript.setText("");
 
 		// button
 		btnEdit.setEnabled(!b);
 		btnDelete.setEnabled(!b);
 		btnAdd.setEnabled(!b);
 		btnRefresh.setEnabled(!b);
+		btnDuplicate.setEnabled(!b);
 		cboPageConfigList.setEnabled(!b);
 		txtFilter.setEnabled(!b);
 
@@ -1066,6 +1168,8 @@ public class PageConfigManager extends JFrame {
 		chckbxRevertListChapter.setEnabled(b);
 		chkTestSelectAll.setEnabled(b);
 		chkForumType.setEnabled(b);
+		chkIsUseJsoupGet.setEnabled(b);
+		chkIsVietNamHost.setEnabled(b);
 
 		txtChapterContent.setEnabled(b);
 		txtChapterTitle.setEnabled(b);
@@ -1073,8 +1177,10 @@ public class PageConfigManager extends JFrame {
 		txtListChapter.setEnabled(b);
 		txtPagePattern.setEnabled(b);
 		txtGuide.setEnabled(b);
+		txtScript.setEnabled(b);
 		txtCssRemoveContent.setEnabled(b);
 		txtCssTestAll.setEnabled(b);
+		tabbedPane.setEnabled(b);
 
 		btnTestChapterContent.setEnabled(b);
 		btnTestChapterTitle.setEnabled(b);
@@ -1092,7 +1198,12 @@ public class PageConfigManager extends JFrame {
 			txtHost.requestFocus();
 			break;
 		case EDIT:
-			txtLog.append(String.format(Messages.getGlobalString("log.edittingHost"), p.getPageCode()));
+		case DUPLICATE:
+			String logMessage = String.format(Messages.getGlobalString("log.edittingHost"), p.getPageCode());
+			if (actionType == FONT_TYPE.DUPLICATE) {
+				logMessage = String.format(Messages.getGlobalString("log.duplicateHost"), p.getPageCode());
+			}
+			txtLog.append(logMessage);
 			txtChapterContent.setText(p.getCssQueryGetChapterContent());
 			txtChapterTitle.setText(p.getCssQueryGetChapterTitle());
 			txtHost.setText(p.getUrlPageTest());
@@ -1100,12 +1211,15 @@ public class PageConfigManager extends JFrame {
 			txtPagePattern.setText(p.getPagingPattern());
 			txtCssRemoveContent.setText(p.getCssFilter());
 			txtGuide.setText(p.getTextGuide());
+			txtScript.setText(p.getScriptJS());
 			cboPageStateWhenOver.setSelectedItem(p.getOverMaxSizePageCountState());
 			chckbxngPathIsAbsoluted.setSelected(p.getIsChapterLinkAsolute());
 			chckboxUseForManualGET.setSelected(p.getIsManualGet());
 			chckbxEnableChapterSign.setSelected(p.getIsEnableChapterSign());
 			chckbxRevertListChapter.setSelected(p.getIsRevertChapterList());
 			chkForumType.setSelected(p.getIsForumType());
+			chkIsUseJsoupGet.setSelected(p.getIsUseJsoupGet());
+			chkIsVietNamHost.setSelected(p.getIsVietNameseHost());
 
 			txtListChapter.requestFocus();
 			break;
@@ -1116,12 +1230,16 @@ public class PageConfigManager extends JFrame {
 			txtListChapter.setText(p.getCssQueryGetListChapter());
 			txtCssRemoveContent.setText(p.getCssFilter());
 			txtGuide.setText(p.getTextGuide());
+			txtScript.setText(p.getScriptJS());
 			txtPagePattern.setText(p.getPagingPattern());
 			cboPageStateWhenOver.setSelectedItem(p.getOverMaxSizePageCountState());
 			chckbxngPathIsAbsoluted.setSelected(p.getIsChapterLinkAsolute());
 			chckbxEnableChapterSign.setSelected(p.getIsEnableChapterSign());
 			chckbxRevertListChapter.setSelected(p.getIsRevertChapterList());
 			chkForumType.setSelected(p.getIsForumType());
+			chkIsUseJsoupGet.setSelected(p.getIsUseJsoupGet());
+			chkIsVietNamHost.setSelected(p.getIsVietNameseHost());
+
 			txtLog.append(String.format(Messages.getGlobalString("log.prepareDeleteHost"), p.getPageCode()));
 			break;
 
@@ -1130,6 +1248,11 @@ public class PageConfigManager extends JFrame {
 		}
 	}
 
+	/**
+	 * set log color and action
+	 * 
+	 * @param font
+	 */
 	void setLogColorAndActionType(FONT_TYPE font) {
 		switch (font) {
 		case NORMAL:
@@ -1142,6 +1265,10 @@ public class PageConfigManager extends JFrame {
 			break;
 		case EDIT:
 			txtLog.setForeground(Color.ORANGE);
+			break;
+		case DUPLICATE:
+			txtLog.setForeground(Color.GREEN);
+			break;
 		default:
 			break;
 		}
