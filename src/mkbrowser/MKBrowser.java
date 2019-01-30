@@ -10,13 +10,14 @@ import javax.swing.JFrame;
 import javax.swing.JPanel;
 import javax.swing.border.EmptyBorder;
 
+import common.Enumeration.EnumConfigKey;
 import javafx.application.Platform;
 import javafx.embed.swing.JFXPanel;
 import javafx.fxml.FXMLLoader;
 import javafx.scene.Parent;
 import javafx.scene.Scene;
-import mkgethtml.Config;
-import mkgethtml.Enumeration.EnumConfigKey;
+import mk.constant.Constant;
+import mkgethtml.SettingOption;
 
 public class MKBrowser extends JFrame {
 
@@ -54,7 +55,7 @@ public class MKBrowser extends JFrame {
 
 	private void initComponent() {
 
-		Locale.setDefault(new Locale(Config.get(EnumConfigKey.LANGUAGE).toString()));
+		Locale.setDefault(new Locale(SettingOption.getString(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE)));
 		createScene();
 
 		setIconImage(Toolkit.getDefaultToolkit().getImage(MKBrowser.class.getResource("/resource/box-16.png")));

@@ -11,6 +11,7 @@ import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.border.EmptyBorder;
 
+import common.Enumeration.EnumConfigKey;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -18,8 +19,8 @@ import javafx.embed.swing.JFXPanel;
 import javafx.scene.Scene;
 import javafx.scene.web.WebEngine;
 import javafx.scene.web.WebView;
-import mkgethtml.Config;
-import mkgethtml.Enumeration.EnumConfigKey;
+import mk.constant.Constant;
+import mkgethtml.SettingOption;
 import resource.text.Messages;
 
 public class PreviewHtml extends JFrame {
@@ -67,7 +68,7 @@ public class PreviewHtml extends JFrame {
 			// TODO Auto-generated catch block
 			e2.printStackTrace();
 		}
-		Locale.setDefault(new Locale(Config.get(EnumConfigKey.LANGUAGE).toString()));
+		Locale.setDefault(new Locale(SettingOption.getString(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE)));
 		setIconImage(Toolkit.getDefaultToolkit().getImage(PreviewHtml.class.getResource("/resource/box-16.png")));
 		setTitle(Messages.getString("PreviewHtml.this.title")); //$NON-NLS-1$
 		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);

@@ -19,7 +19,6 @@ import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.ArrayList;
 import java.util.Date;
-import java.util.List;
 import java.util.Scanner;
 
 import javax.swing.JButton;
@@ -33,16 +32,20 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 
+import common.CommonExceptionHandle;
+import common.CommonValue;
+import common.Enumeration.EnumConfigKey;
+import log.CommonUILog;
 import main.DownloadRange;
+import main.JShowHelpDialog;
+import mk.constant.Constant;
 import mkgethtml.Config;
-import mkgethtml.Enumeration.EnumConfigKey;
 import mkgethtml.GetHtmlCsMix;
 import mkgethtml.GetHtmlCss;
+import mkgethtml.SettingOption;
 import models.Chapter;
 import models.PageConfig;
 import resource.text.Messages;
-import utils.CommonExceptionHandle;
-import utils.CommonValue;
 import utils.UrlHandler;
 
 /**
@@ -71,9 +74,7 @@ public class TAuto implements Runnable {
 	int size = 0;
 	int type = 0;
 	Boolean isFinish = false;
-	public ArrayList<String> listChapter;
-	public PageConfig p;
-	public String storyTempFolder = "";
+
 	final Object lockO = new Object();
 	String encoding = "UTF-8";
 	Boolean isShowDoCapchaDiaglog = false;
@@ -82,8 +83,24 @@ public class TAuto implements Runnable {
 	String extension = "html";
 	String folderMutilFilePath = "";
 	String fileNameWithoutExtension = "";
-
+	/**
+	 * Count to show help tips on error
+	 */
+	public int DownloadFailedCount = 0;
 	ArrayList<MutilDownload> mutilThread;
+
+	/**
+	 * Use for TOC two level
+	 */
+	Boolean isUseTwoLevelForTOC = false;
+	String twoLevelChapterTitle = "";
+	int twoLevelBreakChapterCount = 50;
+
+	public ArrayList<String> listChapter;
+	public PageConfig p;
+	public String storyTempFolder = "";
+	public int indexOfStartCut = 0;
+	public int indexOfEndCut = 0;
 
 	public TAuto() {
 	}
@@ -103,6 +120,21 @@ public class TAuto implements Runnable {
 		this.isShowDoCapchaDiaglog = false;
 		this.isDoneCapcha = false;
 		this.isDivideFile = isDivideFile;
+		this.DownloadFailedCount = 0;
+		this.indexOfStartCut = 0;
+		this.indexOfEndCut = 0;
+
+		// mkbyme 2018.12.09 - add for 2 level of TOC
+		this.twoLevelBreakChapterCount = SettingOption.getInt(EnumConfigKey.TWO_LEVEL_BREAK_CHAPTER_COUNT,
+				Constant.DEFAULT_TWO_LEVEL_BREAK_CHAPTER_COUNT);
+		this.twoLevelChapterTitle = SettingOption.getString(EnumConfigKey.TWO_LEVEL_CHAPTER_TITLE,
+				Constant.DEFAULT_TWO_LEVEL_CHAPTER_TITLE);
+		this.isUseTwoLevelForTOC = SettingOption.getBoolean(EnumConfigKey.IS_USE_2_LEVEL_FOR_TOC, false);
+
+		if (this.isUseTwoLevelForTOC) {
+			// reset to un-use after use
+			Config.put(EnumConfigKey.IS_USE_2_LEVEL_FOR_TOC, true);
+		}
 		try {
 			tempFileName = Paths.get(fileName).toFile().getName();
 			// save extension
@@ -175,8 +207,7 @@ public class TAuto implements Runnable {
 					// Has error occur when saving
 					Boolean isError = false;
 					Thread.sleep(500);
-					log.append(String.format(Messages.getGlobalString("txtLog.downloadCompletedStartWriteFile")));
-					log.setCaretPosition(log.getDocument().getLength());
+					CommonUILog.info(String.format(Messages.getGlobalString("txtLog.downloadCompletedStartWriteFile")));
 
 					progressBar.setValue(100);
 					// not divide to mutilfile then
@@ -191,23 +222,31 @@ public class TAuto implements Runnable {
 					if (!isError) {
 						// if good
 						if (!CommonExceptionHandle.IsHasException) {
-							log.append(String.format(Messages.getGlobalString("txtLog.writeCompleted")));
-							log.setCaretPosition(log.getDocument().getLength());
+							CommonUILog.info(String.format(Messages.getGlobalString("txtLog.writeCompleted")));
 							JOptionPane.showMessageDialog(null,
 									String.format(Messages.getGlobalString("notify.downloadCompleted")));
+
+							if (DownloadFailedCount > 0) {
+								Boolean isShow = SettingOption.getBoolean(EnumConfigKey.SHOW_TIPS_ON_DOWNLOAD_FAILED,
+										true);
+
+								if (isShow) {
+									new JShowHelpDialog(EnumConfigKey.SHOW_TIPS_ON_DOWNLOAD_FAILED,
+											Messages.getGlobalString("help.downLoadFailed.content"),
+											Messages.getGlobalString("help.downLoadFailed.tilte"));
+								}
+							}
+
 						} else {
-							log.append(String.format(Messages.getGlobalString("txtLog.downloadGotAnError")));
-							log.setCaretPosition(log.getDocument().getLength());
+							CommonUILog.error(String.format(Messages.getGlobalString("txtLog.downloadGotAnError")));
 						}
 
 					} else {
-						log.append(Messages.getGlobalString("error.hasErrorWhenWrite"));
-						log.setCaretPosition(log.getDocument().getLength());
+						CommonUILog.error(Messages.getGlobalString("error.hasErrorWhenWrite"));
 					}
 
 				} catch (IOException | InterruptedException e) {
-					log.append(String.format(Messages.getGlobalString("error.errorMessage"), e.getMessage()));
-					log.setCaretPosition(log.getDocument().getLength());
+					CommonUILog.error(String.format(Messages.getGlobalString("error.errorMessage"), e.getMessage()));
 					e.printStackTrace();
 					btnResume.setEnabled(true);
 					CommonExceptionHandle.HandleException(e, Messages.getGlobalString("error.occurWhenWrittingFile"));
@@ -253,6 +292,21 @@ public class TAuto implements Runnable {
 			if (ebookInfo != null && !ebookInfo.isEmpty()) {
 				writter.write(CommonValue.getAnchorIDandTitle(-1, Messages.getGlobalString("text.ebookInfo")));
 			}
+
+			// mkbyme 2018.12.09 add feature two level TOC
+			if (this.isUseTwoLevelForTOC) {
+				StringBuffer buffer = new StringBuffer();
+				for (int i = 0; i < this.size; i++) {
+					if (CommonValue.checkIsTOCLV1RunIn(i, this.twoLevelBreakChapterCount, this.size)) {
+						buffer.append(CommonValue.getAnchorIDandTitleForTOCLV1(i, this.twoLevelBreakChapterCount,
+								this.twoLevelChapterTitle, false));
+					}
+				}
+				writter.write(buffer.toString());
+				writter.write("</br>-----o0o-----</br>");
+
+			}
+
 			DirectoryStream<Path> stream = Files.newDirectoryStream(dir, "*.{html}");
 			for (Path entry : stream) {
 
@@ -372,7 +426,7 @@ public class TAuto implements Runnable {
 				inteval = 1;
 			}
 			// Show Frame to set Range.
-			if (main.DownloadRange.visiable) {
+			if (main.DownloadRange.visiable && size > 0) {
 
 				DownloadRange dr = new DownloadRange();
 				dr.spinnerStart.setModel(
@@ -398,10 +452,12 @@ public class TAuto implements Runnable {
 					DownloadRange.start = 1;
 					DownloadRange.end = size;
 				}
-				// list start from 0 -> so...
-				List<String> sub = listChapter.subList(--DownloadRange.start, DownloadRange.end);
-				listChapter = new ArrayList<>(sub);
-				size = listChapter.size();
+
+				size = DownloadRange.end - DownloadRange.start;
+
+				// index start from 0, but UI start from 1
+				indexOfStartCut = --DownloadRange.start;
+				indexOfEndCut = DownloadRange.end;
 				DownloadRange.start = DownloadRange.end = 0;
 			}
 			generateNewMutilThread();
@@ -416,10 +472,25 @@ public class TAuto implements Runnable {
 		}
 	}
 
+	/**
+	 * reconfig size of listChapter
+	 * 
+	 * @author mkbyme Jan 27, 2019
+	 */
+	private void updateListChapterSize() {
+		if (indexOfEndCut > indexOfStartCut) {
+			size = indexOfEndCut - indexOfStartCut;
+		} else {
+			indexOfEndCut = 0;
+			indexOfStartCut = 0;
+			size = listChapter.size();
+
+		}
+	}
+
 	void generateMutilThreadFromLogFile() {
 		mutilThread.clear();
-		log.append(String.format(Messages.getGlobalString("txtLog.resumeThread"), count, size));
-		log.setCaretPosition(log.getDocument().getLength());
+		CommonUILog.info(String.format(Messages.getGlobalString("txtLog.resumeThread"), count, size));
 
 		// resume, load index of thread from file
 
@@ -494,20 +565,23 @@ public class TAuto implements Runnable {
 	void generateNewMutilThread() {
 		try {
 			// Create temp folder, gen random file
-			tempFileName = CommonValue.TMP_PREFIX + String.valueOf(new Date().getTime()) + tempFileName;
+			tempFileName = Constant.TMP_PREFIX + String.valueOf(new Date().getTime()) + tempFileName;
 			Path ptemp = Paths.get(System.getProperty("java.io.tmpdir"), tempFileName);
 
 			Files.createDirectory(ptemp);
 
 			storyTempFolder = ptemp.toString();
-			size = listChapter.size();
+
+			updateListChapterSize();
+
 			// gen thread
 			int numThread = CommonValue.getNumThread();
 			int chunk = size / numThread;
 			Path pHead, pContent, pIndex;
 
 			for (int i = 0; i < (numThread - 1); i++) {
-				mutilThread.add(new MutilDownload(i * chunk, (i * chunk) + chunk, i, tempFileName, type, this));
+				mutilThread.add(new MutilDownload((i * chunk) + indexOfStartCut, (i * chunk) + chunk + indexOfStartCut,
+						i, tempFileName, type, this));
 				// Create Temp File for each thread.
 				pHead = Paths.get(storyTempFolder, "AH" + i + tempFileName);
 				pContent = Paths.get(storyTempFolder, "C" + i + tempFileName);
@@ -523,8 +597,8 @@ public class TAuto implements Runnable {
 				}
 			}
 			// LastThread
-			mutilThread
-					.add(new MutilDownload((numThread - 1) * chunk, size, (numThread - 1), tempFileName, type, this));
+			mutilThread.add(new MutilDownload(((numThread - 1) * chunk) + indexOfStartCut, size + indexOfStartCut,
+					(numThread - 1), tempFileName, type, this));
 			pHead = Paths.get(storyTempFolder, "AH" + (numThread - 1) + tempFileName);
 			pContent = Paths.get(storyTempFolder, "C" + (numThread - 1) + tempFileName);
 			pIndex = Paths.get(storyTempFolder, "INDEX" + (numThread - 1) + ".txt");
@@ -540,8 +614,7 @@ public class TAuto implements Runnable {
 
 		} catch (IOException e1) {
 			e1.printStackTrace();
-			log.append(String.format(Messages.getGlobalString("error.errorMessage"), e1.getMessage()));
-			log.setCaretPosition(log.getDocument().getLength());
+			CommonUILog.error(String.format(Messages.getGlobalString("error.errorMessage"), e1.getMessage()));
 			CommonExceptionHandle.HandleException(e1, Messages.getGlobalString("error.occurWhenInitThreadDownload"));
 		}
 	}
@@ -561,8 +634,9 @@ public class TAuto implements Runnable {
 		Boolean isUseJsoupGet = p.getIsUseJsoupGet();
 
 		// if config encoding already is UTF-8 then do nothing, else setup it
-		if (!Config.get(EnumConfigKey.ENCODING).equals("UTF-8")) {
-			Config.put(EnumConfigKey.ENCODING, "UTF-8");
+		if (!SettingOption.getString(EnumConfigKey.ENCODING, Constant.DEFAULT_ENCODING)
+				.equals(Constant.DEFAULT_ENCODING)) {
+			Config.put(EnumConfigKey.ENCODING, Constant.DEFAULT_ENCODING);
 		}
 
 		try {
@@ -570,13 +644,12 @@ public class TAuto implements Runnable {
 			lblStatus.setText(Messages.getGlobalString("lblStatus.checkConnection"));
 			// log for Range Download
 			if (DownloadRange.visiable) {
-				log.append(String.format(Messages.getGlobalString("txtLog.logSelectDownloadRange")));
+				CommonUILog.info("\n" + String.format(Messages.getGlobalString("txtLog.logSelectDownloadRange")));
 			}
-			log.append(String.format(Messages.getGlobalString("txtLog.starting")));
-			log.setCaretPosition(log.getDocument().getLength());
+			CommonUILog.info(String.format(Messages.getGlobalString("txtLog.starting")));
 			// is host need using ajax
 			isAjax = processAjaxSiteList(isAjax, hostPattern, isAsoluted, u);
-			// wikidich
+
 			if (!isAjax) {
 				ArrayList<String> arr = new ArrayList<>();
 				String cssQueryGetListChapter = p.getCssQueryGetListChapter()
@@ -587,14 +660,14 @@ public class TAuto implements Runnable {
 				}
 
 				// get Charset AutoMatic
-				docHTML = Jsoup.connect(txtUrl).userAgent(CommonValue.USER_AGENT).timeout(CommonValue.TIME_OUT * 1000)
-						.get();
+				docHTML = Jsoup.connect(txtUrl).userAgent(Constant.USER_AGENT).timeout(CommonValue.getTimeout()).get();
 				// update ENCONDING
-				if (!docHTML.charset().name().equals(Config.get(EnumConfigKey.ENCODING))) {
+				if (!docHTML.charset().name()
+						.equals(SettingOption.getString(EnumConfigKey.ENCODING, Constant.DEFAULT_ENCODING))) {
 					Config.put(EnumConfigKey.ENCODING, docHTML.charset().name());
 				}
 
-				encoding = Config.get(EnumConfigKey.ENCODING).toString();
+				encoding = SettingOption.getString(EnumConfigKey.ENCODING, Constant.DEFAULT_ENCODING);
 
 				// get listChapter on site;
 				for (int i = 0; i < 10000; i++) {
@@ -661,16 +734,12 @@ public class TAuto implements Runnable {
 					totalPageCount++;
 
 					// logs
-					log.append(String.format(Messages.getGlobalString("txtLog.leechPage"), urlTemp));
-					log.setCaretPosition(log.getDocument().getLength());
-
+					CommonUILog.info(String.format(Messages.getGlobalString("txtLog.leechPage"), urlTemp));
 					docHTML.childNodes().stream().close();
 
 					lblStatus.setText(String.format(Messages.getGlobalString("lblStatus.leechCompleted"),
 							totalPageCount, totalPageCount));
-					log.append(lblStatus.getText() + "\n");
-					log.setCaretPosition(log.getDocument().getLength());
-
+					CommonUILog.info(lblStatus.getText());
 				}
 			}
 			progressBar.setValue(0);
@@ -680,8 +749,7 @@ public class TAuto implements Runnable {
 			// Revert List
 			revertChapterList();
 		} catch (Exception e) {
-			log.append(String.format(Messages.getGlobalString("error.errorMessage"), e.getMessage()));
-			log.setCaretPosition(log.getDocument().getLength());
+			CommonUILog.error(String.format(Messages.getGlobalString("error.errorMessage"), e.getMessage()));
 			return -1;
 		}
 		return 0;
@@ -714,6 +782,19 @@ public class TAuto implements Runnable {
 		case "truyen.tangthuvien.vn":
 			listChapter.addAll(GetHtmlCsMix.getListChaptersOnPageTruyenTangThuVien(txtUrl,
 					p.getCssQueryGetListChapter(), p.getIsUseJsoupGet()));
+			regenLinkRelativeOrAsoluted(listChapter, hostPattern, isAsoluted, u);
+			isAjax = true;
+			break;
+		case "tangthucac.com":
+			listChapter.addAll(GetHtmlCsMix.getListChaptersOnPageTangThuCacDotCom(txtUrl, p.getCssQueryGetListChapter(),
+					p.getIsUseJsoupGet()));
+			regenLinkRelativeOrAsoluted(listChapter, hostPattern, isAsoluted, u);
+			isAjax = true;
+			break;
+
+		case "truyendich.org":
+			listChapter.addAll(GetHtmlCsMix.getListChaptersOnPageTruyenDichDotOrg(txtUrl, p.getCssQueryGetListChapter(),
+					p.getIsUseJsoupGet()));
 			regenLinkRelativeOrAsoluted(listChapter, hostPattern, isAsoluted, u);
 			isAjax = true;
 			break;
@@ -868,8 +949,7 @@ public class TAuto implements Runnable {
 	 *            - enable chapter site or not
 	 * @return chapter was renew from valid page
 	 */
-	public Chapter checkGoogleRecapcha(Chapter chapter, int chapterIndex, String cssChapterTitle,
-			String cssChapterContent, String cssRemoveContent, Boolean isEnableChapterSign) {
+	public Chapter checkGoogleRecapcha(Chapter chapter, int chapterIndex, PageConfig pageConfig) {
 		Chapter c = null;
 		synchronized (lockO) {
 			Boolean bIsStopDownload = false;
@@ -902,9 +982,7 @@ public class TAuto implements Runnable {
 							this.isDoneCapcha = true;
 							// re-get chapter has been detect that's
 							// robot
-							c = GetHtmlCss.getChapterTitleAndContent(chapterIndex, listChapter.get(chapterIndex),
-									cssChapterTitle, cssChapterContent, cssRemoveContent, isEnableChapterSign,
-									p.getIsUseJsoupGet());
+							c = GetHtmlCss.getChapterTitleAndContent(chapterIndex, listChapter.get(chapterIndex), p);
 							lockO.notifyAll();
 						} else {
 							bIsStopDownload = true;
@@ -935,8 +1013,7 @@ public class TAuto implements Runnable {
 							cancel();
 						} else {
 							c = GetHtmlCss.getChapterTitleAndContent(chapterIndex, listChapter.get(chapterIndex),
-									cssChapterTitle, cssChapterContent, cssRemoveContent, isEnableChapterSign,
-									p.getIsUseJsoupGet());
+									pageConfig);
 						}
 
 					}

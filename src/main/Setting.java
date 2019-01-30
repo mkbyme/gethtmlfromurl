@@ -1,10 +1,13 @@
 package main;
 
 import java.awt.Color;
+import java.awt.Component;
 import java.awt.Dimension;
 import java.awt.EventQueue;
 import java.awt.Rectangle;
 import java.awt.Toolkit;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
@@ -15,9 +18,12 @@ import java.util.ResourceBundle;
 import javax.swing.ButtonGroup;
 import javax.swing.GroupLayout;
 import javax.swing.GroupLayout.Alignment;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JDialog;
 import javax.swing.JEditorPane;
 import javax.swing.JLabel;
+import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JRadioButton;
 import javax.swing.JScrollPane;
@@ -28,7 +34,6 @@ import javax.swing.SpinnerNumberModel;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
-import javax.swing.WindowConstants;
 import javax.swing.border.TitledBorder;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
@@ -36,15 +41,20 @@ import javax.swing.text.Document;
 import javax.swing.text.html.HTMLEditorKit;
 import javax.swing.text.html.StyleSheet;
 
+import org.eclipse.wb.swing.FocusTraversalOnArray;
+
 import com.jgoodies.forms.layout.ColumnSpec;
 import com.jgoodies.forms.layout.FormLayout;
 import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
+import common.CommonValue;
+import common.Enumeration;
+import common.Enumeration.EnumConfigKey;
+import mk.constant.Constant;
 import mkgethtml.Config;
-import mkgethtml.Enumeration;
-import mkgethtml.Enumeration.EnumConfigKey;
-import utils.CommonValue;
+import mkgethtml.SettingOption;
+import resource.text.Messages;
 
 public class Setting extends JDialog {
 
@@ -95,7 +105,9 @@ public class Setting extends JDialog {
 	private JEditorPane txtTestLineSpacing;
 	private JLabel lblapplyForNew;
 
-	private JLabel lbldiChutTrn;
+	private JLabel lblHoverMouseToMoreInfoTips;
+	private JPanel panel;
+	private JCheckBox chkShowChapterHasImageContent;
 
 	/**
 	 * Create the frame.
@@ -106,13 +118,12 @@ public class Setting extends JDialog {
 
 	void initizle() {
 
-		Locale.setDefault(new Locale(Config.get(EnumConfigKey.LANGUAGE).toString()));
+		Locale.setDefault(new Locale(SettingOption.getString(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE)));
 
 		setIconImage(Toolkit.getDefaultToolkit().getImage(Setting.class.getResource("/resource/box-16.png")));
 		setResizable(false);
 		setBounds(new Rectangle(0, 0, 470, 130));
 		setMaximumSize(new Dimension(400, 200));
-		setAlwaysOnTop(true);
 		try {
 			UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");
 		} catch (ClassNotFoundException | InstantiationException | IllegalAccessException
@@ -126,7 +137,7 @@ public class Setting extends JDialog {
 			}
 		});
 		setTitle(ResourceBundle.getBundle("resource.text.messages").getString("Setting.this.title")); //$NON-NLS-1$ //$NON-NLS-2$
-		setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
+		setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 		setBounds(100, 100, 444, 401);
 		contentPane = new JPanel();
 		contentPane.setBorder(null);
@@ -144,8 +155,7 @@ public class Setting extends JDialog {
 
 		JPanel panel_3 = new JPanel();
 		tabbedPane.addTab(ResourceBundle.getBundle("resource.text.messages").getString("Setting.panel_3.title"), null, //$NON-NLS-1$ //$NON-NLS-2$
-				panel_3,
-				null);
+				panel_3, null);
 		panel_3.setLayout(
 				new FormLayout(new ColumnSpec[] { FormSpecs.RELATED_GAP_COLSPEC, ColumnSpec.decode("default:grow"), },
 						new RowSpec[] { FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, FormSpecs.DEFAULT_ROWSPEC,
@@ -166,7 +176,7 @@ public class Setting extends JDialog {
 			@Override
 			public void mouseClicked(MouseEvent e) {
 				if (rdbtnVietnamese.isSelected()) {
-					Config.put(EnumConfigKey.LANGUAGE, "vi");
+					Config.put(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE);
 					writeConfig();
 				}
 			}
@@ -215,6 +225,7 @@ public class Setting extends JDialog {
 				ResourceBundle.getBundle("resource.text.messages").getString("Setting.lblMaxConnection.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
 
 		spinner = new JSpinner();
+		lblMaxConnection.setLabelFor(spinner);
 		spinner.setToolTipText(
 				ResourceBundle.getBundle("resource.text.messages").getString("Setting.spinner.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
 		spinner.addChangeListener(new ChangeListener() {
@@ -233,6 +244,7 @@ public class Setting extends JDialog {
 				ResourceBundle.getBundle("resource.text.messages").getString("Setting.lblSleepTime.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
 
 		spinner_SleepTime = new JSpinner();
+		lblSleepTime.setLabelFor(spinner_SleepTime);
 		spinner_SleepTime.setToolTipText(
 				ResourceBundle.getBundle("resource.text.messages").getString("Setting.spinner_SleepTime.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
 		spinner_SleepTime.addChangeListener(new ChangeListener() {
@@ -249,6 +261,7 @@ public class Setting extends JDialog {
 				ResourceBundle.getBundle("resource.text.messages").getString("Setting.lblTimeOut.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
 
 		spinner_TimeOut = new JSpinner();
+		lblTimeOut.setLabelFor(spinner_TimeOut);
 		spinner_TimeOut.setToolTipText(
 				ResourceBundle.getBundle("resource.text.messages").getString("Setting.spinner_TimeOut.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
 		spinner_TimeOut.addChangeListener(new ChangeListener() {
@@ -264,7 +277,7 @@ public class Setting extends JDialog {
 				new RowSpec[] { FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, FormSpecs.DEFAULT_ROWSPEC,
 						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, FormSpecs.DEFAULT_ROWSPEC,
 						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, FormSpecs.DEFAULT_ROWSPEC, FormSpecs.RELATED_GAP_ROWSPEC,
-						FormSpecs.DEFAULT_ROWSPEC, }));
+						FormSpecs.DEFAULT_ROWSPEC, FormSpecs.RELATED_GAP_ROWSPEC, FormSpecs.DEFAULT_ROWSPEC, }));
 		panel_2.add(lblSleepTime, "2, 4, fill, center");
 		panel_2.add(spinner_SleepTime, "4, 4, fill, top");
 		panel_2.add(lblTimeOut, "2, 6, fill, center");
@@ -272,20 +285,38 @@ public class Setting extends JDialog {
 		panel_2.add(lblMaxConnection, "2, 2, left, center");
 		panel_2.add(spinner, "4, 2, fill, top");
 
+		chkShowChapterHasImageContent = new JCheckBox(
+				ResourceBundle.getBundle("resource.text.messages").getString("Setting.chckbxShowPageHas.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		chkShowChapterHasImageContent.addChangeListener(new ChangeListener() {
+			public void stateChanged(ChangeEvent arg0) {
+				// save option
+				Config.put(Enumeration.EnumConfigKey.IS_SHOW_PAGE_HAS_IMAGE,
+						chkShowChapterHasImageContent.isSelected());
+				Config.saveConfig(Enumeration.ConfigType.Setting);
+			}
+		});
+		chkShowChapterHasImageContent.setToolTipText(
+				ResourceBundle.getBundle("resource.text.messages").getString("Setting.chckbxShowPageHas.toolTipText")); //$NON-NLS-1$ //$NON-NLS-2$
+		panel_2.add(chkShowChapterHasImageContent, "4, 8");
+
 		lblapplyForNew = new JLabel(
 				ResourceBundle.getBundle("resource.text.messages").getString("Setting.lblapplyForNew.text")); //$NON-NLS-1$ //$NON-NLS-2$
 		lblapplyForNew.setForeground(Color.LIGHT_GRAY);
-		panel_2.add(lblapplyForNew, "2, 8");
+		panel_2.add(lblapplyForNew, "2, 10");
+		panel_2.setFocusTraversalPolicy(new FocusTraversalOnArray(new Component[] { lblMaxConnection, spinner,
+				lblSleepTime, spinner_SleepTime, lblTimeOut, spinner_TimeOut, lblapplyForNew }));
 
-		lbldiChutTrn = new JLabel(
-				ResourceBundle.getBundle("resource.text.messages").getString("Setting.lbldiChutTrn.text")); //$NON-NLS-1$ //$NON-NLS-2$
-		lbldiChutTrn.setForeground(Color.GRAY);
-		panel_3.add(lbldiChutTrn, "2, 6");
+		lblHoverMouseToMoreInfoTips = new JLabel(ResourceBundle.getBundle("resource.text.messages") //$NON-NLS-1$
+				.getString("Setting.lblHoverMouseToMoreInfoTips.text")); //$NON-NLS-1$
+		lblHoverMouseToMoreInfoTips.setForeground(Color.GRAY);
+		panel_3.add(lblHoverMouseToMoreInfoTips, "2, 6");
+		panel_3.setFocusTraversalPolicy(new FocusTraversalOnArray(new Component[] { panel_1, rdbtnVietnamese,
+				rdbtnEnglish, lblNote, panel_2, lblMaxConnection, spinner, lblSleepTime, spinner_SleepTime, lblTimeOut,
+				spinner_TimeOut, lblapplyForNew, lblHoverMouseToMoreInfoTips }));
 
 		JPanel panel_4 = new JPanel();
 		tabbedPane.addTab(ResourceBundle.getBundle("resource.text.messages").getString("Setting.panel_4.title"), null, //$NON-NLS-1$ //$NON-NLS-2$
-				panel_4,
-				null);
+				panel_4, null);
 		panel_4.setLayout(new FormLayout(
 				new ColumnSpec[] { FormSpecs.RELATED_GAP_COLSPEC, ColumnSpec.decode("default:grow"),
 						FormSpecs.RELATED_GAP_COLSPEC, ColumnSpec.decode("default:grow"), },
@@ -335,22 +366,50 @@ public class Setting extends JDialog {
 		txtTestLineSpacing.setText(txtTest);
 		scrollPane.setViewportView(txtTestLineSpacing);
 
+		panel = new JPanel();
+		tabbedPane.addTab(ResourceBundle.getBundle("resource.text.messages").getString("Setting.panel.title"), null, //$NON-NLS-1$ //$NON-NLS-2$
+				panel, null);
+		panel.setLayout(
+				new FormLayout(new ColumnSpec[] { FormSpecs.RELATED_GAP_COLSPEC, ColumnSpec.decode("default:grow"), },
+						new RowSpec[] { FormSpecs.RELATED_GAP_ROWSPEC, RowSpec.decode("default:grow"), }));
+
+		JPanel panel_5 = new JPanel();
+		panel_5.setBorder(new TitledBorder(null,
+				ResourceBundle.getBundle("resource.text.messages").getString("Setting.panel_5.borderTitle"), //$NON-NLS-1$ //$NON-NLS-2$
+				TitledBorder.LEADING, TitledBorder.TOP, null, null));
+		panel.add(panel_5, "2, 2, fill, fill");
+		panel_5.setLayout(new FormLayout(new ColumnSpec[] { FormSpecs.RELATED_GAP_COLSPEC, FormSpecs.DEFAULT_COLSPEC, },
+				new RowSpec[] { FormSpecs.RELATED_GAP_ROWSPEC, FormSpecs.DEFAULT_ROWSPEC, }));
+
+		JButton btnReopenAllWarning = new JButton(
+				ResourceBundle.getBundle("resource.text.messages").getString("Setting.btnReopenAllWarning.text")); //$NON-NLS-1$ //$NON-NLS-2$
+		btnReopenAllWarning.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				// reopen all warning
+				Config.put(EnumConfigKey.SHOW_TIPS_ON_DOWNLOAD_FAILED, true);
+				JOptionPane.showMessageDialog(null, Messages.getGlobalString("message.reOpenAllWarningSuccess"));
+			}
+		});
+		panel_5.add(btnReopenAllWarning, "2, 2");
+
 		contentPane.setLayout(gl_contentPane);
 	}
 
 	void readConfig() {
-		int maxConnection = (int) Config.get(EnumConfigKey.MAXCONNECTION);
+		int maxConnection = SettingOption.getInt(EnumConfigKey.MAXCONNECTION, Constant.DEFAULT_MAX_CONNECTION);
 		int lineHeight = 16;
-		int timeOut = 25, sleepTime = 30;
+		int timeout = 60, sleepTime = 30;
 
 		try {
-			lineHeight = (int) Config.get(EnumConfigKey.LINE_HEIGHT);
-			timeOut = (int) Config.get(EnumConfigKey.TIME_OUT);
-			sleepTime = (int) Config.get(EnumConfigKey.SLEEP_TIME);
+			lineHeight = SettingOption.getInt(EnumConfigKey.LINE_HEIGHT, Constant.DEFAULT_LINE_HEIGH);
+			timeout = SettingOption.getInt(EnumConfigKey.TIME_OUT, Constant.DEFAULT_TIME_OUT);
+			sleepTime = SettingOption.getInt(EnumConfigKey.SLEEP_TIME, Constant.DEFAULT_SLEEP_TIME);
+			chkShowChapterHasImageContent
+					.setSelected(SettingOption.getBoolean(EnumConfigKey.IS_SHOW_PAGE_HAS_IMAGE, true));
 		} catch (Exception e) {
 
 		}
-		switch (Config.get(EnumConfigKey.LANGUAGE).toString()) {
+		switch (SettingOption.getString(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE)) {
 		case "vi":
 			rdbtnVietnamese.setSelected(true);
 			break;
@@ -359,14 +418,14 @@ public class Setting extends JDialog {
 		}
 		spinner.setValue(maxConnection);
 		spinnerLineSpacing.setValue(lineHeight);
-		spinner_TimeOut.setValue(timeOut);
+		spinner_TimeOut.setValue(timeout);
 		spinner_SleepTime.setValue(sleepTime);
 	}
 
 	void writeConfig() {
 
 		Config.saveConfig(Enumeration.ConfigType.Setting);
-		Locale.setDefault(new Locale(Config.get(EnumConfigKey.LANGUAGE).toString()));
+		Locale.setDefault(new Locale(SettingOption.getString(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE)));
 		setTitle(ResourceBundle.getBundle("resource.text.messages").getString("Setting.this.title"));
 		rdbtnVietnamese
 				.setText(ResourceBundle.getBundle("resource.text.messages").getString("Setting.rdbtnVietnamese.text"));

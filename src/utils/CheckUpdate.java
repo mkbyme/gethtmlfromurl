@@ -16,17 +16,22 @@ import java.util.Date;
 
 import javax.swing.JLabel;
 
+import common.CommonExceptionHandle;
+import common.CommonValue;
+import common.Enumeration;
+import common.Enumeration.EnumConfigKey;
+import common.Enumeration.UpdateState;
+import log.CommonLog;
+import mk.constant.Constant;
 import mkgethtml.Config;
-import mkgethtml.Enumeration;
-import mkgethtml.Enumeration.EnumConfigKey;
-import mkgethtml.Enumeration.UpdateState;
+import mkgethtml.SettingOption;
 import resource.text.Messages;
 
 public class CheckUpdate {
 	public static void deleteOldVersion() {
-		Object lastVersionJarPathO = Config.get(EnumConfigKey.DELETE_ON_EXIST);
-		if (lastVersionJarPathO != null) {
-			String lastVersionJarPath = lastVersionJarPathO.toString();
+
+		String lastVersionJarPath = SettingOption.getString(EnumConfigKey.DELETE_ON_EXIST, "");
+		if (!lastVersionJarPath.isEmpty()) {
 			try {
 				Files.deleteIfExists(Paths.get(lastVersionJarPath));
 				Config.remove(EnumConfigKey.DELETE_ON_EXIST);
@@ -41,11 +46,13 @@ public class CheckUpdate {
 					Config.saveConfig(Enumeration.ConfigType.Setting);
 				} catch (InterruptedException | IOException e2) {
 					e2.printStackTrace();
+
 				}
 				e.printStackTrace();
+				CommonLog.logError(e);
 			}
-
 		}
+
 	}
 
 	String fileToDownload = "";
@@ -80,7 +87,7 @@ public class CheckUpdate {
 	}
 
 	void deleteOnStart() throws IOException {
-		Config.put(mkgethtml.Enumeration.EnumConfigKey.DELETE_ON_EXIST, CommonValue.getAppJARFile().getName());
+		Config.put(common.Enumeration.EnumConfigKey.DELETE_ON_EXIST, CommonValue.getAppJARFile().getName());
 		Config.saveConfig(Enumeration.ConfigType.Setting);
 
 		java.awt.Desktop.getDesktop().open(new File(jarName));
@@ -95,8 +102,8 @@ public class CheckUpdate {
 	public Enumeration.UpdateState isAppUpdate() {
 		Enumeration.UpdateState updateState = UpdateState.GetAppUpdateInfoFailed;
 		try {
-			String updateString = GetFileUtil
-					.getStringContentFromURI(CommonValue.SOURCEFORCE_DIRECT_LINK + "UPDATE.txt", 3000);
+			String updateString = GetFileUtil.getStringContentFromURI(
+					CommonValue.getSourceForceDirectURL(Constant.SOURCEFORCE_UPDATE_FILE), 3000);
 			if (updateString != "") {
 				updateState = UpdateState.AppOutOfUpdate;
 
@@ -110,7 +117,7 @@ public class CheckUpdate {
 				} catch (ParseException e) {
 					CommonExceptionHandle.HandleException(e, Messages.getGlobalString("error.convertDatetimeError"));
 				}
-				fileToDownload = CommonValue.SOURCEFORCE_DIRECT_LINK + jarName;
+				fileToDownload = CommonValue.getSourceForceDirectURL(jarName);
 				String[] newVersion = updates[0].split("\\.");
 				String[] currentVersion = CommonValue.APP_VERSION.split("\\.");
 				// compare Version
@@ -142,7 +149,8 @@ public class CheckUpdate {
 					}
 				}
 				if (tn > tc) {
-					message = GetFileUtil.getStringContentFromURI(CommonValue.SOURCEFORCE_DIRECT_LINK + "NEWS.txt");
+					message = GetFileUtil.getStringContentFromURI(
+							CommonValue.getSourceForceDirectURL(Constant.SOURCEFORCE_NEWS_FILE));
 				} else {
 					// app is updated
 					updateState = UpdateState.AppUpdated;
@@ -151,6 +159,7 @@ public class CheckUpdate {
 
 		} catch (Exception e) {
 			e.printStackTrace();
+			CommonLog.logError(e);
 		}
 
 		return updateState;
@@ -164,7 +173,7 @@ public class CheckUpdate {
 	public Enumeration.UpdateState isConfigFileUpdate() {
 		Enumeration.UpdateState updateStatus = UpdateState.ConfigOutOfUpdate;
 		try {
-			File currentConfigFile = new File(CommonValue.CONFIG_DATASITE);
+			File currentConfigFile = new File(Constant.CONFIG_DATASITE_FILE);
 			URL url = new URL(CommonValue.getDownloadLinkConfigFile());
 			HttpURLConnection connection = (HttpURLConnection) url.openConnection();
 			connection.setConnectTimeout(3000);
@@ -172,9 +181,10 @@ public class CheckUpdate {
 			if (currentConfigFile.length() < onlineLength) {
 				// setup value for download and show
 				jarName = CommonValue.getAppJARFile().getName();
-				fileToDownload = CommonValue.SOURCEFORCE_DIRECT_LINK + CommonValue.CONFIG_DATASITE;
+				fileToDownload = CommonValue.getDownloadLinkConfigFile();
 				fileSize = (onlineLength / 1024) + " Kbs";
-				message = GetFileUtil.getStringContentFromURI(CommonValue.SOURCEFORCE_DIRECT_LINK + "NEWSHOST.txt");
+				message = GetFileUtil.getStringContentFromURI(
+						CommonValue.getSourceForceDirectURL(Constant.SOURCEFORCE_NEWSHOST_FILE));
 			} else {
 				updateStatus = UpdateState.ConfigUpdated;
 			}
@@ -252,10 +262,10 @@ public class CheckUpdate {
 
 					// config file
 					lblStatus.setText(String.format(Messages.getGlobalString("lblStatus.downloadConfigFile"),
-							CommonValue.CONFIG_DATASITE));
-					u = new URL(CommonValue.SOURCEFORCE_DIRECT_LINK + CommonValue.CONFIG_DATASITE);
+							Constant.CONFIG_DATASITE_FILE));
+					u = new URL(CommonValue.getDownloadLinkConfigFile());
 					rbc = Channels.newChannel(u.openStream());
-					fos = new FileOutputStream(CommonValue.CONFIG_DATASITE);
+					fos = new FileOutputStream(Constant.CONFIG_DATASITE_FILE);
 					fos.getChannel().transferFrom(rbc, 0, Long.MAX_VALUE);
 
 					fos.close();
@@ -298,11 +308,11 @@ public class CheckUpdate {
 				try {
 					lblStatus.setText(Messages.getGlobalString("lblStatus.startingUpdate"));
 
-					URL u = new URL(CommonValue.SOURCEFORCE_DIRECT_LINK + CommonValue.CONFIG_DATASITE);
+					URL u = new URL(CommonValue.getDownloadLinkConfigFile());
 					lblStatus.setText(String.format(Messages.getGlobalString("lblStatus.downloadConfigFile"),
-							CommonValue.CONFIG_DATASITE));
+							Constant.CONFIG_DATASITE_FILE));
 					ReadableByteChannel rbc = Channels.newChannel(u.openStream());
-					FileOutputStream fos = new FileOutputStream(CommonValue.CONFIG_DATASITE);
+					FileOutputStream fos = new FileOutputStream(Constant.CONFIG_DATASITE_FILE);
 					fos.getChannel().transferFrom(rbc, 0, Long.MAX_VALUE);
 					fos.close();
 					lblStatus.setText(Messages.getGlobalString("lblStatus.downloadConfigFileCompleted"));
@@ -322,6 +332,7 @@ public class CheckUpdate {
 
 				} catch (IOException | InterruptedException e) {
 					e.printStackTrace();
+					CommonLog.logError(e);
 				}
 			}
 		});

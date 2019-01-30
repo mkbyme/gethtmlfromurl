@@ -25,9 +25,9 @@ import com.jgoodies.forms.layout.FormLayout;
 import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
+import mk.constant.Constant;
 import resource.text.Messages;
 import utils.CheckUpdate;
-import utils.CommonValue;
 
 public class Update {
 
@@ -154,7 +154,7 @@ public class Update {
 				// update process
 				try {
 					// open to count download on sourceforce
-					java.awt.Desktop.getDesktop().browse(new URI(CommonValue.DOWNLOAD_LASTEST_URL));
+					java.awt.Desktop.getDesktop().browse(new URI(Constant.SOURCEFORCE_DOWNLOAD_LASTEST_URL));
 
 					if (!checkUpdate.isAppUpdated) {
 						checkUpdate.updateApp(lblStatus);

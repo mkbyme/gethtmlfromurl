@@ -51,7 +51,6 @@ import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.SwingConstants;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
-import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
 import javax.swing.event.UndoableEditEvent;
@@ -67,9 +66,11 @@ import com.jgoodies.forms.layout.FormLayout;
 import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
+import common.Enumeration;
+import common.Enumeration.EnumConfigKey;
+import mk.constant.Constant;
 import mkgethtml.Config;
-import mkgethtml.Enumeration;
-import mkgethtml.Enumeration.EnumConfigKey;
+import mkgethtml.SettingOption;
 import models.PageConfig;
 import resource.text.Messages;
 import thread.TManual;
@@ -126,7 +127,7 @@ public class ManualGetUI extends JFrame {
 	JButton btnCancel = new JButton(Messages.getString("ManualGetUI.btnCancel.text")); //$NON-NLS-1$
 	JLabel lblStatus = new JLabel(Messages.getString("ManualGetUI.lblNone.text")); //$NON-NLS-1$
 	JTextArea txtInput;
-	JTextArea txtLog;
+	public JTextArea txtLog;
 	JComboBox<PageConfig> comboBox;
 	JButton btnResume;
 	TManual threadMannualGet;
@@ -164,9 +165,9 @@ public class ManualGetUI extends JFrame {
 	}
 
 	/*
-	 * Load pageconfig from pageconfig.xml to combobox
+	 * Load pageconfig from file to combo
 	 */
-	void getListToCombo() {
+	public void getListToCombo() {
 
 		comboBox.removeAllItems();
 		ArrayList<PageConfig> list = Config.getAllHostConfig();
@@ -205,11 +206,11 @@ public class ManualGetUI extends JFrame {
 				}
 			}
 		});
-		Locale.setDefault(new Locale(Config.get(EnumConfigKey.LANGUAGE).toString()));
+		Locale.setDefault(new Locale(SettingOption.getString(EnumConfigKey.LANGUAGE,Constant.DEFAULT_LANGUAGE)));
 
 		setIconImage(Toolkit.getDefaultToolkit().getImage(ManualGetUI.class.getResource("/resource/box-16.png")));
 		setTitle(Messages.getString("ManualGetUI.this.title")); //$NON-NLS-1$
-		setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
+		setDefaultCloseOperation(JFrame.DISPOSE_ON_CLOSE);
 		try {
 			UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");
 		} catch (ClassNotFoundException | InstantiationException | IllegalAccessException
@@ -409,7 +410,7 @@ public class ManualGetUI extends JFrame {
 				try {
 					// handing path -> fileName
 					if (defaultFileName != "") {
-						String recentFolder = (String) Config.get(EnumConfigKey.RECENT_FOLDER) + File.separator
+						String recentFolder = SettingOption.getString(EnumConfigKey.RECENT_FOLDER,Constant.DEFAULT_RECENT_FOLDER) + File.separator
 								+ defaultFileName;
 						jfc.setSelectedFile(new File(recentFolder));
 					}

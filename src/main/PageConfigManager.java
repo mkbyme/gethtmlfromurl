@@ -57,11 +57,14 @@ import com.jgoodies.forms.layout.FormLayout;
 import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
+import common.CommonValue;
+import common.Enumeration;
+import common.Enumeration.EnumConfigKey;
+import mk.constant.Constant;
 import mkgethtml.Config;
-import mkgethtml.Enumeration;
-import mkgethtml.Enumeration.EnumConfigKey;
 import mkgethtml.GetHtmlCsMix;
 import mkgethtml.GetHtmlCss;
+import mkgethtml.SettingOption;
 import models.PageConfig;
 import resource.text.Messages;
 import utils.UrlHandler;
@@ -115,7 +118,7 @@ public class PageConfigManager extends JFrame {
 	JButton btnRefresh;
 	JComboBox<Enumeration.OverMaxSizePageCountState> cboPageStateWhenOver;
 	JComboBox<PageConfig> cboPageConfigList;
-	JTextArea txtLog;
+	public JTextArea txtLog;
 	JTextArea txtGuide;
 	JCheckBox chckboxUseForManualGET;
 	JCheckBox chckbxEnableChapterSign;
@@ -151,7 +154,7 @@ public class PageConfigManager extends JFrame {
 	 * Create the frame.
 	 */
 	public PageConfigManager() {
-		Locale.setDefault(new Locale(Config.get(EnumConfigKey.LANGUAGE).toString()));
+		Locale.setDefault(new Locale(SettingOption.getString(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE)));
 
 		setIconImage(Toolkit.getDefaultToolkit().getImage(PageConfigManager.class.getResource("/resource/box-16.png")));
 		setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
@@ -771,10 +774,8 @@ public class PageConfigManager extends JFrame {
 
 				if (!txtCssTestAll.getText().equals("")) {
 
-					Document doc = Jsoup.connect(u.toString())
-							.userAgent(
-									"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
-							.timeout(10 * 1000).get();
+					Document doc = Jsoup.connect(u.toString()).userAgent(Constant.USER_AGENT)
+							.timeout(CommonValue.getTimeout()).get();
 					Elements testAll = doc.select(txtCssTestAll.getText().trim());
 
 					if (testAll != null) {
@@ -829,10 +830,8 @@ public class PageConfigManager extends JFrame {
 						chapter = eDivListChapter.select("a").eq(i).attr("href").toString();
 						i++;
 					}
-					Document docChapter = Jsoup.connect(chapter)
-							.userAgent(
-									"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
-							.timeout(10 * 1000).get();
+					Document docChapter = Jsoup.connect(chapter).userAgent(Constant.USER_AGENT)
+							.timeout(CommonValue.getTimeout()).get();
 
 					txtLog.setText("Text: " + docChapter.select(txtChapterContent.getText().trim()).text());
 					txtLog.append("\n\n\n--------------------------------\nContent: "
@@ -880,10 +879,8 @@ public class PageConfigManager extends JFrame {
 						i++;
 					}
 
-					Document docChapter = Jsoup.connect(chapter)
-							.userAgent(
-									"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
-							.timeout(10 * 1000).get();
+					Document docChapter = Jsoup.connect(chapter).userAgent(Constant.USER_AGENT)
+							.timeout(CommonValue.getTimeout()).get();
 
 					txtLog.setText("Title: " + docChapter.select(txtChapterTitle.getText().trim()).text());
 					txtLog.append("\n\n\n--------------------------------\nContent:\n"
@@ -915,10 +912,8 @@ public class PageConfigManager extends JFrame {
 
 		if (txtHost.getText() != "" && txtPagePattern.getText() != "") {
 			try {
-				Document doc = Jsoup.connect(txtHost.getText())
-						.userAgent(
-								"Mozilla/5.0 (Macintosh; Intel Mac OS X 10_11_1) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/45.0.2454.101 Safari/537.36")
-						.timeout(30 * 1000).get();
+				Document doc = Jsoup.connect(txtHost.getText()).userAgent(Constant.USER_AGENT)
+						.timeout(CommonValue.getTimeout()).get();
 
 				eDivListChapter = null;
 				if (chkForumType.isSelected()) {
@@ -1119,10 +1114,9 @@ public class PageConfigManager extends JFrame {
 		GetListToCombo("");
 		// clear filter
 		txtFilter.setText("");
-		// update GetHtml Frame
-		Main.window.getListToCombo("");
-		Main.window.updateHostCount();
 
+		// update combo config host
+		Main.updateHostList();
 	}
 
 	void setComponentEnable(Boolean b) {

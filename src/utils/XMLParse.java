@@ -11,7 +11,8 @@ import java.io.FileOutputStream;
 public class XMLParse {
 
 	@SuppressWarnings("resource")
-	public static Object loadConfig(String filePath) throws FileNotFoundException {
+	public static Object loadConfig(String filePath)
+			throws FileNotFoundException, NullPointerException, ClassNotFoundException, NoSuchMethodException {
 		Object o = null;
 		o = new XMLDecoder(new BufferedInputStream(new FileInputStream(filePath))).readObject();
 		return o;

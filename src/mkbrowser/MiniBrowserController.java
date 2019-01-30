@@ -23,6 +23,7 @@ import java.util.ResourceBundle;
 
 import javax.swing.SwingUtilities;
 
+import common.Enumeration.EnumConfigKey;
 import javafx.application.Platform;
 import javafx.beans.value.ChangeListener;
 import javafx.beans.value.ObservableValue;
@@ -50,12 +51,13 @@ import javafx.scene.web.WebEvent;
 import javafx.scene.web.WebView;
 import javafx.stage.Stage;
 import javafx.util.Callback;
+import log.CommonLog;
 import main.Main;
+import mk.constant.Constant;
 import mkgethtml.Config;
-import mkgethtml.Enumeration.EnumConfigKey;
+import mkgethtml.SettingOption;
 import models.LoginInfo;
 import resource.text.Messages;
-import utils.CommonValue;
 
 /**
  * @author nxcuo
@@ -123,23 +125,16 @@ public class MiniBrowserController implements Initializable {
 	 * init ui
 	 */
 	void init() {
-		Object isLoadingObject = Config.get(EnumConfigKey.ISLOADIMAGE);
-		if (isLoadingObject == null) {
-			Config.put(EnumConfigKey.ISLOADIMAGE, Boolean.TRUE, true);
-		} else {
-
-			try {
-				this.isLoadImage = Boolean.parseBoolean(isLoadingObject.toString());
-			} catch (Exception e) {
-				this.isLoadImage = true;
-				Config.put(EnumConfigKey.ISLOADIMAGE, Boolean.TRUE, true);
-			}
+		try {
+			this.isLoadImage = SettingOption.getBoolean(EnumConfigKey.ISLOADIMAGE, true);
+		} catch (Exception e) {
+			CommonLog.logError(e);
 		}
 
 		localized();
 		engine = wvMain.getEngine();
 		engine.setJavaScriptEnabled(true);
-		engine.setUserAgent(CommonValue.USER_AGENT);
+		engine.setUserAgent(Constant.USER_AGENT);
 		txtAddress.setOnKeyPressed(new EventHandler<KeyEvent>() {
 
 			@Override
@@ -289,6 +284,7 @@ public class MiniBrowserController implements Initializable {
 								}
 
 							} catch (IOException | URISyntaxException e) {
+								CommonLog.logError(e);
 								e.printStackTrace();
 							}
 
@@ -434,6 +430,7 @@ public class MiniBrowserController implements Initializable {
 					try {
 						Thread.sleep(1000);
 					} catch (InterruptedException e) {
+
 						e.printStackTrace();
 					}
 				}
@@ -502,6 +499,7 @@ public class MiniBrowserController implements Initializable {
 					} catch (NoSuchFieldException | SecurityException | IllegalArgumentException
 							| IllegalAccessException e1) {
 						e1.printStackTrace();
+						CommonLog.logError(e1);
 					}
 
 				}

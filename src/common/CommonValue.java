@@ -1,11 +1,13 @@
-package utils;
+package common;
 
 import java.io.File;
 import java.util.ResourceBundle;
 
+import common.Enumeration.EnumConfigKey;
+import mk.constant.Constant;
 import mkgethtml.Config;
-import mkgethtml.Enumeration;
-import mkgethtml.Enumeration.EnumConfigKey;
+import mkgethtml.SettingOption;
+import resource.text.Messages;
 
 public class CommonValue {
 	static String HTML_HEAD_O = "";
@@ -30,46 +32,20 @@ public class CommonValue {
 
 	static Boolean isInit = false;
 	static ResourceBundle bundle;
-	/**
-	 * sourceforce direct download link prefix
-	 */
-	public static String SOURCEFORCE_DIRECT_LINK = "http://master.dl.sourceforge.net/project/gethtmlfromurl/";
-	/**
-	 * config list host
-	 */
-	public static String CONFIG_DATASITE = "ghfuConfig.json";
-	/**
-	 * config user setting
-	 */
-	public static String CONFIG_USER_SETTING = "userConfig.data";
-	/**
-	 * app title prefix
-	 */
-	public static String APP_TITLE = "GetTextFromHtml-V";
+
 	/**
 	 * current app version to check update
 	 */
-	public static String APP_VERSION = "1.4.9";
-	/**
-	 * temp download folder prefix
-	 */
-	public static String TMP_PREFIX = "GHFU";
+	public static final String APP_VERSION = "1.5.3";
+
 	/**
 	 * timeout for request
 	 */
-	public static int TIME_OUT = 30;
+	private static int TIME_OUT = Constant.DEFAULT_TIME_OUT;
 	/**
 	 * time sleep between threading
 	 */
-	public static int SLEEP_TIME = 25;
-	/**
-	 * user-agent fake as an browser
-	 */
-	public static String USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; WOW64) AppleWebKit/537.36 (KHTML, like Gecko) coc_coc_browser/61.4.120 Chrome/55.4.2883.120 Safari/537.36";
-	/**
-	 * link laster version online sourcefore
-	 */
-	public static String DOWNLOAD_LASTEST_URL = "https://sourceforge.net/projects/gethtmlfromurl/files/latest/download?source=navbar";
+	public static int SLEEP_TIME = Constant.DEFAULT_SLEEP_TIME;
 
 	public static void AutoConfigCharsetForDownload() {
 
@@ -106,7 +82,7 @@ public class CommonValue {
 	 * @author mkbyme Oct 15, 2017
 	 */
 	public static String getAppName() {
-		return APP_TITLE + APP_VERSION;
+		return Constant.APP_TITLE + APP_VERSION;
 	}
 
 	/**
@@ -132,7 +108,19 @@ public class CommonValue {
 	 * @author mkbyme Oct 15, 2017
 	 */
 	public static String getDownloadLinkConfigFile() {
-		return SOURCEFORCE_DIRECT_LINK + CONFIG_DATASITE;
+		return getSourceForceDirectURL(Constant.CONFIG_DATASITE_FILE);
+	}
+
+	/**
+	 * direct url of file on sourceforce.net
+	 * 
+	 * @param fileName
+	 *            - name of file
+	 * @return String url of file
+	 * @author mkbyme Jan 30, 2019
+	 */
+	public static String getSourceForceDirectURL(String fileName) {
+		return Constant.SOURCEFORCE_DIRECT_LINK + fileName;
 	}
 
 	/**
@@ -253,9 +241,10 @@ public class CommonValue {
 	 */
 	public static String getHtmlOpenString(String title) {
 		return HTML_HEAD_O + "<meta http-equiv=\"Content-Type\" content=\"text/html; charset="
-				+ Config.get(EnumConfigKey.ENCODING) + "\" />" + "<title>" + title + " - Created with " + getAppName()
-				+ " - Written by Mkbyme" + HTML_HEAD_C + "<style>body{line-height:"
-				+ Config.get(EnumConfigKey.LINE_HEIGHT) + "pt;}</style>";
+				+ SettingOption.getString(EnumConfigKey.ENCODING, Constant.DEFAULT_ENCODING) + "\" />"
+				+ "<style>body{line-height:"
+				+ SettingOption.getInt(EnumConfigKey.LINE_HEIGHT, Constant.DEFAULT_LINE_HEIGH) + "pt;}</style>"
+				+ "<title>" + title + " - Created with " + getAppName() + " - Written by Mkbyme" + HTML_HEAD_C;
 	}
 
 	/**
@@ -270,6 +259,26 @@ public class CommonValue {
 	 */
 	public static String getIDandTitleString(int id, String title) {
 		return HTML_ID_O + id + "\">" + title + HTML_ID_C;
+	}
+
+	/**
+	 * get id and title with content
+	 * 
+	 * @param id
+	 *            - id
+	 * @param title
+	 *            - title
+	 * @param content
+	 * @param isShowChapterHasImageTip
+	 * @return String
+	 * @author mkbyme Jan 27, 2019
+	 */
+	public static String getIDandTitleString(int id, String title, String content, Boolean isShowChapterHasImageTip) {
+
+		if (isShowChapterHasImageTip) {
+			content = Messages.getGlobalString("log.chapterHasImage") + content;
+		}
+		return HTML_ID_O + id + "\">" + title + HTML_ID_C + content;
 	}
 
 	/**
@@ -289,7 +298,7 @@ public class CommonValue {
 	 * @author mkbyme Oct 15, 2017
 	 */
 	public static int getNumThread() {
-		return (int) Config.get(EnumConfigKey.MAXCONNECTION);
+		return SettingOption.getInt(EnumConfigKey.MAXCONNECTION, Constant.DEFAULT_MAX_CONNECTION);
 	}
 
 	/**
@@ -299,7 +308,7 @@ public class CommonValue {
 	 * @author mkbyme Oct 15, 2017
 	 */
 	public static void initValue() {
-		bundle = ResourceBundle.getBundle("utils.commandValue");
+		bundle = ResourceBundle.getBundle("common.commandValue");
 		HTML_HEAD_O = bundle.getString("HTML_HEAD_O");
 		HTML_HEAD_C = bundle.getString("HTML_HEAD_C");
 		HTML_C = bundle.getString("HTML_C");
@@ -322,8 +331,8 @@ public class CommonValue {
 		HTML_EBOOK_C = bundle.getString("HTML_EBOOK_C");
 		// Download Settings
 		try {
-			TIME_OUT = (int) Config.get(EnumConfigKey.TIME_OUT);
-			SLEEP_TIME = (int) Config.get(EnumConfigKey.SLEEP_TIME);
+			TIME_OUT = SettingOption.getInt(EnumConfigKey.TIME_OUT, Constant.DEFAULT_TIME_OUT);
+			SLEEP_TIME = SettingOption.getInt(EnumConfigKey.SLEEP_TIME, Constant.DEFAULT_SLEEP_TIME);
 		} catch (NullPointerException e) {
 			Config.put(EnumConfigKey.TIME_OUT, TIME_OUT);
 			Config.put(EnumConfigKey.SLEEP_TIME, SLEEP_TIME);
@@ -334,17 +343,71 @@ public class CommonValue {
 	/**
 	 * update config data file
 	 * 
-	 * @param timeOut
+	 * @param timeout
 	 *            - in minisecond
 	 * @param sleepTime
 	 *            - in minisecond
 	 * @author mkbyme Oct 15, 2017
 	 */
-	public static void updateDownloadConfig(int timeOut, int sleepTime) {
-		TIME_OUT = timeOut;
+	public static void updateDownloadConfig(int timeout, int sleepTime) {
+		TIME_OUT = timeout;
 		SLEEP_TIME = sleepTime;
 		Config.put(EnumConfigKey.TIME_OUT, TIME_OUT);
 		Config.put(EnumConfigKey.SLEEP_TIME, SLEEP_TIME);
 		Config.saveConfig(Enumeration.ConfigType.Setting);
 	}
+
+	/**
+	 * gen html anchor id and title for table of content level 1
+	 * 
+	 * @param anchorID
+	 *            - number of anchor
+	 * @param title
+	 *            - title text for this
+	 * @param isHead
+	 *            - is head of Table of content level 1 (this has two anchor,
+	 *            head and body)
+	 * @return String title
+	 * @author mkbyme Oct 15, 2017
+	 */
+	public static String getAnchorIDandTitleForTOCLV1(int anchorID, int breakCount, String title, Boolean isHead) {
+		// anchor run from 0 -> and we want show from 1
+		title = String.format("%s %s → %s", title, anchorID + 1, anchorID + breakCount + (anchorID == 0 ? -1 : 0));
+
+		return String.format("%s%s%s\" class=\"toclv2\" id=\"%s%s\">%s%s", HTML_ANCHOR_O, (isHead ? "h" : "b"),
+				anchorID, (isHead ? "b" : "h"), anchorID, title, HTML_ANCHOR_C);
+
+	}
+
+	/**
+	 * Check that need to write down new level 1 TOC if true
+	 * 
+	 * @param anchorID
+	 *            - current index of anchor(start from 0)
+	 * @param breakCount
+	 *            - break chapter level 1 count
+	 * @param totalChapterCount
+	 *            -
+	 * @return true if run in breakCount
+	 */
+	public static Boolean checkIsTOCLV1RunIn(int anchorID, int breakCount, int totalChapterCount) {
+		Boolean isRunIn = false;
+		anchorID++;
+		if (anchorID == 1 || anchorID % breakCount == 0) {
+			isRunIn = true;
+		}
+
+		return isRunIn;
+	}
+
+	/**
+	 * return request timeout
+	 * 
+	 * @return number
+	 * @author mkbyme Jan 30, 2019
+	 */
+	public static int getTimeout() {
+		return TIME_OUT * 1000;
+	}
+
 }

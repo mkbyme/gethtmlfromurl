@@ -11,6 +11,7 @@ import java.awt.event.ActionListener;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Locale;
 
 import javax.swing.GroupLayout;
 import javax.swing.GroupLayout.Alignment;
@@ -26,8 +27,11 @@ import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
 
+import common.CommonExceptionHandle;
+import common.Enumeration.EnumConfigKey;
+import mk.constant.Constant;
+import mkgethtml.SettingOption;
 import resource.text.Messages;
-import utils.CommonExceptionHandle;
 
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
@@ -79,17 +83,18 @@ public class JExceptionDialog extends JDialog {
 		setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
 		try {
 			UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");
+			Locale.setDefault(new Locale(SettingOption.getString(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE)));
 		} catch (ClassNotFoundException | InstantiationException | IllegalAccessException
 				| UnsupportedLookAndFeelException e2) {
 		}
 		setIconImage(Toolkit.getDefaultToolkit().getImage(JExceptionDialog.class.getResource("/resource/box-32.png")));
-		setTitle(Messages.getString("JExceptionDialog.title"));
+		setTitle(Messages.getString("JExceptionDialog.this.title")); //$NON-NLS-1$
 		setBounds(100, 100, 600, 396);
 		getContentPane().setLayout(new BorderLayout());
 		contentPanel.setBorder(new EmptyBorder(5, 5, 5, 5));
 		getContentPane().add(contentPanel, BorderLayout.CENTER);
 
-		JLabel lblTop = new JLabel(Messages.getString("JExceptionDialog.lblTop.text"));
+		JLabel lblTop = new JLabel(Messages.getString("JExceptionDialog.lblTop.text")); //$NON-NLS-1$
 
 		JScrollPane scrollPane = new JScrollPane();
 		GroupLayout gl_contentPanel = new GroupLayout(contentPanel);

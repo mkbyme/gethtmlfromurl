@@ -8,10 +8,12 @@ import java.nio.charset.Charset;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
-import mkgethtml.GetHtmlCsMix;
+import common.CommonValue;
+import log.CommonLog;
+import log.CommonUILog;
 import mkgethtml.GetHtmlCss;
 import models.Chapter;
-import utils.CommonValue;
+import models.PageConfig;
 
 /**
  * @author Adminz
@@ -24,13 +26,6 @@ public class MutilDownload implements Runnable {
 	int type;
 	int threadID;
 	String fileName;
-	String cssChapterTitle = "";
-	String cssChapterContent = "";
-	String cssRemoveContent = "";
-	Boolean isChapterLinkAsolute = true;
-	Boolean isEnableChapterSign = false;
-	Boolean isForumType = false;
-	Boolean isUseHttpURLConnection = true;
 	Thread t = null;
 	Path pHead, pContent, pIndex, pSingle, pIndexBak;
 	OutputStreamWriter oswHead = null, oswContent = null, oswSingle = null;
@@ -41,12 +36,29 @@ public class MutilDownload implements Runnable {
 	 */
 	final Object lockO = new Object();
 
-	public MutilDownload(int start, int end, int id, String fileName, int type, TAuto tAuto) {
+	/**
+	 * init multil download
+	 * 
+	 * @param start
+	 *            - start index
+	 * @param end
+	 *            - end index
+	 * @param theadId
+	 *            - id of thread
+	 * @param fileName
+	 *            - filed name
+	 * @param type
+	 *            - 1:auto , 0 - manual
+	 * @param tAuto
+	 *            - Manager Class hold this thread
+	 * @author mkbyme Jan 27, 2019
+	 */
+	public MutilDownload(int start, int end, int theadId, String fileName, int type, TAuto tAuto) {
 		this.start = start;
 		this.end = end;
 		this.fileName = fileName;
 		this.type = type;// 1 auto ; 0 - manual
-		this.threadID = id;
+		this.threadID = theadId;
 		this.tAuto = tAuto;
 		t = new Thread(this);
 
@@ -123,36 +135,15 @@ public class MutilDownload implements Runnable {
 
 	@Override
 	public void run() {
-		cssChapterTitle = tAuto.p.getCssQueryGetChapterTitle();
-		cssChapterContent = tAuto.p.getCssQueryGetChapterContent();
-		cssRemoveContent = tAuto.p.getCssFilter();
-		isChapterLinkAsolute = tAuto.p.getIsChapterLinkAsolute();
-		isEnableChapterSign = tAuto.p.getIsEnableChapterSign();
-		isForumType = tAuto.p.getIsForumType();
-		isUseHttpURLConnection = tAuto.p.getIsUseJsoupGet();
-		String sPageCode = tAuto.p.getPageCode().toLowerCase();
 
+		Boolean isForumType = tAuto.p.getIsForumType();
+		PageConfig pageConfig = tAuto.p;
+		String pageCode = tAuto.p.getPageCode().toLowerCase();
 		try {
 			for (int i = start; i < end; i++) {
 				Chapter c = new Chapter();
-				// forum type
-				if (isForumType) {
-					c = GetHtmlCsMix.getChapterTitleAndContentOfForum(i, tAuto.listChapter.get(i), cssChapterTitle,
-							cssChapterContent, cssRemoveContent, isEnableChapterSign);
-				}
-				// sstruyen.com (specs host)
-				else if (sPageCode.equals("sstruyen.com")) {
-					c = GetHtmlCsMix.getChapterTitleAndContentSSTruyen(i, tAuto.listChapter.get(i), cssChapterTitle,
-							cssChapterContent, isEnableChapterSign);
-					// default (all)
-				}
-				// tangthucac.com (specs host)
-				else if (sPageCode.equals("tangthucac.com")) {
-					c = GetHtmlCsMix.getChapterTitleTangThuCacDotCom(tAuto.txtUrl, i + 1, tAuto.listChapter.get(i),
-							cssChapterTitle, cssChapterContent, cssRemoveContent, isEnableChapterSign);
-				} else if (sPageCode.equals("truyencv.com")) {
-					c = GetHtmlCss.getChapterTitleAndContent(i, tAuto.listChapter.get(i), cssChapterTitle,
-							cssChapterContent, cssRemoveContent, isEnableChapterSign, isUseHttpURLConnection);
+				if (pageCode.equals("truyencv.com")) {
+					c = GetHtmlCss.getChapterTitleAndContent(i, tAuto.listChapter.get(i), pageConfig);
 					// if need to do input capcha
 					if (c.getIsHasCapchaBlock()) {
 						// if before that is done and got RECAPTCHA then set
@@ -161,8 +152,7 @@ public class MutilDownload implements Runnable {
 							tAuto.isDoneCapcha = false;
 							tAuto.isShowDoCapchaDiaglog = false;
 						}
-						Chapter check = tAuto.checkGoogleRecapcha(c, i, cssChapterTitle, cssChapterContent,
-								cssRemoveContent, isEnableChapterSign);
+						Chapter check = tAuto.checkGoogleRecapcha(c, i, pageConfig);
 						Thread.sleep(200);
 						if (check != null) {
 							c = check;
@@ -170,15 +160,26 @@ public class MutilDownload implements Runnable {
 					}
 
 				} else {
-					c = GetHtmlCss.getChapterTitleAndContent(i, tAuto.listChapter.get(i), cssChapterTitle,
-							cssChapterContent, cssRemoveContent, isEnableChapterSign, isUseHttpURLConnection);
+					c = GetHtmlCss.getChapterTitleAndContent(i, tAuto.listChapter.get(i), pageConfig);
 				}
 
 				if (!tAuto.isDivideFile) {
+
 					if (!c.getTitle().isEmpty()) {
+						String tocLv1Body = "";
+						// mkbyme 2018/12/09 - add featur 2 level for TOC
+						if (tAuto.isUseTwoLevelForTOC
+								&& CommonValue.checkIsTOCLV1RunIn(i, tAuto.twoLevelBreakChapterCount, tAuto.size)) {
+							int breakCount = (tAuto.size - i < tAuto.twoLevelBreakChapterCount) ? (tAuto.size - i)
+									: tAuto.twoLevelBreakChapterCount;
+							tocLv1Body = CommonValue.getAnchorIDandTitleForTOCLV1(i, breakCount,
+									tAuto.twoLevelChapterTitle, true);
+						}
+
 						if (isForumType) {
 							oswHead.write(c.getTitle());
 						} else {
+							oswHead.write(tocLv1Body);
 							oswHead.write(CommonValue.getAnchorIDandTitle(i, c.getTitle()));
 						}
 					}
@@ -222,8 +223,13 @@ public class MutilDownload implements Runnable {
 				tAuto.updateUICount(c.getTitle(), threadID, i);
 				Thread.sleep(CommonValue.SLEEP_TIME);
 
+				if (c.isGetFailed) {
+					// count to show help tips
+					tAuto.DownloadFailedCount++;
+				}
 			}
 		} catch (IOException | InterruptedException e) {
+			CommonLog.logError(e);
 			try {
 				if (ranIndex != null) {
 					ranIndex.close();
@@ -260,8 +266,7 @@ public class MutilDownload implements Runnable {
 				e1.printStackTrace();
 			}
 			e.printStackTrace();
-			tAuto.log.append(e.getMessage());
-			tAuto.log.setCaretPosition(tAuto.log.getDocument().getLength());
+			CommonUILog.error(e.getMessage());
 		} finally {
 			try {
 				if (ranIndex != null) {

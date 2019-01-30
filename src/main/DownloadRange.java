@@ -5,29 +5,34 @@ import java.awt.EventQueue;
 import java.awt.Toolkit;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
+import java.util.Locale;
 
-import javax.swing.GroupLayout;
-import javax.swing.GroupLayout.Alignment;
 import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JLabel;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSpinner;
-import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.SpinnerNumberModel;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
-import javax.swing.WindowConstants;
-import javax.swing.border.EmptyBorder;
 
 import org.eclipse.wb.swing.FocusTraversalOnArray;
 
+import com.jgoodies.forms.layout.ColumnSpec;
+import com.jgoodies.forms.layout.FormLayout;
+import com.jgoodies.forms.layout.FormSpecs;
+import com.jgoodies.forms.layout.RowSpec;
+
+import common.CommonUIFunction;
+import common.Enumeration.EnumConfigKey;
+import mk.constant.Constant;
+import mkgethtml.SettingOption;
 import resource.text.Messages;
-import java.awt.event.KeyAdapter;
-import java.awt.event.KeyEvent;
 
 /**
  * frm show a dialog to prompt range of download chapter created by mkbyme
@@ -73,15 +78,16 @@ public class DownloadRange extends JDialog {
 	public JSpinner spinnerEnd;
 
 	public JSpinner spinnerStart;
-	
-	private JButton btnDownload ;
+
+	private JButton btnDownload;
 
 	/**
 	 * Create the frame.
 	 */
 	public DownloadRange() {
-		setIconImage(Toolkit.getDefaultToolkit().getImage(DownloadRange.class.getResource("/resource/box-16.png")));
 		setType(Type.POPUP);
+		Locale.setDefault(new Locale(SettingOption.getString(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE)));
+		setIconImage(Toolkit.getDefaultToolkit().getImage(DownloadRange.class.getResource("/resource/box-16.png")));
 		addWindowListener(new WindowAdapter() {
 			@Override
 			public void windowClosing(WindowEvent arg0) {
@@ -108,11 +114,11 @@ public class DownloadRange extends JDialog {
 
 			}
 		});
-		setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
+		setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
 		setAlwaysOnTop(true);
 		setTitle(Messages.getString("DownloadRange.this.title")); //$NON-NLS-1$
 		setResizable(false);
-		setBounds(100, 100, 287, 106);
+		setBounds(100, 100, 309, 124);
 		try {
 			UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");
 		} catch (ClassNotFoundException | InstantiationException | IllegalAccessException
@@ -120,31 +126,41 @@ public class DownloadRange extends JDialog {
 			e2.printStackTrace();
 		}
 		contentPane = new JPanel();
-		contentPane.setBorder(new EmptyBorder(5, 5, 5, 5));
+		contentPane.setFocusable(false);
+		contentPane.setFocusTraversalKeysEnabled(false);
+		contentPane.setBorder(null);
 		setContentPane(contentPane);
-
-		spinnerStart = new JSpinner();
-		spinnerStart.setFocusTraversalPolicyProvider(true);
-		spinnerStart.setFocusCycleRoot(true);
-		spinnerStart.setModel(new SpinnerNumberModel(new Integer(1), new Integer(1), null, new Integer(1)));
+		contentPane.setLayout(new FormLayout(
+				new ColumnSpec[] { FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, ColumnSpec.decode("left:61px"),
+						FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, ColumnSpec.decode("109px:grow"),
+						FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, },
+				new RowSpec[] { FormSpecs.LINE_GAP_ROWSPEC, FormSpecs.DEFAULT_ROWSPEC, FormSpecs.RELATED_GAP_ROWSPEC,
+						RowSpec.decode("23px"), FormSpecs.RELATED_GAP_ROWSPEC, RowSpec.decode("default:grow"),
+						FormSpecs.LINE_GAP_ROWSPEC, }));
 
 		JLabel lblNewLabel = new JLabel(Messages.getString("DownloadRange.lblNewLabel.text")); //$NON-NLS-1$
+		contentPane.add(lblNewLabel, "2, 2, right, center");
 
-		JLabel lblTo = new JLabel(Messages.getString("DownloadRange.lblTo.text")); //$NON-NLS-1$
-
-		spinnerEnd = new JSpinner();
-		spinnerEnd.addKeyListener(new KeyAdapter() {
+		spinnerStart = new JSpinner();
+		spinnerStart.addFocusListener(new FocusAdapter() {
 			@Override
-			public void keyReleased(KeyEvent arg0) {
-				btnDownload.doClick();
+			public void focusGained(FocusEvent arg0) {
+				CommonUIFunction.doSelectAllOnFocusJSpinner(arg0);
 			}
 		});
-		spinnerEnd.setFocusTraversalPolicyProvider(true);
-		spinnerEnd.setFocusCycleRoot(true);
-		spinnerEnd.setModel(new SpinnerNumberModel(new Integer(2), new Integer(2), null, new Integer(1)));
+		lblNewLabel.setLabelFor(spinnerStart);
+		spinnerStart.setModel(new SpinnerNumberModel(new Integer(1), new Integer(1), null, new Integer(1)));
+		contentPane.add(spinnerStart, "4, 2, fill, center");
 
-		btnDownload = new JButton(Messages.getString("DownloadRange.btnDownload.text")); //$NON-NLS-1$
-		btnDownload.setFocusTraversalPolicyProvider(true);
+		JLabel lblTo = new JLabel(Messages.getString("DownloadRange.lblTo.text")); //$NON-NLS-1$
+		contentPane.add(lblTo, "2, 4, right, center");
+
+		spinnerEnd = new JSpinner();
+		lblTo.setLabelFor(spinnerEnd);
+		spinnerEnd.setModel(new SpinnerNumberModel(new Integer(2), new Integer(2), null, new Integer(1)));
+		contentPane.add(spinnerEnd, "4, 4, fill, center");
+
+		btnDownload = new JButton(Messages.getString("DownloadRange.btnDownload.text"));
 		btnDownload.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
@@ -157,7 +173,7 @@ public class DownloadRange extends JDialog {
 							Messages.getGlobalString("notify.chapterNumberEndMustBeBiggerThanStart"));
 					isDispose = false;
 				}
-				//if allow dispose
+				// if allow dispose
 				if (isDispose) {
 					DownloadRange.setComplete = true;
 					setVisible(false);
@@ -165,31 +181,9 @@ public class DownloadRange extends JDialog {
 				}
 			}
 		});
-		GroupLayout gl_contentPane = new GroupLayout(contentPane);
-		gl_contentPane.setHorizontalGroup(gl_contentPane.createParallelGroup(Alignment.LEADING)
-				.addGroup(gl_contentPane.createSequentialGroup().addContainerGap()
-						.addGroup(gl_contentPane.createParallelGroup(Alignment.LEADING).addComponent(lblNewLabel)
-								.addComponent(lblTo))
-						.addGap(25)
-						.addGroup(gl_contentPane.createParallelGroup(Alignment.LEADING, false).addComponent(spinnerEnd)
-								.addComponent(spinnerStart, GroupLayout.DEFAULT_SIZE, 103, Short.MAX_VALUE))
-						.addPreferredGap(ComponentPlacement.RELATED, 41, Short.MAX_VALUE).addComponent(btnDownload)));
-		gl_contentPane.setVerticalGroup(gl_contentPane.createParallelGroup(Alignment.LEADING)
-				.addGroup(gl_contentPane.createSequentialGroup().addContainerGap()
-						.addGroup(gl_contentPane.createParallelGroup(Alignment.BASELINE).addComponent(lblNewLabel)
-								.addComponent(spinnerStart, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
-										GroupLayout.PREFERRED_SIZE)
-								.addComponent(btnDownload))
-						.addPreferredGap(ComponentPlacement.RELATED)
-						.addGroup(gl_contentPane.createParallelGroup(Alignment.BASELINE).addComponent(lblTo)
-								.addComponent(spinnerEnd, GroupLayout.PREFERRED_SIZE, GroupLayout.DEFAULT_SIZE,
-										GroupLayout.PREFERRED_SIZE))
-						.addContainerGap(29, Short.MAX_VALUE)));
-		contentPane.setLayout(gl_contentPane);
+		contentPane.add(btnDownload, "4, 6, fill, fill");
 		contentPane.setFocusTraversalPolicy(
 				new FocusTraversalOnArray(new Component[] { spinnerStart, spinnerEnd, btnDownload }));
-		setFocusTraversalPolicy(
-				new FocusTraversalOnArray(new Component[] { contentPane, spinnerStart, spinnerEnd, btnDownload }));
 
 		// default when create frame
 		DownloadRange.setComplete = false;

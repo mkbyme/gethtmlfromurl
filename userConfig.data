@@ -3,143 +3,168 @@
  <object class="java.util.HashMap">
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>TIME_OUT</string>
+    <class>common.Enumeration$EnumConfigKey</class>
+    <string>TWO_LEVEL_BREAK_CHAPTER_COUNT</string>
    </object>
-   <int>60</int>
+   <int>50</int>
   </void>
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>AUTHOR</string>
-   </object>
-   <string></string>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>LOGIN_INFO</string>
-   </object>
-   <object class="java.util.ArrayList">
-    <void method="add">
-     <object class="models.LoginInfo">
-      <void property="cookies">
-       <string>_ga=GA1.2.269306835.1528027907; _gid=GA1.2.385984014.1528027907; _gat=1; csrftoken=GZqByiK1UAC5L1tXTRrqyYIGkrG2DQ3a6BXiRHgQXUCIIoqtqUmOMcpEjBVGhBBZ; truyenyy_sessionid=sltk6dai7nrx19ja82eqk5o5z7h8n5oi</string>
-      </void>
-      <void property="pageCode">
-       <string>truyenyy.com</string>
-      </void>
-     </object>
-    </void>
-    <void method="add">
-     <object class="models.LoginInfo">
-      <void property="cookies">
-       <string>_ga=GA1.2.1817163449.1528032541; _gat=1</string>
-      </void>
-      <void property="pageCode">
-       <string>truyenfull.vn</string>
-      </void>
-     </object>
-    </void>
-   </object>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>STATUS</string>
-   </object>
-   <string></string>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <class>common.Enumeration$EnumConfigKey</class>
     <string>INFO</string>
    </object>
-   <string>&lt;br/&gt;Created Tools:&lt;a href =&quot;https://sourceforge.net/projects/gethtmlfromurl/&quot;&gt; GetTextFromHtml-V1.4.8&lt;/a&gt;</string>
+   <string>&lt;br/&gt;Created with Tool: &lt;a href =&quot;https://sourceforge.net/projects/gethtmlfromurl/&quot;&gt;GetTextFromHtml-V1.5.2&lt;/a&gt;</string>
   </void>
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <class>common.Enumeration$EnumConfigKey</class>
     <string>MAXCONNECTION</string>
    </object>
-   <int>1</int>
+   <int>2</int>
   </void>
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>EBOOKNAME</string>
-   </object>
-   <string></string>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>CONVERTER</string>
-   </object>
-   <string></string>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>ENCODING</string>
-   </object>
-   <string>UTF-8</string>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>LANGUAGE</string>
-   </object>
-   <string>vi</string>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>EBOOKCREATOR</string>
-   </object>
-   <string>mkbyme</string>
-  </void>
-  <void method="put">
-   <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <class>common.Enumeration$EnumConfigKey</class>
     <string>SOURCE</string>
    </object>
    <string></string>
   </void>
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <class>common.Enumeration$EnumConfigKey</class>
+    <string>TIME_OUT</string>
+   </object>
+   <int>90</int>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>common.Enumeration$EnumConfigKey</class>
+    <string>LOGIN_INFO</string>
+   </object>
+   <object class="java.util.ArrayList">
+    <void method="add">
+     <object class="models.LoginInfo">
+      <void property="cookies">
+       <string>_ga=GA1.2.166637323.1526123606; USER=Ihmntm0ZZJOl%3Apmp81fLy8WiAvOq6qefisDQw5mzxZlLBGAJMd1qbdHIw; _a3rd1526957922=0-9; _a3rd1533018985=0-9; _a3rd1536660010=0-9; __RC=4; __R=1; _a3rd1515641909=0-4%7C1-3; readingstory=a%3A29%3A%7Bi%3A19705%3Bi%3A1%3Bi%3A7995%3Bi%3A1%3Bi%3A20245%3Bi%3A1%3Bi%3A20308%3Bi%3A1%3Bi%3A20342%3Bi%3A1%3Bi%3A18758%3Bi%3A1%3Bi%3A20483%3Bi%3A1%3Bi%3A20479%3Bi%3A1%3Bi%3A10470%3Bi%3A1%3Bi%3A20542%3Bi%3A1%3Bi%3A19496%3Bi%3A1%3Bi%3A19497%3Bi%3A1%3Bi%3A18145%3Bi%3A1%3Bi%3A20720%3Bi%3A1%3Bi%3A20738%3Bi%3A1%3Bi%3A19138%3Bi%3A1%3Bi%3A20517%3Bi%3A1%3Bi%3A20194%3Bi%3A1%3Bi%3A19648%3Bi%3A1%3Bi%3A8467%3Bi%3A1%3Bi%3A1352%3Bi%3A1%3Bi%3A18629%3Bi%3A1%3Bi%3A20038%3Bi%3A1%3Bi%3A20970%3Bi%3A1%3Bi%3A19235%3Bi%3A1%3Bi%3A15563%3Bi%3A1%3Bi%3A13179%3Bi%3A1%3Bi%3A21274%3Bi%3A1%3Bi%3A20754%3Bi%3A1%3B%7D; _gid=GA1.2.1153016215.1548500638; reading=a%3A6%3A%7Bi%3A15563%3Bi%3A4941935%3Bi%3A20038%3Bi%3A6709777%3Bi%3A7995%3Bi%3A6553548%3Bi%3A13179%3Bi%3A5070454%3Bi%3A21274%3Bi%3A7008667%3Bi%3A8784%3Bi%3A4270473%3B%7D; PHPSESSID=3a368dccecc40866738b383ff74b0b35; TAM=a%3A8%3A%7Bs%3A7%3A%22user_id%22%3Bs%3A96%3A%227834c6efb330c48e96bb16794ccc39ed0cb662134646986dfb93a1b5fe483f4a%D0%DC%879%B3%DA%EA%92Y%C9%F8%DA%5C%BB%C4%8BW%E6%0C%E7%2B%99%0E%9B%26%99%1D%0A%1D%E0%E12%22%3Bs%3A10%3A%22user_level%22%3Bs%3A96%3A%22cc33a2410401fae9caf805436ce1f81e75a554e218719dfc992695ab3c05d811%BDwr%B7%7CL%B3F%9E%9C%3CR%BE%FC%FB%E3%1C%29%E01%5Bm%F5%13%B5%053%9A%5C%A3B%C3%22%3Bs%3A9%3A%22user_name%22%3Bs%3A96%3A%2227aa6b7213c8e87a4efcf3015f2fb70f527351a98c54c84f3134d6d9abef7f37%F2%EE%F78%CE%E3%F0%8A%89%FD%0B%DE%A2%27%A0%28oNPY%B0%A3%ED%05%94%BAd%1D%B7%95%97%94%22%3Bs%3A13%3A%22user_fullname%22%3Bs%3A96%3A%2278d5ebc3f03c6624c3dd458ec8f6aa47284cdc80298fd4c94862e9d39eba601938P%DF%7C%89T8N%82%17%DEvR%16%F8%A0G%06%D0Y%CC%F2B%3F%1D%B1%FD%E8N%E72%22%3Bs%3A12%3A%22user_regdate%22%3Bs%3A96%3A%22ae73e77c79b989110a8dccc6328a9a7c87934c7b0cd8147a9f31849fff61935a%FE%8A9%AF%8B%9F%85%25E%90%14m%F0o%CB%E4%D7%09%AC%C4%EE%FB%2F%AC%E4%20sO%FD-q%19%22%3Bs%3A10%3A%22user_email%22%3Bs%3A96%3A%22d35bc7ddfffe392cde9849b34bebd0ce6e1fecf633aee1b63cb89b66d8a2457b%23%D4%0B%E5%15T%3Fcn%0E%28%EF%974%16G%8F%AD%B1%F0VH%12%2F%DA%90c%22%A3%80%22.%22%3Bs%3A11%3A%22user_avatar%22%3Bs%3A144%3A%22b0298522eb0f25069685a86f194b4e4b2e9dbd14ab8165967fbc6fe8ffc2b92et%99%CA%A6%E7%C2%01%E5%F28%B6%AF%14%98B%D0%0A%8E%CEZ%1D%23S%FC%11%BCV%07%11%FF%5D9e%C3Z%7F%B0q%16%F4A%9F%99%8F%40%D1M%99%FE%CBn%BEK%A4%BF2%24%F2a%3B%B1%5C%22%DE%A1%F7%D4b%3E%DC%C3%06%9C%A5%BC%A8%D7s_2%22%3Bs%3A15%3A%22user_day_online%22%3Bs%3A96%3A%2228c5ac55f5f703dc906dd7eacd032e3ecb7cda5562839c58e94476ccee1ea493%17%02X%E8%F9%F4%C0%ED%BC%FA%9B_%F0%09%D4%EC%A1%26%7C%BB%EDv%23%CDJ%28%19%12%AD2%A2C%22%3B%7D; reada=1726; _gat=1</string>
+      </void>
+      <void property="pageCode">
+       <string>truyencv.com</string>
+      </void>
+     </object>
+    </void>
+   </object>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>common.Enumeration$EnumConfigKey</class>
+    <string>DELETE_ON_EXIST</string>
+   </object>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>common.Enumeration$EnumConfigKey</class>
+    <string>IS_SHOW_PAGE_HAS_IMAGE</string>
+   </object>
+   <boolean>true</boolean>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>common.Enumeration$EnumConfigKey</class>
+    <string>SLEEP_TIME</string>
+   </object>
+   <int>60</int>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>common.Enumeration$EnumConfigKey</class>
+    <string>IS_USE_2_LEVEL_FOR_TOC</string>
+   </object>
+   <boolean>false</boolean>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>common.Enumeration$EnumConfigKey</class>
     <string>LINE_HEIGHT</string>
    </object>
    <int>16</int>
   </void>
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <class>common.Enumeration$EnumConfigKey</class>
+    <string>TWO_LEVEL_CHAPTER_TITLE</string>
+   </object>
+   <string>Chapter</string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>common.Enumeration$EnumConfigKey</class>
     <string>REMEMBER_ONE_PER_FILE</string>
    </object>
    <boolean>false</boolean>
   </void>
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
+    <class>common.Enumeration$EnumConfigKey</class>
+    <string>EBOOKCREATOR</string>
+   </object>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>common.Enumeration$EnumConfigKey</class>
+    <string>SHOW_TIPS_ON_DOWNLOAD_FAILED</string>
+   </object>
+   <boolean>true</boolean>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>common.Enumeration$EnumConfigKey</class>
     <string>RECENT_FOLDER</string>
    </object>
    <string>E:\Temp</string>
   </void>
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>SLEEP_TIME</string>
+    <class>common.Enumeration$EnumConfigKey</class>
+    <string>AUTHOR</string>
    </object>
-   <int>30</int>
+   <string></string>
   </void>
   <void method="put">
    <object class="java.lang.Enum" method="valueOf">
-    <class>mkgethtml.Enumeration$EnumConfigKey</class>
-    <string>ISLOADIMAGE</string>
+    <class>common.Enumeration$EnumConfigKey</class>
+    <string>CONVERTER</string>
    </object>
-   <boolean>true</boolean>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>common.Enumeration$EnumConfigKey</class>
+    <string>STATUS</string>
+   </object>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>common.Enumeration$EnumConfigKey</class>
+    <string>EBOOKNAME</string>
+   </object>
+   <string></string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>common.Enumeration$EnumConfigKey</class>
+    <string>ENCODING</string>
+   </object>
+   <string>UTF-8</string>
+  </void>
+  <void method="put">
+   <object class="java.lang.Enum" method="valueOf">
+    <class>common.Enumeration$EnumConfigKey</class>
+    <string>LANGUAGE</string>
+   </object>
+   <string>vi</string>
   </void>
  </object>
 </java>

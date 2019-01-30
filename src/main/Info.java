@@ -14,6 +14,7 @@ import java.awt.event.WindowEvent;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
+import java.util.Locale;
 
 import javax.swing.JButton;
 import javax.swing.JDialog;
@@ -32,8 +33,11 @@ import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
 import common.CommonKey;
+import common.CommonValue;
+import common.Enumeration.EnumConfigKey;
+import mk.constant.Constant;
+import mkgethtml.SettingOption;
 import resource.text.Messages;
-import utils.CommonValue;
 import utils.GetFileUtil;
 
 public class Info extends JDialog {
@@ -73,7 +77,7 @@ public class Info extends JDialog {
 			@Override
 			public void windowOpened(WindowEvent arg0) {
 				String netInfo = GetFileUtil
-						.getStringContentFromURI(CommonValue.SOURCEFORCE_DIRECT_LINK + "README.txt");
+						.getStringContentFromURI(CommonValue.getSourceForceDirectURL(Constant.SOURCEFORCE_README_FILE));
 				if (netInfo != "") {
 					txtInfo.setText(netInfo);
 					txtInfo.setCaretPosition(2000);
@@ -84,6 +88,7 @@ public class Info extends JDialog {
 
 		{
 			UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");
+			Locale.setDefault(new Locale(SettingOption.getString(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE)));
 		} catch (ClassNotFoundException | InstantiationException | IllegalAccessException
 				| UnsupportedLookAndFeelException e2) {
 			// TODO Auto-generated catch block

@@ -1,5 +1,7 @@
 /common/
+/log/
 /main/
+/mk/
 /mkbrowser/
 /mkgethtml/
 /models/
@@ -7,3 +9,4 @@
 /resource/
 /thread/
 /utils/
+/Test.class

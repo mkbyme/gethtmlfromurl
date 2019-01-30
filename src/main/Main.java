@@ -5,18 +5,23 @@ import java.io.File;
 import java.io.IOException;
 import java.util.TimerTask;
 
+import common.CommonValue;
 import javafx.application.Platform;
+import log.CommonLog;
+import main.tweak.QuickLoginFromCookies;
+import mk.constant.Constant;
 import mkbrowser.MKBrowser;
 import mkgethtml.Config;
 import resource.text.Messages;
 import utils.CheckUpdate;
-import utils.CommonValue;
 
 public class Main {
 	public static UI window;
 	public static PageConfigManager pageConfigManager;
 	public static Setting setting;
 	public static MKBrowser browser;
+	public static ManualGetUI manualGetUI;
+	public static QuickLoginFromCookies quickLogin;
 
 	public static void main(String args[]) throws Exception {
 
@@ -29,7 +34,7 @@ public class Main {
 			System.setProperty("javax.net.ssl.trustStore", "jssecacerts");
 		}
 
-		System.setProperty("file.encoding", "UTF-8");
+		System.setProperty("file.encoding", Constant.DEFAULT_ENCODING);
 		if (args.length == 0) {
 			EventQueue.invokeLater(new Runnable() {
 				@Override
@@ -45,9 +50,6 @@ public class Main {
 
 									SplashScreen ss = new SplashScreen();
 									ss.setVisible(true);
-
-									pageConfigManager = new PageConfigManager();
-									setting = new Setting();
 
 									ss.setStatus(Messages.getGlobalString("lblStatus.checkingUpdate"));
 									// check and not show frameUpdate
@@ -126,8 +128,6 @@ public class Main {
 			if (args[0].toLowerCase().equals("launcher")) {
 				if (args[1].toLowerCase().equals("off")) {
 					window = new UI();
-					pageConfigManager = new PageConfigManager();
-					setting = new Setting();
 					window.jfrmUiGetHtml.setVisible(true);
 
 				}
@@ -135,5 +135,22 @@ public class Main {
 		}
 		// delete on exist of CheckUpdate;
 		CheckUpdate.deleteOldVersion();
+	}
+
+	/**
+	 * update all combo host on all UI if display
+	 */
+	public static void updateHostList() {
+		try {
+			if (Main.window != null) {
+				Main.window.getListToCombo("");
+			}
+			if (Main.manualGetUI != null) {
+				Main.manualGetUI.getListToCombo();
+			}
+		} catch (Exception e) {
+			CommonLog.logError(e);
+			e.printStackTrace();
+		}
 	}
 }

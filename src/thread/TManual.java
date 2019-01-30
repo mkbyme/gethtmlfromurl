@@ -11,10 +11,13 @@ import org.jsoup.Jsoup;
 import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 
+import common.Enumeration.EnumConfigKey;
+import log.CommonUILog;
 import main.DownloadRange;
+import mk.constant.Constant;
 import mkgethtml.Config;
 import mkgethtml.GetHtmlCss;
-import mkgethtml.Enumeration.EnumConfigKey;
+import mkgethtml.SettingOption;
 import models.PageConfig;
 import utils.UrlHandler;
 
@@ -40,35 +43,35 @@ public class TManual extends TAuto implements Runnable {
 		progressBar.setValue(0);
 
 		// if config encoding already is UTF-8 then do nothing, else setup it
-		if (!Config.get(EnumConfigKey.ENCODING).equals("UTF-8")) {
-			Config.put(EnumConfigKey.ENCODING, "UTF-8");
+		if (!SettingOption.getString(EnumConfigKey.ENCODING, Constant.DEFAULT_ENCODING)
+				.equals(Constant.DEFAULT_ENCODING)) {
+			Config.put(EnumConfigKey.ENCODING, Constant.DEFAULT_ENCODING);
 		}
 		Document docHTML = null;
 		try {
 			// lablel
 			// log for Range Download
 			if (DownloadRange.visiable) {
-				log.append("-----------------------------------------------------\r\n"
+				CommonUILog.info("\n-----------------------------------------------------\r\n"
 						+ "ĐÃ CHỌN TẢI TRONG PHẠM VI...ĐANG CHỜ DANH SÁCH CHƯƠNG\r\n"
 						+ "-----------------------------------------------------\r\n");
 			}
 			lblStatus.setText("Kiểm tra chuỗi nhập vào");
-			log.append("Kiểm tra...\n");
-			log.setCaretPosition(log.getDocument().getLength());
+			CommonUILog.info("Kiểm tra...\n");
 
 			try {
 				docHTML = Jsoup.parse(txtUrl);
 				// update ENCONDING
-				if (!docHTML.charset().name().equals(Config.get(EnumConfigKey.ENCODING))) {
+				if (!docHTML.charset().name()
+						.equals(SettingOption.getString(EnumConfigKey.ENCODING, Constant.DEFAULT_ENCODING))) {
 					Config.put(EnumConfigKey.ENCODING, docHTML.charset().name());
 				}
 
-				encoding = Config.get(EnumConfigKey.ENCODING).toString();
+				encoding = SettingOption.getString(EnumConfigKey.ENCODING, Constant.DEFAULT_ENCODING);
 			} catch (Exception e) {
-				log.append("Lỗi không thể chuyển đổi sang tài liệu HTML" + "\n\tHãy chọn đúng Host."
+				CommonUILog.error("Lỗi không thể chuyển đổi sang tài liệu HTML" + "\n\tHãy chọn đúng Host."
 						+ "\nCóp toàn bộ trang HTML: " + "\n\tChuột phải -> ViewPageSource(Xem Nguồn Trang)"
 						+ "\n\tCTRL + A -> CTRL + C, rồi dán vào InputHTML");
-				log.setCaretPosition(log.getDocument().getLength());
 			}
 
 			// using for pattern get.
@@ -100,20 +103,17 @@ public class TManual extends TAuto implements Runnable {
 			int size = listTagAUrl.select("a").size();
 
 			if (size < 1) {
-				log.append("Không tìm thấy đường dẫn chương" + "\n\tHãy chọn đúng Host." + "\nCóp toàn bộ trang HTML: "
-						+ "\n\tChuột phải -> ViewPageSource(Xem Nguồn Trang)"
+				CommonUILog.warn("Không tìm thấy đường dẫn chương" + "\n\tHãy chọn đúng Host."
+						+ "\nCóp toàn bộ trang HTML: " + "\n\tChuột phải -> ViewPageSource(Xem Nguồn Trang)"
 						+ "\n\tCTRL + A -> CTRL + C, rồi dán vào InputHTML" + "\n* Hãy chắc chắn là đã config đúng");
-				log.setCaretPosition(log.getDocument().getLength());
 				return -1;
 			}
 
 			lblStatus.setText("Scanned page index: " + size + "/" + size + " complete");
-			log.append(lblStatus.getText() + "\n");
-			log.setCaretPosition(log.getDocument().getLength());
+			CommonUILog.info(lblStatus.getText() + "\n");
 
 			lblStatus.setText("Scanning chapter url...\n");
-			log.append("Đang quét đường dẫn chapter...\n");
-			log.setCaretPosition(log.getDocument().getLength());
+			CommonUILog.info("Đang quét đường dẫn chapter...\n");
 
 			String tempURL = "";
 			for (int i = 0; i < size; i++) {
@@ -124,8 +124,7 @@ public class TManual extends TAuto implements Runnable {
 				}
 				if (tempURL.trim().length() > 20) {
 					listChapter.add(tempURL);
-					log.append("Tìm thấy: " + listChapter.get(i) + "\n");
-					log.setCaretPosition(log.getDocument().getLength());
+					CommonUILog.info("Tìm thấy: " + listChapter.get(i) + "\n");
 				}
 
 			}
@@ -136,7 +135,7 @@ public class TManual extends TAuto implements Runnable {
 				inteval = 1;
 			}
 		} catch (Exception e) {
-			log.append("Lỗi: " + e.getMessage());
+			CommonUILog.error(e.getMessage());
 			return -1;
 		}
 		return 0;

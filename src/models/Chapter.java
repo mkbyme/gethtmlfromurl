@@ -4,6 +4,10 @@ public class Chapter {
 	private String title;
 	private String content;
 	private Boolean isHasCapchaBlock = false;
+	/**
+	 * Get content failure
+	 */
+	public Boolean isGetFailed = false;
 
 	public Chapter() {
 		this.title = "";
@@ -34,6 +38,7 @@ public class Chapter {
 
 	/**
 	 * flags to know that this site has google capcha or not
+	 * 
 	 * @return the isHasCapchaBlock - true if has google reCapcha
 	 */
 	public Boolean getIsHasCapchaBlock() {
@@ -42,7 +47,9 @@ public class Chapter {
 
 	/**
 	 * set flags to know that this site has google capcha or not
-	 * @param isHasCapchaBlock the isHasCapchaBlock to set
+	 * 
+	 * @param isHasCapchaBlock
+	 *            the isHasCapchaBlock to set
 	 */
 	public void setIsHasCapchaBlock(Boolean isHasCapchaBlock) {
 		this.isHasCapchaBlock = isHasCapchaBlock;

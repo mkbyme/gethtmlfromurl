@@ -15,16 +15,22 @@ import java.awt.event.WindowEvent;
 import java.util.Locale;
 
 import javax.swing.JButton;
+import javax.swing.JCheckBox;
 import javax.swing.JFrame;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
+import javax.swing.JSpinner;
 import javax.swing.JTextField;
 import javax.swing.JTextPane;
+import javax.swing.SpinnerNumberModel;
 import javax.swing.UIManager;
 import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.WindowConstants;
 import javax.swing.border.EtchedBorder;
+import javax.swing.border.TitledBorder;
+import javax.swing.event.ChangeEvent;
+import javax.swing.event.ChangeListener;
 
 import org.eclipse.wb.swing.FocusTraversalOnArray;
 
@@ -33,11 +39,13 @@ import com.jgoodies.forms.layout.FormLayout;
 import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
+import common.CommonValue;
+import common.Enumeration;
+import common.Enumeration.EnumConfigKey;
+import mk.constant.Constant;
 import mkgethtml.Config;
-import mkgethtml.Enumeration;
-import mkgethtml.Enumeration.EnumConfigKey;
+import mkgethtml.SettingOption;
 import resource.text.Messages;
-import utils.CommonValue;
 
 public class CopyRightInfo extends JFrame {
 
@@ -77,6 +85,9 @@ public class CopyRightInfo extends JFrame {
 	private PreviewHtml preview;
 
 	private Boolean isShowPreview = false;
+	private JTextField txtDivideChapterTitle;
+	private JSpinner spinnerDivideChapterCount;
+	private JCheckBox chckbxUseDiveTable;
 
 	/**
 	 * Create the frame.
@@ -95,29 +106,35 @@ public class CopyRightInfo extends JFrame {
 	void init() {
 		try {
 			UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");
+			Locale.setDefault(new Locale(SettingOption.getString(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE)));
 		} catch (ClassNotFoundException | InstantiationException | IllegalAccessException
 				| UnsupportedLookAndFeelException e2) {
 			// TODO Auto-generated catch block
 			e2.printStackTrace();
 		}
-		Locale.setDefault(new Locale(Config.get(EnumConfigKey.LANGUAGE).toString()));
+		Locale.setDefault(new Locale(SettingOption.getString(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE)));
 		addWindowListener(new WindowAdapter() {
 			@Override
 			public void windowOpened(WindowEvent arg0) {
 
-				txtEbookCreator.setText(Config.get(EnumConfigKey.EBOOKCREATOR).toString());
-				txtConverter.setText(Config.get(EnumConfigKey.CONVERTER).toString());
-				txtSource.setText(Config.get(EnumConfigKey.SOURCE).toString());
-				txtAuthor.setText(Config.get(EnumConfigKey.AUTHOR).toString());
-				txtName.setText(Config.get(EnumConfigKey.EBOOKNAME).toString());
-				txtStatus.setText(Config.get(EnumConfigKey.STATUS).toString());
-				String sInfo = Config.get(EnumConfigKey.INFO).toString();
-				if (sInfo.isEmpty()) {
-					txtInfo.setText(
-							String.format(Messages.getGlobalString("text.ebookIntro"), CommonValue.getAppName()));
-				} else {
-					txtInfo.setText(sInfo);
-				}
+				txtEbookCreator.setText(SettingOption.getString(EnumConfigKey.EBOOKCREATOR, ""));
+				txtConverter.setText(SettingOption.getString(EnumConfigKey.CONVERTER, ""));
+				txtSource.setText(SettingOption.getString(EnumConfigKey.SOURCE, ""));
+				txtAuthor.setText(SettingOption.getString(EnumConfigKey.AUTHOR, ""));
+				txtName.setText(SettingOption.getString(EnumConfigKey.EBOOKNAME, ""));
+				txtStatus.setText(SettingOption.getString(EnumConfigKey.STATUS, ""));
+
+				// mkbyme - 2018.12.09 setup use 2 TOC config
+				Boolean isUseDivideTable = SettingOption.getBoolean(EnumConfigKey.IS_USE_2_LEVEL_FOR_TOC, false);
+				chckbxUseDiveTable.setSelected(isUseDivideTable);
+				txtDivideChapterTitle.setText(SettingOption.getString(EnumConfigKey.TWO_LEVEL_CHAPTER_TITLE,
+						Constant.DEFAULT_TWO_LEVEL_CHAPTER_TITLE));
+				spinnerDivideChapterCount.setValue(SettingOption.getInt(EnumConfigKey.TWO_LEVEL_BREAK_CHAPTER_COUNT,
+						Constant.DEFAULT_TWO_LEVEL_BREAK_CHAPTER_COUNT));
+				String infoString = SettingOption.getString(EnumConfigKey.INFO,
+						String.format(Messages.getGlobalString("text.ebookIntro"), CommonValue.getAppName()));
+
+				txtInfo.setText(infoString);
 
 				txtEbookCreator.setFocusable(true);
 			}
@@ -125,7 +142,7 @@ public class CopyRightInfo extends JFrame {
 		setIconImage(Toolkit.getDefaultToolkit().getImage(CopyRightInfo.class.getResource("/resource/box-16.png")));
 		setTitle(Messages.getString("CopyRightInfo.this.title")); //$NON-NLS-1$
 		setDefaultCloseOperation(WindowConstants.DISPOSE_ON_CLOSE);
-		setBounds(100, 100, 600, 460);
+		setBounds(100, 100, 639, 500);
 		contentPane = new JPanel();
 		contentPane.setBorder(new EtchedBorder(EtchedBorder.LOWERED, null, null));
 		setContentPane(contentPane);
@@ -194,6 +211,11 @@ public class CopyRightInfo extends JFrame {
 				Config.put(EnumConfigKey.EBOOKNAME, txtName.getText());
 				Config.put(EnumConfigKey.STATUS, txtStatus.getText());
 				Config.put(EnumConfigKey.INFO, txtInfo.getText());
+				Config.put(EnumConfigKey.IS_USE_2_LEVEL_FOR_TOC, chckbxUseDiveTable.isSelected());
+				if (chckbxUseDiveTable.isSelected()) {
+					Config.put(EnumConfigKey.TWO_LEVEL_CHAPTER_TITLE, txtDivideChapterTitle.getText().trim());
+					Config.put(EnumConfigKey.TWO_LEVEL_BREAK_CHAPTER_COUNT, spinnerDivideChapterCount.getValue());
+				}
 				Config.saveConfig(Enumeration.ConfigType.Setting);
 
 				btnDownload.doClick();
@@ -273,14 +295,15 @@ public class CopyRightInfo extends JFrame {
 		});
 		scrollPane.setViewportView(txtInfo);
 		contentPane.setLayout(new FormLayout(
-				new ColumnSpec[] { ColumnSpec.decode("2dlu"), ColumnSpec.decode("79px"), ColumnSpec.decode("2dlu"),
+				new ColumnSpec[] { ColumnSpec.decode("2dlu"), ColumnSpec.decode("80px"), ColumnSpec.decode("2dlu"),
 						ColumnSpec.decode("238px:grow"), ColumnSpec.decode("2dlu"), ColumnSpec.decode("135px"), },
 				new RowSpec[] { FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("23px"),
-						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("90px"),
+						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("55px"),
 						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("20px"),
 						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("20px"),
 						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("20px"),
 						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("20px"),
+						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("max(56dlu;default)"),
 						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("14px:grow"), RowSpec.decode("14px"), }));
 
 		JButton btnClean = new JButton(Messages.getString("CopyRightInfo.btnClean.text")); //$NON-NLS-1$
@@ -328,15 +351,67 @@ public class CopyRightInfo extends JFrame {
 			}
 		});
 		contentPane.add(btnPreview, "6, 8, fill, fill");
-		contentPane.add(lblcanBeHtml, "2, 15, 3, 1, left, top");
+
+		JLabel lblDivideTableOf = new JLabel(Messages.getString("CopyRightInfo.lblDivideTableOf.text")); //$NON-NLS-1$
+		lblDivideTableOf.setToolTipText(Messages.getString("CopyRightInfo.lblDivideTableOf.toolTipText")); //$NON-NLS-1$
+		contentPane.add(lblDivideTableOf, "2, 14, center, center");
+
+		JPanel panel = new JPanel();
+		panel.setBorder(new TitledBorder(null, "", TitledBorder.LEADING, TitledBorder.TOP, null, null));
+		contentPane.add(panel, "4, 14, fill, fill");
+		panel.setLayout(new FormLayout(
+				new ColumnSpec[] { FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, FormSpecs.DEFAULT_COLSPEC,
+						FormSpecs.LABEL_COMPONENT_GAP_COLSPEC, ColumnSpec.decode("default:grow"), },
+				new RowSpec[] { FormSpecs.RELATED_GAP_ROWSPEC, FormSpecs.DEFAULT_ROWSPEC, FormSpecs.RELATED_GAP_ROWSPEC,
+						FormSpecs.DEFAULT_ROWSPEC, FormSpecs.RELATED_GAP_ROWSPEC, FormSpecs.DEFAULT_ROWSPEC, }));
+
+		chckbxUseDiveTable = new JCheckBox(Messages.getString("CopyRightInfo.chckbxUseDiveTable.text")); //$NON-NLS-1$
+		chckbxUseDiveTable.addChangeListener(new ChangeListener() {
+			public void stateChanged(ChangeEvent arg0) {
+				txtDivideChapterTitle.setEnabled(chckbxUseDiveTable.isSelected());
+				spinnerDivideChapterCount.setEnabled(chckbxUseDiveTable.isSelected());
+				Config.put(EnumConfigKey.IS_USE_2_LEVEL_FOR_TOC, chckbxUseDiveTable.isSelected());
+			}
+		});
+		panel.add(chckbxUseDiveTable, "2, 2, left, fill");
+
+		JLabel lblTitle = new JLabel(Messages.getString("CopyRightInfo.lblTitle.text")); //$NON-NLS-1$
+		panel.add(lblTitle, "2, 4, left, default");
+
+		txtDivideChapterTitle = new JTextField();
+		txtDivideChapterTitle.addFocusListener(new FocusAdapter() {
+			@Override
+			public void focusLost(FocusEvent arg0) {
+				Config.put(EnumConfigKey.TWO_LEVEL_CHAPTER_TITLE, txtDivideChapterTitle.getText());
+			}
+		});
+		txtDivideChapterTitle.setEnabled(false);
+		txtDivideChapterTitle.setText(Messages.getString("CopyRightInfo.textField.text")); //$NON-NLS-1$
+		panel.add(txtDivideChapterTitle, "4, 4, fill, default");
+		txtDivideChapterTitle.setColumns(10);
+
+		JLabel lblDivideChapterCount = new JLabel(Messages.getString("CopyRightInfo.lblDivideChapterCount.text")); //$NON-NLS-1$
+		lblDivideChapterCount.setToolTipText(Messages.getString("CopyRightInfo.lblDivideChapterCount.toolTipText")); //$NON-NLS-1$
+		panel.add(lblDivideChapterCount, "2, 6, fill, center");
+
+		spinnerDivideChapterCount = new JSpinner();
+		spinnerDivideChapterCount.addChangeListener(new ChangeListener() {
+			public void stateChanged(ChangeEvent arg0) {
+				Config.put(EnumConfigKey.TWO_LEVEL_BREAK_CHAPTER_COUNT, spinnerDivideChapterCount.getValue());
+			}
+		});
+		spinnerDivideChapterCount.setEnabled(false);
+		spinnerDivideChapterCount.setModel(new SpinnerNumberModel(50, 5, 10000, 1));
+		panel.add(spinnerDivideChapterCount, "4, 6, fill, fill");
+		contentPane.add(lblcanBeHtml, "2, 17, 3, 1, left, top");
 		contentPane.add(lblEbookCreator, "2, 2, right, center");
 		contentPane.add(lblConverter, "2, 4, right, center");
 		contentPane.add(lblSource, "2, 6, right, center");
 		contentPane.add(lblAuthor, "2, 8, right, center");
 		contentPane.add(lblStatus, "2, 12, right, center");
 		contentPane.add(lblName, "2, 10, right, center");
-		contentPane.add(lblIntro, "2, 14, right, top");
-		contentPane.add(scrollPane, "4, 14, fill, fill");
+		contentPane.add(lblIntro, "2, 16, right, top");
+		contentPane.add(scrollPane, "4, 16, fill, fill");
 		contentPane.add(txtStatus, "4, 12, fill, top");
 		contentPane.add(txtName, "4, 10, fill, top");
 		contentPane.add(txtAuthor, "4, 8, fill, top");

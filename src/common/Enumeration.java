@@ -3,7 +3,7 @@
  * To change this template file, choose Tools | Templates
  * and open the template in the editor.
  */
-package mkgethtml;
+package common;
 
 /**
  *
@@ -55,6 +55,20 @@ public class Enumeration {
 		LOGIN_INFO,
 		// checkbox chckbxOneFilePer
 		REMEMBER_ONE_PER_FILE,
+
+		// show tips when download failed
+		SHOW_TIPS_ON_DOWNLOAD_FAILED,
+
+		// use 2 level for table of content
+		IS_USE_2_LEVEL_FOR_TOC,
+		// 2 level TOC chapter title
+		TWO_LEVEL_CHAPTER_TITLE,
+		// 2 level break chapter count
+		TWO_LEVEL_BREAK_CHAPTER_COUNT,
+
+		// setting show "View image 1.." default true
+		IS_SHOW_PAGE_HAS_IMAGE,
+
 	}
 
 	/**
@@ -140,5 +154,51 @@ public class Enumeration {
 		 */
 		Setting,
 
+	}
+
+	/**
+	 * Type of log
+	 * 
+	 * @author nxcuo
+	 *
+	 */
+	public enum LogType {
+		/**
+		 * info log
+		 */
+		Info,
+		/**
+		 * error log
+		 */
+		Error,
+		/**
+		 * Warning log
+		 */
+		Warning
+	}
+
+	public enum UIType {
+		/**
+		 * log to main window
+		 */
+		MainWindow,
+		/**
+		 * log to page config manager window
+		 */
+		PageConfigWindow,
+		/**
+		 * Log to manual get UI
+		 */
+		ManualUIWindow
+	}
+
+	/**
+	 * all type of enum config
+	 * 
+	 * @author nxcuo
+	 *
+	 */
+	public enum ConfigDataType {
+		Int, String, Boolean, Long, Object,
 	}
 }

@@ -1,6 +1,6 @@
 package models;
 
-import mkgethtml.Enumeration;
+import common.Enumeration;
 import resource.text.Messages;
 import utils.UrlHandler;
 
@@ -22,7 +22,7 @@ public class PageConfig {
 	private Enumeration.OverMaxSizePageCountState overMaxSizePageCountState;
 	private Boolean isUseJsoupGet = true;
 	private Boolean isVietNameseHost = false;
-	private String scriptJS ="";
+	private String scriptJS = "";
 
 	public PageConfig() {
 		isManualGet = false;
@@ -233,7 +233,8 @@ public class PageConfig {
 	}
 
 	/**
-	 * @param scriptJS the scriptJS to set
+	 * @param scriptJS
+	 *            the scriptJS to set
 	 */
 	public void setScriptJS(String scriptJS) {
 		this.scriptJS = scriptJS;

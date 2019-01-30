@@ -6,6 +6,7 @@ import java.awt.Dimension;
 import java.awt.EventQueue;
 import java.awt.Font;
 import java.awt.Toolkit;
+import java.util.Locale;
 
 import javax.swing.ImageIcon;
 import javax.swing.JDialog;
@@ -20,8 +21,11 @@ import com.jgoodies.forms.layout.FormLayout;
 import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
+import common.CommonValue;
+import common.Enumeration.EnumConfigKey;
+import mk.constant.Constant;
+import mkgethtml.SettingOption;
 import resource.text.Messages;
-import utils.CommonValue;
 
 public class SplashScreen extends JDialog {
 
@@ -55,6 +59,7 @@ public class SplashScreen extends JDialog {
 	 * Create the frame.
 	 */
 	public SplashScreen() {
+		Locale.setDefault(new Locale(SettingOption.getString(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE)));
 		setUndecorated(true);
 		setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
 		setResizable(false);

@@ -6,6 +6,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 
+import mk.constant.Constant;
+
 public class FileUtil {
 
 	/**
@@ -16,7 +18,7 @@ public class FileUtil {
 	public static void deleteOldFiles() {
 		Path ptemp = Paths.get(System.getProperty("java.io.tmpdir"));
 		if (Files.exists(ptemp)) {
-			try (DirectoryStream<Path> stream = Files.newDirectoryStream(ptemp, CommonValue.TMP_PREFIX + "*")) {
+			try (DirectoryStream<Path> stream = Files.newDirectoryStream(ptemp, Constant.TMP_PREFIX + "*")) {
 				for (Path entry : stream) {
 					// delete all sub folder and files content
 					delete(entry);

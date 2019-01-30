@@ -5,6 +5,7 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.io.InputStreamReader;
 import java.net.HttpURLConnection;
+import java.net.MalformedURLException;
 import java.net.URL;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -18,12 +19,16 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 import org.jsoup.select.Elements;
 
-import mkgethtml.Enumeration.EnumConfigKey;
+import common.CommonValue;
+import common.Enumeration;
+import common.Enumeration.EnumConfigKey;
+import log.CommonLog;
+import mk.constant.Constant;
+import mk.function.FuncParamStringBuilder;
 import models.Chapter;
 import models.LoginInfo;
 import models.PageConfig;
 import resource.text.Messages;
-import utils.CommonValue;
 import utils.InstallCert;
 import utils.IpHandler;
 import utils.UrlHandler;
@@ -107,6 +112,7 @@ public class GetHtmlCss {
 			}
 		} catch (Exception e1) {
 			System.out.println(e1.getMessage());
+			CommonLog.logError(e1);
 		}
 		return doc;
 
@@ -154,6 +160,7 @@ public class GetHtmlCss {
 
 			} catch (Exception e1) {
 				System.out.println(e1.getMessage());
+				CommonLog.logError(e1);
 			}
 		}
 		return e;
@@ -165,57 +172,130 @@ public class GetHtmlCss {
 	 * @param chapterUrl
 	 *            - should check normalize Path if PageConfig is not absoluted
 	 *            link
-	 * @param cssChapterTitle
-	 * @param cssChapterContent
-	 * @param isEnableChapterSign
-	 * @param isUseJsoupGet
+	 * @param pageConfig
+	 *            - pageConfig
 	 * @return models.Chapter
 	 * @throws IOException
 	 */
-	public static Chapter getChapterTitleAndContent(int id, String chapterUrl, String cssChapterTitle,
-			String cssChapterContent, String cssRemoveContent, Boolean isEnableChapterSign, Boolean isUseJsoupGet)
+	public static Chapter getChapterTitleAndContent(int id, String chapterUrl, PageConfig pageConfig)
 			throws IOException {
-		Chapter back = new Chapter();
 
-		Document htmlPage = null;
+		String cssChapterTitle = pageConfig.getCssQueryGetChapterTitle();
+		String cssChapterContent = pageConfig.getCssQueryGetChapterContent();
+		String cssRemoveContent = pageConfig.getCssFilter();
+		Boolean isEnableChapterSign = pageConfig.getIsEnableChapterSign();
+		Boolean isUseJsoupGet = pageConfig.getIsUseJsoupGet();
 
-		String html = getHtmlStringFromURLbyCharset(chapterUrl, isUseJsoupGet);
-		if (html.isEmpty()) {
-			return back;
+		Chapter chapter = null;
+		Boolean isAjax = false;
+		chapter = getChapterTitleAndContentAjax(id, chapterUrl, pageConfig);
+		if (chapter != null) {
+			isAjax = true;
+		} else {
+			chapter = new Chapter();
 		}
 
-		htmlPage = Jsoup.parse(html, Config.get(EnumConfigKey.ENCODING).toString());
-		// check and checkVip content
-		VipContentLeech.LeechVipContent(htmlPage, chapterUrl, cssChapterTitle, cssChapterContent, isEnableChapterSign, isUseJsoupGet);
-		Boolean bIsHasCapcha = checkIsHasGoogleCapchaBlock(htmlPage, chapterUrl);
-		// not has capcha then download
-		if (!bIsHasCapcha) {
+		if (!isAjax) {
 
-			Elements content = htmlPage.select(cssChapterContent);
+			Document htmlPage = null;
 
-			if (content == null) {
-				return back;
-			}
-
-			// chapter title
-			if (isEnableChapterSign) {
-				if (htmlPage.select(cssChapterTitle).size() == 0) {
-					back.setTitle(CommonValue.getChapterNameWithSignal(id + 1, ""));
-				} else {
-					back.setTitle(CommonValue.getChapterNameWithSignal(id + 1,
-							htmlPage.select(cssChapterTitle).first().text().trim()));
+			String html = getHtmlStringFromURLbyCharset(chapterUrl, isUseJsoupGet);
+			if (html.isEmpty()) {
+				if (chapterUrl.startsWith("http") || chapterUrl.startsWith("https") || chapterUrl.startsWith("www")) {
+					chapter.isGetFailed = true;
 				}
-			} else if (!cssChapterTitle.isEmpty() && !htmlPage.select(cssChapterTitle).isEmpty()) {
-				back.setTitle(htmlPage.select(cssChapterTitle).first().text().trim());
-			} else {
-				back.setTitle("");
+				return chapter;
 			}
 
+			htmlPage = Jsoup.parse(html, SettingOption.getString(EnumConfigKey.ENCODING, Constant.DEFAULT_ENCODING));
+			// check and checkVip content
+			VipContentLeech.leechVipContent(htmlPage, chapterUrl, cssChapterTitle, cssChapterContent,
+					isEnableChapterSign, isUseJsoupGet);
+			Boolean isHasCapcha = checkIsHasGoogleCapchaBlock(htmlPage, chapterUrl);
+			// not has capcha then download
+			if (!isHasCapcha) {
+				Elements content = htmlPage.select(cssChapterContent);
+				if (content == null) {
+					chapter.isGetFailed = true;
+					return chapter;
+				}
+
+				// chapter title
+				if (isEnableChapterSign) {
+					if (htmlPage.select(cssChapterTitle).size() == 0) {
+						chapter.setTitle(CommonValue.getChapterNameWithSignal(id + 1, ""));
+					} else {
+						chapter.setTitle(CommonValue.getChapterNameWithSignal(id + 1,
+								htmlPage.select(cssChapterTitle).first().text().trim()));
+					}
+				} else if (!cssChapterTitle.isEmpty() && !htmlPage.select(cssChapterTitle).isEmpty()) {
+					chapter.setTitle(htmlPage.select(cssChapterTitle).first().text().trim());
+				} else {
+					chapter.setTitle("");
+				}
+
+				htmlPage.children().stream().close();
+
+				Boolean hasImage = injectChapterHasImageLink(content, null);
+
+				// remove unwanted content
+				filterHtml(content, cssRemoveContent);
+
+				chapter.setContent(CommonValue.getIDandTitleString(id, chapter.getTitle(), content.html(), hasImage));
+
+			} else {
+				chapter.setIsHasCapchaBlock(isHasCapcha);
+			}
+		}
+		return chapter;
+	}
+
+	/**
+	 * give a Chapter obj contain title and content of chapter story
+	 *
+	 * @param chapterUrl
+	 *            - should check normalize Path if PageConfig is not absoluted
+	 *            link
+	 * @param pageConfig
+	 * @return models.Chapter
+	 * @throws IOException
+	 */
+	public static Chapter getChapterTitleAndContentAjax(int id, String chapterUrl, PageConfig pageConfig) {
+		Chapter c = null;
+		if (pageConfig.getIsForumType()) {
+			// forum type
+			c = GetHtmlCsMix.getChapterTitleAndContentOfForum(id, chapterUrl, pageConfig);
+		} else {
+			switch (pageConfig.getPageCode()) {
+			case "sstruyen.com":
+				c = GetHtmlCsMix.getChapterTitleAndContentSSTruyen(id, chapterUrl, pageConfig);
+				break;
+			case "tangthucac.com":
+				c = GetHtmlCsMix.getChapterTitleTangThuCacDotCom(id + 1, chapterUrl, pageConfig);
+				break;
+			case "truyendich.org":
+				c = GetHtmlCsMix.getChapterTitleTruyenDichDotOrg(id, chapterUrl, pageConfig);
+				break;
+			}
+
+		}
+		return c;
+	}
+
+	/**
+	 * @param content
+	 *            - elent content img tag to show content
+	 * @return true - if content has img tag
+	 * @author mkbyme Jan 27, 2019
+	 */
+	public static Boolean injectChapterHasImageLink(Elements content,
+			FuncParamStringBuilder funcCustomStringBuilderBeforeParseToElement) {
+		Boolean hasImage = false;
+		Elements imgs = null;
+		if (content != null && SettingOption.getBoolean(EnumConfigKey.IS_SHOW_PAGE_HAS_IMAGE, false)) {
 			// get list img
-			Elements imgs = content.select("img");
-
-			htmlPage.children().stream().close();
-
+			imgs = content.select("img");
+			hasImage = imgs.size() > 0;
 			StringBuilder sb = new StringBuilder();
 			int startPos = 0, lastPos = -1;
 
@@ -232,24 +312,19 @@ public class GetHtmlCss {
 				startPos = lastPos + strInsert.length() + 10;
 			}
 
+			if (funcCustomStringBuilderBeforeParseToElement != null) {
+				// custom stringbuilder before push back to Element
+				try {
+					sb = funcCustomStringBuilderBeforeParseToElement.call(sb);
+				} catch (Exception e) {
+					CommonLog.logError(e);
+					e.printStackTrace();
+				}
+			}
 			// cast content modifired to Node
 			content.html(sb.toString());
-
-			// remove unwanted content
-			content = filterHtml(content, cssRemoveContent);
-
-			if (imgs.size() > 0) {
-				back.setContent(CommonValue.getIDandTitleString(id, back.getTitle())
-						+ Messages.getGlobalString("log.chapterHasImage") + content.html());
-			} else {
-				// System.out.println(content.html());
-				back.setContent(CommonValue.getIDandTitleString(id, back.getTitle()) + content.html());
-			}
-		} else {
-			back.setIsHasCapchaBlock(bIsHasCapcha);
 		}
-		return back;
-
+		return hasImage;
 	}
 
 	/**
@@ -303,9 +378,10 @@ public class GetHtmlCss {
 				}
 
 				Document docHTML = null;
-				docHTML = Jsoup.connect(url).userAgent(CommonValue.USER_AGENT).timeout(CommonValue.TIME_OUT * 1000)
+				docHTML = Jsoup.connect(url).userAgent(Constant.USER_AGENT).timeout(CommonValue.getTimeout())
 						.cookies(cookiesMap).get();
-				docHTML.outputSettings().charset(Config.get(EnumConfigKey.ENCODING).toString());
+				docHTML.outputSettings()
+						.charset(SettingOption.getString(EnumConfigKey.ENCODING, Constant.DEFAULT_ENCODING));
 				back = docHTML.html();
 			} else {
 
@@ -314,7 +390,11 @@ public class GetHtmlCss {
 				int respondCode = 0;
 
 				conn = (HttpURLConnection) u.openConnection();
-				conn.setRequestProperty("User-Agent", CommonValue.USER_AGENT);
+				conn.setRequestProperty("User-Agent", Constant.USER_AGENT);
+				conn.setRequestProperty("Content-Type", "text/html; charset=utf-8");
+				// setup request
+				conn.setConnectTimeout(CommonValue.getTimeout());
+				conn.setReadTimeout(CommonValue.getTimeout());
 				// gen a random ip to passing
 				if (url.contains("truyencv")) {
 					conn.setRequestProperty("X-Forwarded-For", IpHandler.getNewIPAddress());
@@ -340,8 +420,9 @@ public class GetHtmlCss {
 						conn = (HttpURLConnection) new URL(redirect).openConnection();
 					}
 					// setup request
-					conn.setConnectTimeout(CommonValue.TIME_OUT * 1000);
-					conn.setRequestProperty("User-Agent", CommonValue.USER_AGENT);
+					conn.setConnectTimeout(CommonValue.getTimeout());
+					conn.setReadTimeout(CommonValue.getTimeout());
+					conn.setRequestProperty("User-Agent", Constant.USER_AGENT);
 					// gen a random ip to passing
 					if (url.contains("truyencv")) {
 						conn.setRequestProperty("X-Forwarded-For", IpHandler.getNewIPAddress());
@@ -370,7 +451,10 @@ public class GetHtmlCss {
 				sb = customHtmlStringBeforeParse(sb, url);
 				back = sb.toString();
 			}
+		} catch (MalformedURLException e) {
+			CommonLog.logWarning("Link không hợp lệ: " + url);
 		} catch (Exception e) {
+			CommonLog.logError(e);
 			e.printStackTrace();
 		}
 		return back;
@@ -433,6 +517,7 @@ public class GetHtmlCss {
 		u = new URL(url);
 
 		huc = (HttpURLConnection) u.openConnection();
+		huc.setConnectTimeout(5000);
 		huc.setRequestMethod("GET");
 		try {
 			huc.connect();
@@ -444,6 +529,9 @@ public class GetHtmlCss {
 			} catch (Exception e1) {
 				throw new SSLHandshakeException(e.getMessage());
 			}
+		} catch (IOException e) {
+			CommonLog.logError(e);
+			e.printStackTrace();
 		}
 
 		return huc.getURL().toString();
@@ -496,9 +584,9 @@ public class GetHtmlCss {
 	 * @return true if has
 	 * @author mkbyme Jul 1, 2017
 	 */
-	private static Boolean checkIsHasGoogleCapchaBlock(Document document, String sHostName) {
+	private static Boolean checkIsHasGoogleCapchaBlock(Document document, String hostName) {
 		Boolean bIsHasCapcha = false;
-		if (document != null && sHostName.contains("truyencv")) {
+		if (document != null && hostName.contains("truyencv")) {
 
 			Elements e = document.select("body");
 			if (e != null) {
@@ -508,7 +596,17 @@ public class GetHtmlCss {
 				}
 			}
 		}
+
 		return bIsHasCapcha;
+	}
+
+	public static Boolean hasImageInPage(Elements content) {
+		Boolean hasImage = false;
+		if (content != null) {
+			hasImage = content.select("img").size() > 0;
+
+		}
+		return hasImage;
 	}
 
 }

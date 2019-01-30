@@ -10,12 +10,15 @@ import javax.swing.SwingUtilities;
 
 import com.google.gson.JsonSyntaxException;
 
+import common.CommonValue;
+import common.Enumeration;
+import common.Enumeration.ConfigType;
+import common.Enumeration.EnumConfigKey;
 import javafx.application.Platform;
-import mkgethtml.Enumeration.ConfigType;
-import mkgethtml.Enumeration.EnumConfigKey;
+import log.CommonLog;
+import mk.constant.Constant;
 import models.LoginInfo;
 import models.PageConfig;
-import utils.CommonValue;
 import utils.JSONUtil;
 import utils.XMLParse;
 
@@ -23,6 +26,7 @@ public class Config {
 	private static HashMap<Enumeration.EnumConfigKey, Object> configDataSetting = new HashMap<>();
 	private static ArrayList<PageConfig> configHost = new ArrayList<>();
 	private static ArrayList<LoginInfo> loginDataConfig = new ArrayList<>();
+	private static Boolean isFirstLoad = true;
 
 	/**
 	 * add new host
@@ -156,12 +160,12 @@ public class Config {
 		try {
 			File file = new File(configPath);
 
-			config.put(EnumConfigKey.LANGUAGE, "vi");
-			config.put(EnumConfigKey.RECENT_FOLDER, "D:");
-			config.put(EnumConfigKey.LINE_HEIGHT, 16);
-			config.put(EnumConfigKey.SLEEP_TIME, 30);
-			config.put(EnumConfigKey.TIME_OUT, 60);
-			config.put(EnumConfigKey.MAXCONNECTION, 4);
+			config.put(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE);
+			config.put(EnumConfigKey.RECENT_FOLDER, Constant.DEFAULT_RECENT_FOLDER);
+			config.put(EnumConfigKey.LINE_HEIGHT, Constant.DEFAULT_LINE_HEIGH);
+			config.put(EnumConfigKey.SLEEP_TIME, Constant.DEFAULT_SLEEP_TIME);
+			config.put(EnumConfigKey.TIME_OUT, Constant.DEFAULT_TIME_OUT);
+			config.put(EnumConfigKey.MAXCONNECTION, Constant.DEFAULT_MAX_CONNECTION);
 
 			config.put(EnumConfigKey.EBOOKCREATOR, "mkbyme");
 			config.put(EnumConfigKey.CONVERTER, "");
@@ -170,9 +174,18 @@ public class Config {
 			config.put(EnumConfigKey.EBOOKNAME, "");
 			config.put(EnumConfigKey.STATUS, "");
 			config.put(EnumConfigKey.INFO,
-					"<br/>Created Tools:<a href =\"https://sourceforge.net/projects/gethtmlfromurl/\"> "
-							+ CommonValue.getAppName() + "</a>");
-			config.put(EnumConfigKey.ENCODING, "UTF-8");
+					String.format(
+							"<br/>Được tạo bằng phần mềm: <a href =\"https://sourceforge.net/projects/gethtmlfromurl/\">%s</a>",
+							CommonValue.getAppName()));
+			config.put(EnumConfigKey.ENCODING, Constant.DEFAULT_ENCODING);
+
+			// 2 level of Table of content config
+			config.put(EnumConfigKey.IS_USE_2_LEVEL_FOR_TOC, false);
+			config.put(EnumConfigKey.TWO_LEVEL_CHAPTER_TITLE, Constant.DEFAULT_TWO_LEVEL_CHAPTER_TITLE);
+			config.put(EnumConfigKey.TWO_LEVEL_BREAK_CHAPTER_COUNT, Constant.DEFAULT_TWO_LEVEL_BREAK_CHAPTER_COUNT);
+
+			// show link "View image 1" on chapter
+			config.put(EnumConfigKey.IS_SHOW_PAGE_HAS_IMAGE, true);
 
 			Boolean isSave = false;
 			if (!file.exists()) {
@@ -277,14 +290,24 @@ public class Config {
 			try {
 				configDataSetting = (HashMap<Enumeration.EnumConfigKey, Object>) XMLParse
 						.loadConfig(getConfigPathByConfigType(ConfigType.Setting));
-			} catch (FileNotFoundException e) {
+
+				if (configDataSetting.isEmpty()) {
+					// when crash try to create new one
+					createDefaultUserConfig(true);
+					configDataSetting = (HashMap<Enumeration.EnumConfigKey, Object>) XMLParse
+							.loadConfig(getConfigPathByConfigType(ConfigType.Setting));
+				}
+			} catch (FileNotFoundException | NullPointerException | ClassNotFoundException | NoSuchMethodException e) {
 				e.printStackTrace();
+				CommonLog.logError(e);
 			}
 
-		}
-		loginDataConfig = (ArrayList<LoginInfo>) configDataSetting.get(Enumeration.EnumConfigKey.LOGIN_INFO);
-		if (loginDataConfig == null) {
-			loginDataConfig = new ArrayList<>();
+		} else if (isFirstLoad) {
+			isFirstLoad = false;
+			loginDataConfig = (ArrayList<LoginInfo>) configDataSetting.get(Enumeration.EnumConfigKey.LOGIN_INFO);
+			if (loginDataConfig == null) {
+				loginDataConfig = new ArrayList<>();
+			}
 		}
 		// load list host
 		if (configHost.isEmpty()) {
@@ -422,14 +445,14 @@ public class Config {
 		String ret = "";
 		switch (configType) {
 		case DataSite:
-			ret = CommonValue.CONFIG_DATASITE;
+			ret = Constant.CONFIG_DATASITE_FILE;
 			break;
 		case Setting:
-			ret = CommonValue.CONFIG_USER_SETTING;
+			ret = Constant.CONFIG_USER_SETTING_FILE;
 			break;
 
 		default:
-			ret = CommonValue.CONFIG_DATASITE;
+			ret = Constant.CONFIG_DATASITE_FILE;
 			break;
 		}
 		return ret;

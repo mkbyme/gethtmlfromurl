@@ -73,17 +73,21 @@ import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
 import common.CommonKey;
+import common.CommonValue;
+import common.Enumeration;
+import common.Enumeration.EnumConfigKey;
 import javafx.application.Platform;
+import log.CommonLog;
+import main.tweak.QuickLoginFromCookies;
+import mk.constant.Constant;
 import mkbrowser.MKBrowser;
 import mkgethtml.Config;
-import mkgethtml.Enumeration;
-import mkgethtml.Enumeration.EnumConfigKey;
 import mkgethtml.GetHtmlCss;
+import mkgethtml.SettingOption;
 import models.PageConfig;
 import resource.text.Messages;
 import thread.TAuto;
 import utils.CheckUpdate;
-import utils.CommonValue;
 import utils.FileUtil;
 import utils.UrlHandler;
 
@@ -168,11 +172,8 @@ public class UI {
 
 		try {
 			// set User UX
-			Object chkOneFilePerChapState = Config.get(Enumeration.EnumConfigKey.REMEMBER_ONE_PER_FILE);
-			if (chkOneFilePerChapState != null) {
-				Boolean chkState = (Boolean) chkOneFilePerChapState;
-				chckbxOneFilePer.setSelected(chkState);
-			}
+			Boolean chkState = SettingOption.getBoolean(EnumConfigKey.REMEMBER_ONE_PER_FILE, false);
+			chckbxOneFilePer.setSelected(chkState);
 		} catch (Exception e) {
 			e.printStackTrace();
 		}
@@ -271,7 +272,8 @@ public class UI {
 				}
 				fileName = fileName.substring(fileName.lastIndexOf("/") + 1);
 
-				String recentFolder = (String) Config.get(EnumConfigKey.RECENT_FOLDER) + File.separator + fileName;
+				String recentFolder = SettingOption.getString(EnumConfigKey.RECENT_FOLDER,
+						Constant.DEFAULT_RECENT_FOLDER) + File.separator + fileName;
 				jfc.setSelectedFile(new File(recentFolder));
 			} catch (Exception e) {
 				e.printStackTrace();
@@ -369,14 +371,14 @@ public class UI {
 	 */
 	private void initialize() {
 		try {
-			Locale.setDefault(new Locale(Config.get(EnumConfigKey.LANGUAGE).toString()));
+			Locale.setDefault(new Locale(SettingOption.getString(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE)));
 		} catch (Exception e3) {
-			Object del = Config.get(EnumConfigKey.DELETE_ON_EXIST);
+			String deleleOldAppPath = SettingOption.getString(EnumConfigKey.DELETE_ON_EXIST, "");
 			Config.reConfig();
-			if (del != null) {
-				Config.put(EnumConfigKey.DELETE_ON_EXIST, del.toString());
+			if (!deleleOldAppPath.isEmpty()) {
+				Config.put(EnumConfigKey.DELETE_ON_EXIST, deleleOldAppPath.toString());
 			}
-			Locale.setDefault(new Locale(Config.get(EnumConfigKey.LANGUAGE).toString()));
+			Locale.setDefault(new Locale(SettingOption.getString(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE)));
 		}
 
 		jfrmUiGetHtml = new JFrame();
@@ -477,6 +479,9 @@ public class UI {
 		mntmCit.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent e) {
+				if (Main.pageConfigManager == null) {
+					Main.pageConfigManager = new PageConfigManager();
+				}
 				Main.pageConfigManager.setVisible(true);
 			}
 		});
@@ -523,6 +528,9 @@ public class UI {
 		mntmSetting.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
+				if (Main.setting == null) {
+					Main.setting = new Setting();
+				}
 				Main.setting.setVisible(true);
 			}
 		});
@@ -536,7 +544,10 @@ public class UI {
 		mntmMannualGet.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				new ManualGetUI().setVisible(true);
+				if (Main.manualGetUI == null) {
+					Main.manualGetUI = new ManualGetUI();
+				}
+				Main.manualGetUI.setVisible(true);
 			}
 		});
 		mntmMannualGet.setIcon(new ImageIcon(UI.class.getResource("/resource/Whole Hand-16.png")));
@@ -756,6 +767,29 @@ public class UI {
 		});
 		mntmLoginTo.setIcon(new ImageIcon(UI.class.getResource("/resource/login-icon-16.png")));
 		mnTweak.add(mntmLoginTo);
+
+		JMenuItem mntmQuickLoginFrom = new JMenuItem(Messages.getString("UI.mntmQuickLoginFrom.text")); //$NON-NLS-1$
+		mntmQuickLoginFrom.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent e) {
+				// open quick login from cookies
+				if (Main.quickLogin == null) {
+					Main.quickLogin = new QuickLoginFromCookies();
+				}
+				Main.quickLogin.setVisible(true);
+				try {
+					p = (PageConfig) cboPageConfigList.getSelectedItem();
+					if (p != null) {
+						Main.quickLogin.setSelectionPage(p);
+					}
+				} catch (Exception e1) {
+					CommonLog.logError(e1);
+					e1.printStackTrace();
+				}
+
+			}
+		});
+		mntmQuickLoginFrom.setIcon(new ImageIcon(UI.class.getResource("/resource/cookies-16.png")));
+		mnTweak.add(mntmQuickLoginFrom);
 
 		JLabel lblUrl = new JLabel(Messages.getString("UI.lblUrl.text")); //$NON-NLS-1$ //$NON-NLS-2$
 

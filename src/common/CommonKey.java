@@ -27,8 +27,8 @@ public class CommonKey {
 	/**
 	 * link guide how to download
 	 */
-	public final static String GuideLinkHowToCreateEbook= "http://forum.truyencv.com/showthread.php?t=2125&p=29779&viewfull=1#post29779";
-	
+	public final static String GuideLinkHowToCreateEbook = "http://forum.truyencv.com/showthread.php?t=2125&p=29779&viewfull=1#post29779";
+
 	/**
 	 * link fanpage facebook
 	 */
@@ -37,4 +37,8 @@ public class CommonKey {
 	 * link source code app
 	 */
 	public final static String LinkDownloadApp = "https://sourceforge.net/projects/gethtmlfromurl/";
+	/**
+	 * Key bundle content script copy cookies
+	 */
+	public final static String JSCopyCookiesScript = "JS_COPY_COOKIES";
 }
