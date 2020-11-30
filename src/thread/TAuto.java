@@ -46,6 +46,7 @@ import mkgethtml.SettingOption;
 import models.Chapter;
 import models.PageConfig;
 import resource.text.Messages;
+import utils.RequestUtil;
 import utils.UrlHandler;
 
 /**
@@ -57,9 +58,7 @@ import utils.UrlHandler;
  *
  */
 public class TAuto implements Runnable {
-
-	public static String lineBreak = System.getProperty("line.separator");
-	Thread t;
+	Thread task;
 	String fileName;
 	String tempFileName;
 	String txtUrl;
@@ -67,10 +66,10 @@ public class TAuto implements Runnable {
 	JButton btnCancel, btnDownload, btnResume;
 	String storyTitle = "";
 	JLabel lblStatus;
-	JTextArea log;
+	public JTextArea log;
 	JProgressBar progressBar;
 	int count = 0;
-	int inteval = 0;
+	int interval = 0;
 	int size = 0;
 	int type = 0;
 	Boolean isFinish = false;
@@ -106,7 +105,8 @@ public class TAuto implements Runnable {
 	}
 
 	public TAuto(JButton btnCancel, JButton btnDownload, JButton btnResume, String txtUrl, String fileName,
-			JLabel lblStatus, JTextArea txtLog, JProgressBar progressBar, String ebookInfo, Boolean isDivideFile) {
+			JLabel lblStatus, JTextArea txtLog, JProgressBar progressBar, String ebookInfo, Boolean isDivideFile,
+			PageConfig config) {
 
 		this.txtUrl = txtUrl;
 		this.ebookInfo = ebookInfo;
@@ -142,6 +142,8 @@ public class TAuto implements Runnable {
 				extension = ".txt";
 			} else if (tempFileName.contains(".html")) {
 				extension = ".html";
+			} else if (tempFileName.contains(".epub")) {
+				extension = ".epub";
 			}
 
 		} catch (Exception e1) {
@@ -156,13 +158,18 @@ public class TAuto implements Runnable {
 
 		listChapter = new ArrayList<>();
 		mutilThread = new ArrayList<>();
-		if (txtUrl.length() < 1000) {
+		if (txtUrl.length() < 1000 || config != null) {
 			URL u;
 			try {
-				u = new URL(txtUrl);
+				if (config == null) {
+					// Case auto, does not pass pageConfig into thread, need
+					// retrieve from host name
+					u = new URL(txtUrl);
 
-				if (Config.isSupportHost(u.getHost()) == 1) {
-					this.p = Config.getHostConfigByPageCode(u.getHost());
+					if (Config.isSupportHost(u.getHost()) == 1) {
+						this.p = Config.getHostConfigByPageCode(u.getHost());
+						config = this.p;
+					}
 				}
 				if (isDivideFile) {
 					fileNameWithoutExtension = tempFileName.replaceAll(".txt", "").replaceAll(".html", "");
@@ -182,13 +189,13 @@ public class TAuto implements Runnable {
 	}
 
 	public void cancel() {
-		if (t != null) {
+		if (task != null) {
 			for (MutilDownload md : mutilThread) {
 				md.cancel();
 			}
-			t.checkAccess();
-			t.interrupt();
-			t = null;
+			task.checkAccess();
+			task.interrupt();
+			task = null;
 			lblStatus.setText(Messages.getGlobalString("lblStatus.stop"));
 
 			btnCancel.setEnabled(false);
@@ -276,6 +283,8 @@ public class TAuto implements Runnable {
 			isError = saveHtmlFile(writter, dir, br);
 		} else if (extension == ".txt") {
 			isError = saveTextFile(writter, dir, br);
+		} else if (extension == ".epub") {
+			isError = saveTextFile(writter, dir, br);
 		}
 		return isError;
 	}
@@ -322,7 +331,8 @@ public class TAuto implements Runnable {
 				br = new BufferedReader(new InputStreamReader(new FileInputStream(entry.toFile()), encoding));
 				String line = "";
 				while ((line = br.readLine()) != null) {
-					writter.write(line + lineBreak);
+					writter.write(line);
+					writter.write(Constant.LINE_BREAK);
 				}
 				br.close();
 			}
@@ -372,7 +382,7 @@ public class TAuto implements Runnable {
 						// not dif after remove -> this is a line of text only
 						// -> add break after
 						writter.write(line);
-						writter.write(lineBreak);
+						writter.write(Constant.LINE_BREAK);
 					}
 				}
 				br.close();
@@ -409,7 +419,7 @@ public class TAuto implements Runnable {
 	 */
 	public String removeHtmlString(String line) {
 		// line break
-		line = line.replaceAll("<\\/?(?:h|br|p)[^>]*>", lineBreak);
+		line = line.replaceAll("<\\/?(?:h|br|p)[^>]*>", Constant.LINE_BREAK);
 		// remove tag
 		line = line.replaceAll("<[^>]*>", "");
 		line = line.replace("&nbsp;", "");
@@ -421,9 +431,9 @@ public class TAuto implements Runnable {
 			log.setText("");
 			getListChapter();
 			size = listChapter.size();
-			inteval = size / 100;
-			if (inteval == 0) {
-				inteval = 1;
+			interval = size / 100;
+			if (interval == 0) {
+				interval = 1;
 			}
 			// Show Frame to set Range.
 			if (main.DownloadRange.visiable && size > 0) {
@@ -631,7 +641,6 @@ public class TAuto implements Runnable {
 		String hostPattern = UrlHandler.getHostFromPattern(p.getCssQueryGetListChapter(), txtUrl);
 		String pageingPattern = "";
 		Boolean isAsoluted = p.getIsChapterLinkAsolute();
-		Boolean isUseJsoupGet = p.getIsUseJsoupGet();
 
 		// if config encoding already is UTF-8 then do nothing, else setup it
 		if (!SettingOption.getString(EnumConfigKey.ENCODING, Constant.DEFAULT_ENCODING)
@@ -648,7 +657,7 @@ public class TAuto implements Runnable {
 			}
 			CommonUILog.info(String.format(Messages.getGlobalString("txtLog.starting")));
 			// is host need using ajax
-			isAjax = processAjaxSiteList(isAjax, hostPattern, isAsoluted, u);
+			isAjax = processAjaxSiteList(isAjax, hostPattern, p, u);
 
 			if (!isAjax) {
 				ArrayList<String> arr = new ArrayList<>();
@@ -660,7 +669,7 @@ public class TAuto implements Runnable {
 				}
 
 				// get Charset AutoMatic
-				docHTML = Jsoup.connect(txtUrl).userAgent(Constant.USER_AGENT).timeout(CommonValue.getTimeout()).get();
+				docHTML = RequestUtil.get(txtUrl, p);
 				// update ENCONDING
 				if (!docHTML.charset().name()
 						.equals(SettingOption.getString(EnumConfigKey.ENCODING, Constant.DEFAULT_ENCODING))) {
@@ -686,8 +695,7 @@ public class TAuto implements Runnable {
 					}
 					// get doc by ENCODING
 					// get Charset AutoMatic
-					docHTML = Jsoup.parse(mkgethtml.GetHtmlCss.getHtmlStringFromURLbyCharset(urlTemp, isUseJsoupGet),
-							encoding);
+					docHTML = Jsoup.parse(mkgethtml.GetHtmlCss.getHtmlStringFromURLbyCharset(urlTemp, p), encoding);
 
 					// first only
 					if (i == 0) {
@@ -729,7 +737,16 @@ public class TAuto implements Runnable {
 						}
 					}
 
-					listChapter.addAll(GetHtmlCss.getListChaptersOnPage(listTagAUrl));
+					// remove duplicate link
+					ArrayList<String> lstPageChapter = GetHtmlCss.getListChaptersOnPage(listTagAUrl);
+					Boolean hasExists = lstPageChapter.removeIf(l -> {
+						return listChapter.contains(l);
+					});
+					if (hasExists) {
+						CommonUILog.info(
+								String.format(Messages.getGlobalString("txtLog.hasDupplicateChapterLink"), hasExists));
+					}
+					listChapter.addAll(lstPageChapter);
 
 					totalPageCount++;
 
@@ -761,40 +778,37 @@ public class TAuto implements Runnable {
 	 * 
 	 * @param isAjax
 	 * @param hostPattern
-	 * @param isAsoluted
+	 * @param pageConfig
 	 * @param u
 	 * @return
 	 * @throws IOException
 	 */
-	public Boolean processAjaxSiteList(Boolean isAjax, String hostPattern, Boolean isAsoluted, URL u)
+	public Boolean processAjaxSiteList(Boolean isAjax, String hostPattern, PageConfig pageConfig, URL u)
 			throws IOException {
+		Boolean isAsoluted = pageConfig.getIsChapterLinkAsolute();
 		switch (p.getPageCode().toLowerCase()) {
 		case "truyencv.com":
-			listChapter.addAll(GetHtmlCsMix.getListChaptersOnPageTruyenCV(txtUrl, p.getCssQueryGetListChapter()));
+			listChapter.addAll(GetHtmlCsMix.getListChaptersOnPageTruyenCV(txtUrl, p));
 			isAjax = true;
 			break;
 		case "wikidich.com":
-			listChapter.addAll(GetHtmlCsMix.getListChaptersOnPageWikiDich(txtUrl, p.getCssQueryGetListChapter(),
-					p.getIsUseJsoupGet()));
+			listChapter.addAll(GetHtmlCsMix.getListChaptersOnPageWikiDich(txtUrl, p));
 			regenLinkRelativeOrAsoluted(listChapter, hostPattern, isAsoluted, u);
 			isAjax = true;
 			break;
 		case "truyen.tangthuvien.vn":
-			listChapter.addAll(GetHtmlCsMix.getListChaptersOnPageTruyenTangThuVien(txtUrl,
-					p.getCssQueryGetListChapter(), p.getIsUseJsoupGet()));
+			listChapter.addAll(GetHtmlCsMix.getListChaptersOnPageTruyenTangThuVien(txtUrl, p));
 			regenLinkRelativeOrAsoluted(listChapter, hostPattern, isAsoluted, u);
 			isAjax = true;
 			break;
 		case "tangthucac.com":
-			listChapter.addAll(GetHtmlCsMix.getListChaptersOnPageTangThuCacDotCom(txtUrl, p.getCssQueryGetListChapter(),
-					p.getIsUseJsoupGet()));
+			listChapter.addAll(GetHtmlCsMix.getListChaptersOnPageTangThuCacDotCom(txtUrl, p));
 			regenLinkRelativeOrAsoluted(listChapter, hostPattern, isAsoluted, u);
 			isAjax = true;
 			break;
 
 		case "truyendich.org":
-			listChapter.addAll(GetHtmlCsMix.getListChaptersOnPageTruyenDichDotOrg(txtUrl, p.getCssQueryGetListChapter(),
-					p.getIsUseJsoupGet()));
+			listChapter.addAll(GetHtmlCsMix.getListChaptersOnPageTruyenDichDotOrg(txtUrl, p));
 			regenLinkRelativeOrAsoluted(listChapter, hostPattern, isAsoluted, u);
 			isAjax = true;
 			break;
@@ -853,9 +867,9 @@ public class TAuto implements Runnable {
 				String link = listChapter.get(i);
 				String newLink = "";
 				if (cssListChapterTemp.contains(";")) {
-					newLink = UrlHandler.normalizeHostAndPath(hostPattern, link);
+					newLink = UrlHandler.normalizeHostAndPath(hostPattern, link, u.toString());
 				} else {
-					newLink = UrlHandler.normalizeHostAndPath(u.getHost(), link);
+					newLink = UrlHandler.normalizeHostAndPath(u.getHost(), link, u.toString());
 				}
 				listChapter.set(i, newLink);
 				// System.out.println(newLink);
@@ -883,12 +897,11 @@ public class TAuto implements Runnable {
 			listTagAUrl.select("a").iterator().forEachRemaining((link) -> {
 				String newLink = "";
 				if (cssListChapterTemp.contains(";")) {
-					newLink = UrlHandler.normalizeHostAndPath(hostPattern, link.attr("href"));
+					newLink = UrlHandler.normalizeHostAndPath(hostPattern, link.attr("href"), u.toString());
 				} else {
-					newLink = UrlHandler.normalizeHostAndPath(u.getHost(), link.attr("href"));
+					newLink = UrlHandler.normalizeHostAndPath(u.getHost(), link.attr("href"), u.toString());
 				}
 				link.attr("href", newLink);
-				// System.out.println(newLink);
 			});
 		} else {
 			listTagAUrl.select("a").iterator().forEachRemaining((link) -> {
@@ -910,8 +923,8 @@ public class TAuto implements Runnable {
 	}
 
 	public void start() {
-		t = new Thread(this, "Dowork");
-		t.start();
+		task = new Thread(this, "Dowork");
+		task.start();
 	}
 
 	/**
@@ -924,7 +937,7 @@ public class TAuto implements Runnable {
 		synchronized (lockO) {
 			lblStatus.setText(String.format(Messages.getGlobalString("lblStatus.downloading"), (count + 1), size,
 					(chapterTitle.length() < 50 ? chapterTitle : chapterTitle.substring(0, 50) + "...")));
-			if (count % inteval == 0) {
+			if (count % interval == 0) {
 				progressBar.setValue((int) ((float) count / size * 100));
 			}
 			count++;

@@ -12,6 +12,7 @@ import org.jsoup.nodes.Document;
 import org.jsoup.nodes.Element;
 
 import common.Enumeration.EnumConfigKey;
+import common.Enumeration.UIType;
 import log.CommonUILog;
 import main.DownloadRange;
 import mk.constant.Constant;
@@ -31,7 +32,7 @@ public class TManual extends TAuto implements Runnable {
 			JLabel lblStatus, JTextArea txtLog, JProgressBar progressBar, PageConfig pageConfig, String ebookInfo,
 			Boolean isDivideFile) {
 		super(btnCancel, btnDownload, btnResume, txtUrl, fileName, lblStatus, txtLog, progressBar, ebookInfo,
-				isDivideFile);
+				isDivideFile, pageConfig);
 		type = 1;
 		p = pageConfig;
 
@@ -52,12 +53,14 @@ public class TManual extends TAuto implements Runnable {
 			// lablel
 			// log for Range Download
 			if (DownloadRange.visiable) {
-				CommonUILog.info("\n-----------------------------------------------------\r\n"
-						+ "ĐÃ CHỌN TẢI TRONG PHẠM VI...ĐANG CHỜ DANH SÁCH CHƯƠNG\r\n"
-						+ "-----------------------------------------------------\r\n");
+				CommonUILog.info(
+						"\n-----------------------------------------------------\r\n"
+								+ "ĐÃ CHỌN TẢI TRONG PHẠM VI...ĐANG CHỜ DANH SÁCH CHƯƠNG\r\n"
+								+ "-----------------------------------------------------\r\n",
+						UIType.ManualUIWindow, log);
 			}
 			lblStatus.setText("Kiểm tra chuỗi nhập vào");
-			CommonUILog.info("Kiểm tra...\n");
+			CommonUILog.info("Kiểm tra...\n", UIType.ManualUIWindow, log);
 
 			try {
 				docHTML = Jsoup.parse(txtUrl);
@@ -71,7 +74,7 @@ public class TManual extends TAuto implements Runnable {
 			} catch (Exception e) {
 				CommonUILog.error("Lỗi không thể chuyển đổi sang tài liệu HTML" + "\n\tHãy chọn đúng Host."
 						+ "\nCóp toàn bộ trang HTML: " + "\n\tChuột phải -> ViewPageSource(Xem Nguồn Trang)"
-						+ "\n\tCTRL + A -> CTRL + C, rồi dán vào InputHTML");
+						+ "\n\tCTRL + A -> CTRL + C, rồi dán vào InputHTML", UIType.ManualUIWindow, log);
 			}
 
 			// using for pattern get.
@@ -94,7 +97,8 @@ public class TManual extends TAuto implements Runnable {
 			// perform change url
 			if (!p.getIsChapterLinkAsolute()) {
 				listTagAUrl.select("a").iterator().forEachRemaining((link) -> {
-					link.attr("href", UrlHandler.normalizeHostAndPath(p.getPageCode(), link.attr("href")));
+					link.attr("href",
+							UrlHandler.normalizeHostAndPath(p.getPageCode(), link.attr("href"), p.getUrlPageTest()));
 				});
 			}
 
@@ -105,37 +109,44 @@ public class TManual extends TAuto implements Runnable {
 			if (size < 1) {
 				CommonUILog.warn("Không tìm thấy đường dẫn chương" + "\n\tHãy chọn đúng Host."
 						+ "\nCóp toàn bộ trang HTML: " + "\n\tChuột phải -> ViewPageSource(Xem Nguồn Trang)"
-						+ "\n\tCTRL + A -> CTRL + C, rồi dán vào InputHTML" + "\n* Hãy chắc chắn là đã config đúng");
+						+ "\n\tCTRL + A -> CTRL + C, rồi dán vào InputHTML" + "\n* Hãy chắc chắn là đã config đúng",
+						UIType.ManualUIWindow, log);
 				return -1;
 			}
 
 			lblStatus.setText("Scanned page index: " + size + "/" + size + " complete");
-			CommonUILog.info(lblStatus.getText() + "\n");
+			CommonUILog.info(lblStatus.getText() + "\n", UIType.ManualUIWindow, log);
 
 			lblStatus.setText("Scanning chapter url...\n");
-			CommonUILog.info("Đang quét đường dẫn chapter...\n");
+			CommonUILog.info("Đang quét đường dẫn chapter...\n", UIType.ManualUIWindow, log);
 
 			String tempURL = "";
 			for (int i = 0; i < size; i++) {
 				// check real link.
-				tempURL = listTagAUrl.select("a").eq(i).attr("href").toString();
+				tempURL = listTagAUrl.select("a").eq(i).attr("href").toString().trim();
 				if (!tempURL.startsWith("http")) {
-					tempURL = UrlHandler.normalizeHost(p.getPageCode()) + UrlHandler.normalizePath(tempURL);
+					tempURL = UrlHandler.normalizeHost(p.getPageCode(), p.getUrlPageTest())
+							+ UrlHandler.normalizePath(tempURL);
 				}
-				if (tempURL.trim().length() > 20) {
-					listChapter.add(tempURL);
-					CommonUILog.info("Tìm thấy: " + listChapter.get(i) + "\n");
+				if (tempURL.length() > 20) {
+					if (!listChapter.contains(tempURL)) {
+
+						listChapter.add(tempURL);
+						CommonUILog.info("Tìm thấy: " + tempURL + "\n", UIType.ManualUIWindow, log);
+					} else {
+						CommonUILog.warn("Link bị trùng: " + tempURL + ", đã loại bỏ.\n", UIType.ManualUIWindow, log);
+					}
 				}
 
 			}
 			// size
 			size = listChapter.size();
-			inteval = size / 100;
-			if (inteval == 0) {
-				inteval = 1;
+			interval = size / 100;
+			if (interval == 0) {
+				interval = 1;
 			}
 		} catch (Exception e) {
-			CommonUILog.error(e.getMessage());
+			CommonUILog.error(e.getMessage(), UIType.ManualUIWindow, log);
 			return -1;
 		}
 		return 0;

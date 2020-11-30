@@ -1,6 +1,9 @@
 package main;
 
 import java.awt.EventQueue;
+import java.awt.GraphicsDevice;
+import java.awt.GraphicsEnvironment;
+import java.awt.Rectangle;
 import java.io.File;
 import java.io.IOException;
 import java.util.TimerTask;
@@ -49,9 +52,18 @@ public class Main {
 									window = new UI();
 
 									SplashScreen ss = new SplashScreen();
+									ss.pack();
+									GraphicsEnvironment ge = GraphicsEnvironment.getLocalGraphicsEnvironment();
+									GraphicsDevice defaultScreen = ge.getDefaultScreenDevice();
+									Rectangle rect = defaultScreen.getDefaultConfiguration().getBounds();
+									int x =(int) rect.getMaxX() - ss.getWidth() - 70;
+									int y = (int) rect.getMaxY() - ss.getHeight() - 70;
+									ss.setLocation(x, y);
 									ss.setVisible(true);
-
 									ss.setStatus(Messages.getGlobalString("lblStatus.checkingUpdate"));
+
+									window.jfrmUiGetHtml.setVisible(true);
+
 									// check and not show frameUpdate
 									CheckUpdate c = window.checkUpdate(true);
 									Update frameUpdate = null;
@@ -146,7 +158,7 @@ public class Main {
 				Main.window.getListToCombo("");
 			}
 			if (Main.manualGetUI != null) {
-				Main.manualGetUI.getListToCombo();
+				Main.manualGetUI.getListToCombo("");
 			}
 		} catch (Exception e) {
 			CommonLog.logError(e);

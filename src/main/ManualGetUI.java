@@ -17,15 +17,20 @@ import java.awt.datatransfer.StringSelection;
 import java.awt.datatransfer.UnsupportedFlavorException;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
+import java.awt.event.FocusAdapter;
+import java.awt.event.FocusEvent;
+import java.awt.event.InputMethodEvent;
+import java.awt.event.InputMethodListener;
 import java.awt.event.ItemEvent;
 import java.awt.event.ItemListener;
+import java.awt.event.KeyAdapter;
+import java.awt.event.KeyEvent;
 import java.awt.event.MouseAdapter;
 import java.awt.event.MouseEvent;
 import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.io.File;
 import java.io.IOException;
-import java.util.ArrayList;
 import java.util.Locale;
 
 import javax.swing.AbstractAction;
@@ -46,6 +51,7 @@ import javax.swing.JProgressBar;
 import javax.swing.JScrollPane;
 import javax.swing.JSeparator;
 import javax.swing.JTextArea;
+import javax.swing.JTextField;
 import javax.swing.KeyStroke;
 import javax.swing.LayoutStyle.ComponentPlacement;
 import javax.swing.SwingConstants;
@@ -81,6 +87,7 @@ public class ManualGetUI extends JFrame {
 	 * 
 	 */
 	private static final long serialVersionUID = 1L;
+	int isHelpShowHitCount = 0;
 
 	private static void addPopup(Component component, final JPopupMenu popup) {
 		component.addMouseListener(new MouseAdapter() {
@@ -126,6 +133,7 @@ public class ManualGetUI extends JFrame {
 	JButton btnDownload = new JButton(Messages.getString("ManualGetUI.btnDownload.text")); //$NON-NLS-1$
 	JButton btnCancel = new JButton(Messages.getString("ManualGetUI.btnCancel.text")); //$NON-NLS-1$
 	JLabel lblStatus = new JLabel(Messages.getString("ManualGetUI.lblNone.text")); //$NON-NLS-1$
+	JLabel lblCount = new JLabel(Messages.getString("ManualGetUI.lblCount.text")); //$NON-NLS-1$
 	JTextArea txtInput;
 	public JTextArea txtLog;
 	JComboBox<PageConfig> comboBox;
@@ -134,10 +142,11 @@ public class ManualGetUI extends JFrame {
 	JPopupMenu popupMenu;
 	JButton btnHelp;
 	PageConfig p;
-
+	JCheckBox chkboxSplitFile;
 	JCheckBox chckbxDownloadWithSelected;
 
 	CopyRightInfo cri;
+	private JTextField txtFilter;
 
 	/**
 	 * Create the frame.
@@ -165,17 +174,28 @@ public class ManualGetUI extends JFrame {
 	}
 
 	/*
-	 * Load pageconfig from file to combo
+	 * Load pageconfig from ghfuConfig.data to combobox with filter
 	 */
-	public void getListToCombo() {
-
+	void getListToCombo(String filterChain) {
+		filterChain = filterChain.replaceAll("(https?:\\/\\/)|(\\/.+$)", "").toLowerCase();
 		comboBox.removeAllItems();
-		ArrayList<PageConfig> list = Config.getAllHostConfig();
-		for (PageConfig pageConfig : list) {
-			if (pageConfig.getIsManualGet()) {
-				comboBox.addItem(pageConfig);
+		Integer count = 0;
+		if (filterChain.length() < 3) {
+			for (PageConfig pageConfig : Config.getAllHostConfig()) {
+				if (pageConfig.getIsManualGet()) {
+					comboBox.addItem(pageConfig);
+					count++;
+				}
+			}
+		} else {
+			for (PageConfig pageConfig : Config.getAllHostConfig()) {
+				if (pageConfig.getIsManualGet() && pageConfig.getPageCode().toLowerCase().contains(filterChain)) {
+					comboBox.addItem(pageConfig);
+					count++;
+				}
 			}
 		}
+		lblCount.setText(comboBox.getItemCount() + " Host");
 	}
 
 	void initlize() {
@@ -206,7 +226,7 @@ public class ManualGetUI extends JFrame {
 				}
 			}
 		});
-		Locale.setDefault(new Locale(SettingOption.getString(EnumConfigKey.LANGUAGE,Constant.DEFAULT_LANGUAGE)));
+		Locale.setDefault(new Locale(SettingOption.getString(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE)));
 
 		setIconImage(Toolkit.getDefaultToolkit().getImage(ManualGetUI.class.getResource("/resource/box-16.png")));
 		setTitle(Messages.getString("ManualGetUI.this.title")); //$NON-NLS-1$
@@ -219,7 +239,7 @@ public class ManualGetUI extends JFrame {
 			e2.printStackTrace();
 		}
 
-		setBounds(100, 100, 691, 522);
+		setBounds(100, 100, 691, 560);
 
 		popupMenu = new JPopupMenu();
 		addPopup(this, popupMenu);
@@ -291,17 +311,6 @@ public class ManualGetUI extends JFrame {
 		scrollPane_1
 				.setBorder(new TitledBorder(null, "HTML (CTRL+V)", TitledBorder.LEFT, TitledBorder.TOP, null, null));
 
-		comboBox = new JComboBox<>();
-		comboBox.addItemListener(new ItemListener() {
-			@Override
-			public void itemStateChanged(ItemEvent e) {
-				p = (PageConfig) comboBox.getSelectedItem();
-				btnHelp.setText(Messages.getString("ManualGetUI.btnHelp.text") + "\"" + p.getPageCode() + "\"");
-			}
-		});
-
-		JLabel lblHost = new JLabel(Messages.getString("ManualGetUI.lblHost.text")); //$NON-NLS-1$
-
 		btnResume = new JButton(Messages.getString("ManualGetUI.btnResumeretry.text")); //$NON-NLS-1$
 		btnResume.addActionListener(new ActionListener() {
 			@Override
@@ -318,71 +327,32 @@ public class ManualGetUI extends JFrame {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
 
-				if (p.getScriptJS().trim() != "") {
-					String options[] = new String[] { Messages.getGlobalString("btn.copyScript"),
-							Messages.getGlobalString("btn.close") };
-					Clipboard c = Toolkit.getDefaultToolkit().getSystemClipboard();
-					if (JOptionPane.showOptionDialog(null, p.getTextGuide(), Messages.getGlobalString("title.help"),
-							JOptionPane.YES_NO_OPTION, JOptionPane.INFORMATION_MESSAGE, null, options,
-							options[0]) == JOptionPane.YES_OPTION) {
+				int buttonOption = JOptionPane.YES_NO_OPTION;
+				String options[] = new String[] { Messages.getGlobalString("btn.copyLinkDemo"),
+						Messages.getGlobalString("btn.close") };
 
-						c.setContents(new StringSelection(p.getScriptJS()), null);
-					}
-				} else {
-					JOptionPane.showMessageDialog(null, p.getTextGuide(),
-							Messages.getString("ManualGetUI.btnHelp.text") + p.getPageCode(),
-							JOptionPane.INFORMATION_MESSAGE);
+				if (!p.getScriptJS().trim().isEmpty()) {
+					options = new String[] { Messages.getGlobalString("btn.copyLinkDemo"),
+							Messages.getGlobalString("btn.copyScript"), Messages.getGlobalString("btn.close") };
+					buttonOption = JOptionPane.YES_NO_CANCEL_OPTION;
 				}
+				int result = JOptionPane.showOptionDialog(null, p.getTextGuide(),
+						Messages.getGlobalString("title.help"), buttonOption, JOptionPane.INFORMATION_MESSAGE, null,
+						options, options[0]);
+				Clipboard c = Toolkit.getDefaultToolkit().getSystemClipboard();
+				if (result == JOptionPane.YES_OPTION) {
+
+					c.setContents(new StringSelection(p.getUrlPageTest()), null);
+				} else if (result == JOptionPane.NO_OPTION) {
+					c.setContents(new StringSelection(p.getScriptJS()), null);
+				}
+
 			}
 
 		});
 		btnHelp.setIcon(new ImageIcon(ManualGetUI.class.getResource("/resource/help-desk-icon.png")));
 		btnHelp.setBorder(null);
 		btnHelp.setContentAreaFilled(false);
-
-		JPanel panel_2 = new JPanel();
-		panel_2.setBorder(new TitledBorder(UIManager.getBorder("TitledBorder.border"),
-				Messages.getString("ManualGetUI.panel_2.borderTitle"), TitledBorder.LEFT, TitledBorder.TOP, null,
-				new Color(0, 0, 0)));
-		panel_2.setLayout(new GridLayout(2, 2, 0, 0));
-
-		chckbxDownloadWithSelected = new JCheckBox(Messages.getString("ManualGetUI.chckbxDownloadWithSelected.text"));
-		chckbxDownloadWithSelected
-				.setToolTipText(Messages.getString("ManualGetUI.chckbxDownloadWithSelected.toolTipText")); //$NON-NLS-1$
-		panel_2.add(chckbxDownloadWithSelected);
-
-		JCheckBox chckbxAddEbookInfo = new JCheckBox(Messages.getString("ManualGetUI.chckbxAddebookinfo.text")); //$NON-NLS-1$
-		chckbxAddEbookInfo.setToolTipText(Messages.getString("ManualGetUI.chckbxAddEbookInfo.toolTipText")); //$NON-NLS-1$
-		chckbxAddEbookInfo.addActionListener(new ActionListener() {
-			@Override
-			public void actionPerformed(ActionEvent arg0) {
-				if (txtInput.getText().trim().equals("")) {
-					JOptionPane.showMessageDialog(null, Messages.getGlobalString("warning.pleaseInputContent"));
-					txtInput.requestFocus();
-				} else if (chckbxAddEbookInfo.isSelected()) {
-					cri = new CopyRightInfo(btnDownload);
-					cri.setVisible(true);
-				}
-				chckbxAddEbookInfo.setSelected(false);
-			}
-		});
-		panel_2.add(chckbxAddEbookInfo);
-		chckbxAddEbookInfo.addMouseListener(new MouseAdapter() {
-			@Override
-			public void mouseReleased(MouseEvent arg0) {
-				if (arg0.isPopupTrigger()) {
-					popupMenu.show(arg0.getComponent(), arg0.getX(), arg0.getY());
-				}
-			}
-		});
-		chckbxDownloadWithSelected.addMouseListener(new MouseAdapter() {
-			@Override
-			public void mouseReleased(MouseEvent e) {
-				if (e.isPopupTrigger()) {
-					popupMenu.show(e.getComponent(), e.getX(), e.getY());
-				}
-			}
-		});
 		btnDownload.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
@@ -410,8 +380,8 @@ public class ManualGetUI extends JFrame {
 				try {
 					// handing path -> fileName
 					if (defaultFileName != "") {
-						String recentFolder = SettingOption.getString(EnumConfigKey.RECENT_FOLDER,Constant.DEFAULT_RECENT_FOLDER) + File.separator
-								+ defaultFileName;
+						String recentFolder = SettingOption.getString(EnumConfigKey.RECENT_FOLDER,
+								Constant.DEFAULT_RECENT_FOLDER) + File.separator + defaultFileName;
 						jfc.setSelectedFile(new File(recentFolder));
 					}
 				} catch (Exception e) {
@@ -453,7 +423,7 @@ public class ManualGetUI extends JFrame {
 
 				threadMannualGet = new TManual(btnCancel, btnDownload, btnResume, txtInput.getText(), path, lblStatus,
 						txtLog, progressBar, (PageConfig) comboBox.getSelectedItem(), cri != null ? cri.ebookInfo : "",
-						false);
+						chkboxSplitFile.isSelected());
 
 				threadMannualGet.start();
 			}
@@ -618,29 +588,174 @@ public class ManualGetUI extends JFrame {
 		btnCleanText.setContentAreaFilled(false);
 		panel_5.add(btnCleanText);
 		panel.setLayout(new FormLayout(
-				new ColumnSpec[] { ColumnSpec.decode("2dlu"), ColumnSpec.decode("60px"), ColumnSpec.decode("2dlu"),
+				new ColumnSpec[] { ColumnSpec.decode("2dlu"), ColumnSpec.decode("80px"), ColumnSpec.decode("2dlu"),
 						ColumnSpec.decode("442px:grow"), FormSpecs.RELATED_GAP_COLSPEC, ColumnSpec.decode("112px"), },
-				new RowSpec[] { FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("23px"),
+				new RowSpec[] { FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("16dlu"), RowSpec.decode("23px"),
 						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("23px"),
-						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("69px"),
+						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("top:69px"),
 						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("125px:grow"),
 						FormSpecs.LABEL_COMPONENT_GAP_ROWSPEC, RowSpec.decode("23px"), FormSpecs.RELATED_GAP_ROWSPEC,
 						RowSpec.decode("23px"), }));
-		panel.add(lblHost, "2, 2, center, center");
-		panel.add(panel_2, "4, 6, left, top");
-		panel.add(btnResume, "6, 6, fill, top");
-		panel.add(comboBox, "4, 2, fill, center");
-		panel.add(btnHelp, "4, 4, fill, center");
-		panel.add(btnCancel, "6, 4, fill, top");
-		panel.add(btnDownload, "6, 2, fill, top");
-		panel.add(scrollPane_1, "2, 8, 5, 1, fill, fill");
+
+		JLabel lblFilterHost = new JLabel(Messages.getString("ManualGetUI.lblFilterHost.text")); //$NON-NLS-1$
+		panel.add(lblFilterHost, "2, 2, right, fill");
+
+		JPanel panel_6 = new JPanel();
+		panel.add(panel_6, "4, 2, fill, top");
+		panel_6.setLayout(
+				new FormLayout(new ColumnSpec[] { ColumnSpec.decode("default:grow"), ColumnSpec.decode("16dlu"), },
+						new RowSpec[] { FormSpecs.DEFAULT_ROWSPEC, }));
+
+		txtFilter = new JTextField();
+		txtFilter.addInputMethodListener(new InputMethodListener() {
+			public void caretPositionChanged(InputMethodEvent arg0) {
+				if (txtFilter.getText().isEmpty() && !txtFilter.isFocusOwner()) {
+					txtFilter.setText(Messages.getString("ManualGetUI.txtFilter.text"));
+					txtFilter.setForeground(Color.GRAY);
+				}
+			}
+
+			public void inputMethodTextChanged(InputMethodEvent arg0) {
+			}
+		});
+		txtFilter.addKeyListener(new KeyAdapter() {
+			@Override
+			public void keyReleased(KeyEvent arg0) {
+				getListToCombo(txtFilter.getText());
+				// if length >= 3 and key == Enter show form help
+				if (txtFilter.getText().length() > 2 && arg0.getKeyCode() == '\n' && isHelpShowHitCount == 0) {
+					isHelpShowHitCount++;
+					btnHelp.doClick();
+				} else if (isHelpShowHitCount > 0) {
+					isHelpShowHitCount--;
+					txtFilter.requestFocus(true);
+				}
+			}
+		});
+		txtFilter.addFocusListener(new FocusAdapter() {
+			@Override
+			public void focusGained(FocusEvent e) {
+				if (txtFilter.getText().equals(Messages.getString("ManualGetUI.txtFilter.text"))) {
+					txtFilter.setText("");
+					txtFilter.setForeground(Color.BLACK);
+				}
+			}
+
+			@Override
+			public void focusLost(FocusEvent e) {
+				if (txtFilter.getText().isEmpty()) {
+					txtFilter.setText(Messages.getString("ManualGetUI.txtFilter.text"));
+					txtFilter.setForeground(Color.GRAY);
+				}
+			}
+		});
+		txtFilter.setForeground(Color.GRAY);
+		txtFilter.setToolTipText(Messages.getString("")); //$NON-NLS-1$
+		txtFilter.setText(Messages.getString("ManualGetUI.txtFilter.text")); //$NON-NLS-1$
+		panel_6.add(txtFilter, "1, 1, fill, fill");
+		txtFilter.setColumns(10);
+
+		JButton btnClear = new JButton("");
+		btnClear.addActionListener(new ActionListener() {
+			public void actionPerformed(ActionEvent arg0) {
+				txtFilter.setText("");
+				getListToCombo("");
+			}
+		});
+		btnClear.setIcon(new ImageIcon(ManualGetUI.class.getResource("/resource/Delete-16.png")));
+		panel_6.add(btnClear, "2, 1, fill, fill");
+
+		comboBox = new JComboBox<>();
+		comboBox.addItemListener(new ItemListener() {
+			@Override
+			public void itemStateChanged(ItemEvent e) {
+				p = (PageConfig) comboBox.getSelectedItem();
+				if (p != null) {
+					btnHelp.setText(Messages.getString("ManualGetUI.btnHelp.text") + "\"" + p.getPageCode() + "\"");
+				}
+			}
+		});
+
+		lblCount.setFont(new Font("Tahoma", Font.BOLD, 13));
+		lblCount.setForeground(new Color(0, 128, 0));
+		panel.add(lblCount, "2, 3, right, default");
+		panel.add(comboBox, "4, 3, fill, center");
+
+		JPanel panel_3 = new JPanel();
+		panel.add(panel_3, "4, 7, fill, fill");
+		panel_3.setLayout(new FormLayout(
+				new ColumnSpec[] { ColumnSpec.decode("226px"), FormSpecs.RELATED_GAP_COLSPEC,
+						ColumnSpec.decode("187px:grow"), },
+				new RowSpec[] { FormSpecs.LINE_GAP_ROWSPEC, RowSpec.decode("63px:grow"),
+						FormSpecs.LINE_GAP_ROWSPEC, }));
+
+		JPanel panel_2 = new JPanel();
+		panel_3.add(panel_2, "1, 2, fill, top");
+		panel_2.setBorder(new TitledBorder(UIManager.getBorder("TitledBorder.border"),
+				Messages.getString("ManualGetUI.panel_2.borderTitle"), TitledBorder.LEFT, TitledBorder.TOP, null,
+				new Color(0, 0, 0)));
+		panel_2.setLayout(new GridLayout(2, 2, 0, 0));
+
+		chckbxDownloadWithSelected = new JCheckBox(Messages.getString("ManualGetUI.chckbxDownloadWithSelected.text"));
+		chckbxDownloadWithSelected
+				.setToolTipText(Messages.getString("ManualGetUI.chckbxDownloadWithSelected.toolTipText")); //$NON-NLS-1$
+		panel_2.add(chckbxDownloadWithSelected);
+
+		JCheckBox chckbxAddEbookInfo = new JCheckBox(Messages.getString("ManualGetUI.chckbxAddebookinfo.text")); //$NON-NLS-1$
+		chckbxAddEbookInfo.setToolTipText(Messages.getString("ManualGetUI.chckbxAddEbookInfo.toolTipText")); //$NON-NLS-1$
+		chckbxAddEbookInfo.addActionListener(new ActionListener() {
+			@Override
+			public void actionPerformed(ActionEvent arg0) {
+				if (txtInput.getText().trim().equals("")) {
+					JOptionPane.showMessageDialog(null, Messages.getGlobalString("warning.pleaseInputContent"));
+					txtInput.requestFocus();
+				} else if (chckbxAddEbookInfo.isSelected()) {
+					cri = new CopyRightInfo(btnDownload);
+					cri.setVisible(true);
+				}
+				chckbxAddEbookInfo.setSelected(false);
+			}
+		});
+		panel_2.add(chckbxAddEbookInfo);
+
+		JPanel panel_4 = new JPanel();
+		panel_4.setBorder(new TitledBorder(UIManager.getBorder("TitledBorder.border"),
+				Messages.getString("ManualGetUI.panel_4.borderTitle"), TitledBorder.LEFT, TitledBorder.TOP, null, //$NON-NLS-1$
+				new Color(0, 0, 0)));
+		panel_3.add(panel_4, "3, 2, fill, top");
+		panel_4.setLayout(new GridLayout(2, 2, 0, 0));
+
+		chkboxSplitFile = new JCheckBox(Messages.getString("ManualGetUI.chkboxSplitFile.text")); //$NON-NLS-1$
+		chkboxSplitFile.setToolTipText("Cho phép tải số chương trong phạm vi toàn bộ danh sách");
+		panel_4.add(chkboxSplitFile);
+		chckbxAddEbookInfo.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseReleased(MouseEvent arg0) {
+				if (arg0.isPopupTrigger()) {
+					popupMenu.show(arg0.getComponent(), arg0.getX(), arg0.getY());
+				}
+			}
+		});
+		chckbxDownloadWithSelected.addMouseListener(new MouseAdapter() {
+			@Override
+			public void mouseReleased(MouseEvent e) {
+				if (e.isPopupTrigger()) {
+					popupMenu.show(e.getComponent(), e.getX(), e.getY());
+				}
+			}
+		});
+		panel.add(btnResume, "6, 7, fill, top");
+		panel.add(btnHelp, "4, 5, fill, center");
+		panel.add(btnCancel, "6, 5, fill, top");
+		panel.add(btnDownload, "6, 3, fill, top");
+		panel.add(scrollPane_1, "2, 9, 5, 1, fill, fill");
 
 		JLabel lblNewLabel = new JLabel(Messages.getString("ManualGetUI.lblNewLabel.text"));
-		panel.add(lblNewLabel, "2, 10");
-		panel.add(lblStatus, "4, 10");
-		panel.add(progressBar, "2, 12, 5, 1, fill, fill");
+		panel.add(lblNewLabel, "2, 11");
+		panel.add(lblStatus, "4, 11");
+		panel.add(progressBar, "2, 13, 5, 1, fill, fill");
 		contentPane.setLayout(gl_contentPane);
 		enableForm(true);
-		getListToCombo();
+		getListToCombo("");
 	}
 }

@@ -8,6 +8,7 @@ import java.net.URL;
 import org.jsoup.nodes.Document;
 
 import models.LoginInfo;
+import models.PageConfig;
 
 /**
  * @author nxcuo Contains main method to leech content for mutil host
@@ -35,11 +36,7 @@ public interface IVipContentLeech {
 	 * @param url
 	 * @param loginInfo
 	 *            - login data of site
-	 * @param cssChapterTitle
-	 * @param cssChapterContent
-	 * @param isEnableChapterSign
-	 * @param isUseJsoupGet
+	 * @param pageConfig
 	 */
-	void leechVipContent(Document document, URL url, LoginInfo loginInfo, String cssChapterTitle,
-			String cssChapterContent, Boolean isEnableChapterSign, Boolean isUseJsoupGet);
+	void leechVipContent(Document document, URL url, LoginInfo loginInfo, PageConfig pageConfig);
 }

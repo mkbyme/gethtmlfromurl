@@ -310,7 +310,7 @@ public class UI {
 			Config.saveConfig(Enumeration.ConfigType.Setting);
 
 			tAuto = new TAuto(btnCancel, btnDownload, btnResume, u.toString(), path, lblStatus, txtLog, progressBar,
-					cri != null ? cri.ebookInfo : "", chckbxOneFilePer.isSelected());
+					cri != null ? cri.ebookInfo : "", chckbxOneFilePer.isSelected(), null);
 			tAuto.start();
 
 		} catch (MalformedURLException e) {
@@ -326,29 +326,26 @@ public class UI {
 	 * Load pageconfig from ghfuConfig.data to combobox with filter
 	 */
 	void getListToCombo(String filterChain) {
-
 		cboPageConfigList.removeAllItems();
+		filterChain = filterChain.replaceAll("(https?:\\/\\/)|(\\/.+$)", "").toLowerCase();
 		int filterGroup = 0;// All
 		filterGroup = cboHostType.getSelectedIndex();
-
 		if (filterChain.length() < 3) {
 			for (PageConfig pageConfig : Config.getAllHostConfig()) {
-				if (!pageConfig.getIsManualGet()) {
-					// all
-					if (filterGroup == 0) {
-						cboPageConfigList.addItem(pageConfig);
+				// all
+				if (filterGroup == 0) {
+					cboPageConfigList.addItem(pageConfig);
 
-					} else if (filterGroup == 1 && pageConfig.getIsVietNameseHost()) {
-						// viet nam's host
-						cboPageConfigList.addItem(pageConfig);
-					} else if (filterGroup == 2 && !pageConfig.getIsVietNameseHost()) {
-						cboPageConfigList.addItem(pageConfig);
-					}
+				} else if (filterGroup == 1 && pageConfig.getIsVietNameseHost()) {
+					// viet nam's host
+					cboPageConfigList.addItem(pageConfig);
+				} else if (filterGroup == 2 && !pageConfig.getIsVietNameseHost()) {
+					cboPageConfigList.addItem(pageConfig);
 				}
 			}
 		} else {
 			for (PageConfig pageConfig : Config.getAllHostConfig()) {
-				if (!pageConfig.getIsManualGet() && pageConfig.getPageCode().contains(filterChain)) {
+				if (pageConfig.getPageCode().toLowerCase().contains(filterChain)) {
 					// all
 					if (filterGroup == 0) {
 						cboPageConfigList.addItem(pageConfig);
@@ -362,6 +359,7 @@ public class UI {
 				}
 			}
 		}
+		btnHostCount.setText(cboPageConfigList.getItemCount() + " Host");
 	}
 
 	/**
@@ -417,7 +415,6 @@ public class UI {
 			@Override
 			public void windowOpened(WindowEvent arg0) {
 				getListToCombo("");
-				btnHostCount.setText(Config.getAllHostConfig().size() + " Host");
 			}
 
 		});
@@ -885,7 +882,7 @@ public class UI {
 		btnHelp.addMouseListener(new MouseAdapter() {
 			@Override
 			public void mouseReleased(MouseEvent arg0) {
-				if (arg0.isPopupTrigger()) {
+				if (p != null && !p.getIsManualGet() && arg0.isPopupTrigger()) {
 					popupMenu.show(arg0.getComponent(), arg0.getX(), arg0.getY());
 				}
 			}
@@ -894,24 +891,35 @@ public class UI {
 		btnHelp.addActionListener(new ActionListener() {
 			@Override
 			public void actionPerformed(ActionEvent arg0) {
-				int buttonOption = JOptionPane.YES_NO_OPTION;
-				String options[] = new String[] { Messages.getGlobalString("btn.copyLinkDemo"),
-						Messages.getGlobalString("btn.close") };
 
-				if (!p.getScriptJS().trim().isEmpty()) {
-					options = new String[] { Messages.getGlobalString("btn.copyLinkDemo"),
-							Messages.getGlobalString("btn.copyScript"), Messages.getGlobalString("btn.close") };
-					buttonOption = JOptionPane.YES_NO_CANCEL_OPTION;
-				}
-				int result = JOptionPane.showOptionDialog(null, p.getTextGuide(),
-						Messages.getGlobalString("title.help"), buttonOption, JOptionPane.INFORMATION_MESSAGE, null,
-						options, options[0]);
-				Clipboard c = Toolkit.getDefaultToolkit().getSystemClipboard();
-				if (result == JOptionPane.YES_OPTION) {
+				if (p.getIsManualGet()) {
+					JOptionPane.showMessageDialog(null,
+							String.format(Messages.getGlobalString("message.hostUseForManualGet"), p.getPageCode()),
+							Messages.getGlobalString("title.notify"), JOptionPane.INFORMATION_MESSAGE);
+					// show open manual get UI
+					new ManualGetUI(p.getPageCode()).setVisible(true);
 
-					c.setContents(new StringSelection(p.getUrlPageTest()), null);
-				} else if (result == JOptionPane.NO_OPTION) {
-					c.setContents(new StringSelection(p.getScriptJS()), null);
+				} else {
+
+					int buttonOption = JOptionPane.YES_NO_OPTION;
+					String options[] = new String[] { Messages.getGlobalString("btn.copyLinkDemo"),
+							Messages.getGlobalString("btn.close") };
+
+					if (!p.getScriptJS().trim().isEmpty()) {
+						options = new String[] { Messages.getGlobalString("btn.copyLinkDemo"),
+								Messages.getGlobalString("btn.copyScript"), Messages.getGlobalString("btn.close") };
+						buttonOption = JOptionPane.YES_NO_CANCEL_OPTION;
+					}
+					int result = JOptionPane.showOptionDialog(null, p.getTextGuide(),
+							Messages.getGlobalString("title.help"), buttonOption, JOptionPane.INFORMATION_MESSAGE, null,
+							options, options[0]);
+					Clipboard c = Toolkit.getDefaultToolkit().getSystemClipboard();
+					if (result == JOptionPane.YES_OPTION) {
+
+						c.setContents(new StringSelection(p.getUrlPageTest()), null);
+					} else if (result == JOptionPane.NO_OPTION) {
+						c.setContents(new StringSelection(p.getScriptJS()), null);
+					}
 				}
 			}
 		});
@@ -940,7 +948,7 @@ public class UI {
 		panel_2.setLayout(
 				new FormLayout(
 						new ColumnSpec[] { ColumnSpec.decode("left:max(60dlu;default)"),
-								ColumnSpec.decode("122px:grow"), ColumnSpec.decode("20px"), },
+								ColumnSpec.decode("122px:grow"), ColumnSpec.decode("16dlu"), },
 						new RowSpec[] { RowSpec.decode("24px"), }));
 
 		cboHostType = new JComboBox<String>();
@@ -1061,7 +1069,7 @@ public class UI {
 		btnHostCount.setContentAreaFilled(false);
 		btnHostCount.setBorderPainted(false);
 		btnHostCount.setBorder(null);
-		btnHostCount.setForeground(new Color(50, 205, 50));
+		btnHostCount.setForeground(new Color(0, 128, 0));
 		btnHostCount.setBackground(Color.LIGHT_GRAY);
 		jfrmUiGetHtml.getContentPane().add(btnHostCount, "2, 5, fill, fill");
 

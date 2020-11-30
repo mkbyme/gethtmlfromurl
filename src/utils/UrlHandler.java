@@ -1,5 +1,7 @@
 package utils;
 
+import java.net.MalformedURLException;
+import java.net.URL;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.PatternSyntaxException;
@@ -51,17 +53,16 @@ public class UrlHandler {
 	 * 
 	 * @param pagePattern
 	 * @param storyUrl
-	 * @param replacment
+	 * @param replacement
 	 * @return
 	 */
-	public static String getPagePatternUrl(String pagePattern, String storyUrl, String replacment) {
+	public static String getPagePatternUrl(String pagePattern, String storyUrl, String replacement) {
 		if (pagePattern.contains(";")) {
 			String pattern = getHostFromPattern(pagePattern, storyUrl);
-			pattern += replacment;// = normalizeHostAndPath(pattern,
-									// replacment);
+			pattern += replacement;
 			return pattern;
 		} else {
-			return normalizeHostAndPath(storyUrl, replacment);
+			return normalizeHostAndPath(storyUrl, replacement);
 		}
 	}
 
@@ -75,29 +76,50 @@ public class UrlHandler {
 		if (host.endsWith("/")) {
 			return host.substring(0, host.length() - 1);
 		}
+		return host.trim();
+	}
+
+	/**
+	 * Nomalize with http or https prefix
+	 * 
+	 * @param host
+	 *            hostname
+	 * @param demoLink
+	 *            link demo to get http prefix
+	 * @return
+	 */
+	public static String normalizeHost(String host, String demoLink) {
+		if (host.startsWith("//")) {
+			host = host.substring(2);
+		}
+		if (!host.startsWith("http")) {
+			if (demoLink != null && !demoLink.isEmpty() && demoLink.startsWith("http")) {
+				String prefix = demoLink.substring(0, demoLink.indexOf("//") + 2);
+				host = prefix + host;
+			} else {
+
+				host = "http://" + host;
+			}
+		}
+		if (host.endsWith("/")) {
+			return host.substring(0, host.length() - 1);
+		}
 		return host;
 	}
 
 	public static String normalizeHostAndPath(String host, String path) {
-		host = host.trim();
-		path = path.trim();
-		if (!host.startsWith("http")) {
-			host = "http://" + host;
-		}
-		if (host.endsWith("/")) {
-			host = host.substring(0, host.length() - 1);
-		}
-		if (!path.startsWith("/")) {
-			path = "/" + path;
-		}
-		return host + path;
+		return normalizeHost(host) + normalizePath(path);
+	}
+
+	public static String normalizeHostAndPath(String host, String path, String demoLink) {
+		return normalizeHost(host, demoLink) + normalizePath(path);
 	}
 
 	public static String normalizePath(String path) {
 		if (path.startsWith("/")) {
 			return path;
 		}
-		return "/" + path;
+		return "/" + path.trim();
 	}
 
 	/**
@@ -114,7 +136,7 @@ public class UrlHandler {
 				String[] arr = cookiesString.split(";");
 				for (String string : arr) {
 					String[] keyValue = string.split("=");
-					if (keyValue.length > 1) {
+					if (keyValue.length > 1 && keyValue[1] != null) {
 						ret.put(keyValue[0], keyValue[1]);
 					}
 				}
@@ -122,6 +144,25 @@ public class UrlHandler {
 				e.printStackTrace();
 			}
 
+		}
+		return ret;
+
+	}
+
+	/**
+	 * Get host from URL
+	 * 
+	 * @param url
+	 * @return
+	 */
+	public static String getHostFromUrl(String url) {
+		String ret = "";
+		URL uri;
+		try {
+			uri = new URL(url);
+			ret = uri.getHost();
+		} catch (MalformedURLException e) {
+			e.printStackTrace();
 		}
 		return ret;
 

@@ -11,6 +11,7 @@ import mk.constant.Constant;
 import mkgethtml.vipcontentleech.IVipContentLeech;
 import mkgethtml.vipcontentleech.TruyenYYVipContentLeech;
 import models.LoginInfo;
+import models.PageConfig;
 
 /**
  * check and leech vip content
@@ -30,8 +31,7 @@ public class VipContentLeech {
 	 * @param document
 	 * @param url
 	 */
-	public static void leechVipContent(Document document, String url, String cssChapterTitle, String cssChapterContent,
-			Boolean isEnableChapterSign, Boolean isUseJsoupGet) {
+	public static void leechVipContent(Document document, String url, PageConfig pageConfig) {
 		if (document != null) {
 			URL u = null;
 			String pageCode = "";
@@ -59,8 +59,7 @@ public class VipContentLeech {
 					if (!_listVipContentLeech.containsKey(pageCode)) {
 						_listVipContentLeech.put(pageCode, new TruyenYYVipContentLeech());
 					}
-					_listVipContentLeech.get(pageCode).leechVipContent(document, u, loginInfo, cssChapterTitle,
-							cssChapterContent, isEnableChapterSign, isUseJsoupGet);
+					_listVipContentLeech.get(pageCode).leechVipContent(document, u, loginInfo, pageConfig);
 
 					break;
 

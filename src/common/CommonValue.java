@@ -29,6 +29,7 @@ public class CommonValue {
 	static String HTML_EBOOK_SOURCE_O = "";
 	static String HTML_EBOOK_INTRO_O = "";
 	static String HTML_EBOOK_C = "";
+	static String CONFIG_TRUYENDICH_ORG_API_HOST = "";
 
 	static Boolean isInit = false;
 	static ResourceBundle bundle;
@@ -36,7 +37,7 @@ public class CommonValue {
 	/**
 	 * current app version to check update
 	 */
-	public static final String APP_VERSION = "1.5.3";
+	public static final String APP_VERSION = "1.5.6";
 
 	/**
 	 * timeout for request
@@ -120,7 +121,7 @@ public class CommonValue {
 	 * @author mkbyme Jan 30, 2019
 	 */
 	public static String getSourceForceDirectURL(String fileName) {
-		return Constant.SOURCEFORCE_DIRECT_LINK + fileName;
+		return Constant.SOURCEFORCE_DIRECT_LINK + fileName + "?viasf=1";
 	}
 
 	/**
@@ -329,6 +330,9 @@ public class CommonValue {
 		HTML_EBOOK_INTRO_O = bundle.getString("HTML_EBOOK_INTRO_O");
 
 		HTML_EBOOK_C = bundle.getString("HTML_EBOOK_C");
+
+		// list config
+		CONFIG_TRUYENDICH_ORG_API_HOST = bundle.getString("CONFIG_TRUYENDICH_ORG_API_HOST");
 		// Download Settings
 		try {
 			TIME_OUT = SettingOption.getInt(EnumConfigKey.TIME_OUT, Constant.DEFAULT_TIME_OUT);
@@ -408,6 +412,15 @@ public class CommonValue {
 	 */
 	public static int getTimeout() {
 		return TIME_OUT * 1000;
+	}
+
+	/**
+	 * Get truyendich.org api host:port
+	 * 
+	 * @return
+	 */
+	public static String getTruyenDichOrgHost() {
+		return CONFIG_TRUYENDICH_ORG_API_HOST;
 	}
 
 }

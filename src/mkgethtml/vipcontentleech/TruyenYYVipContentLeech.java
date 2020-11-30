@@ -12,8 +12,9 @@ import org.jsoup.select.Elements;
 import com.google.gson.Gson;
 
 import log.CommonLog;
-import mkgethtml.GetHtmlCss;
 import models.LoginInfo;
+import models.PageConfig;
+import utils.RequestUtil;
 import utils.UrlHandler;
 
 /**
@@ -22,16 +23,18 @@ import utils.UrlHandler;
 public class TruyenYYVipContentLeech implements IVipContentLeech {
 
 	/**
-	 * (non-Javadoc)
+	 * leechVip on truyenyy.com
 	 * 
 	 * @see mkgethtml.vipcontentleech.IVipContentLeech#leechVipContent(org.jsoup.nodes.Document,
 	 *      java.net.URL, models.LoginInfo, java.lang.String, java.lang.String,
 	 *      java.lang.Boolean, java.lang.Boolean)
+	 * @since 2020.03.21 - fix content layout change
 	 */
 	@Override
-	public void leechVipContent(Document document, URL url, LoginInfo loginInfo, String cssChapterTitle,
-			String cssChapterContent, Boolean isEnableChapterSign, Boolean isUseJsoupGet) {
+	public void leechVipContent(Document document, URL url, LoginInfo loginInfo, PageConfig pageConfig) {
 		try {
+
+			String cssChapterContent = pageConfig.getCssQueryGetChapterContent();
 			Element hasVipContent = document.getElementById("vip-content-placeholder");
 			if (hasVipContent != null) {
 				Elements listContent = document.select(cssChapterContent);
@@ -55,12 +58,13 @@ public class TruyenYYVipContentLeech implements IVipContentLeech {
 				String chapterAjaxURLContent = chapterId.substring(beginIndex, endIndex).replace("&part=0", "");
 
 				if (!chapterAjaxURLContent.isEmpty()) {
-					String requestUrl = UrlHandler.normalizeHostAndPath(url.getHost(), chapterAjaxURLContent);
+					String requestUrl = UrlHandler.normalizeHostAndPath(url.getHost(), chapterAjaxURLContent,
+							pageConfig.getUrlPageTest());
 					requestUrl = requestUrl.replace("http", "https");
-					String result = "";
-					result = GetHtmlCss.getHtmlStringFromURLbyCharset(requestUrl, false);
-					result = removeRandomStyleString(result);
+
+					String result = RequestUtil.getData(requestUrl, null, pageConfig);
 					if (result != null && !result.isEmpty()) {
+						result = removeRandomStyleString(result);
 						hasVipContent.html(result);
 					}
 				}

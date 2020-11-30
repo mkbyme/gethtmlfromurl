@@ -391,6 +391,8 @@ public class MiniBrowserController implements Initializable {
 		}
 
 		txtAddress.setText(url);
+		engine.setUserAgent(Constant.USER_AGENT);
+		
 		engine.load(url);
 
 		if (isAddNewAddress) {

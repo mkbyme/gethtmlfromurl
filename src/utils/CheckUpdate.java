@@ -59,7 +59,7 @@ public class CheckUpdate {
 	public String jarName = "";
 	public String fileSize = "";
 	public String message = "";
-	public Date date;
+	public Date date = new Date();
 	public Boolean isAppUpdated = false;
 	public Boolean isConfigUpdated = false;
 	/**
@@ -76,6 +76,7 @@ public class CheckUpdate {
 		HttpURLConnection conn;
 		try {
 			conn = (HttpURLConnection) new URL("http://google.com").openConnection();
+			;
 			conn.setConnectTimeout(3000);
 			conn.connect();
 			conn.disconnect();
@@ -104,55 +105,61 @@ public class CheckUpdate {
 		try {
 			String updateString = GetFileUtil.getStringContentFromURI(
 					CommonValue.getSourceForceDirectURL(Constant.SOURCEFORCE_UPDATE_FILE), 3000);
-			if (updateString != "") {
+			if (updateString != "" && updateString.length() < 50) {
 				updateState = UpdateState.AppOutOfUpdate;
 
 				String updates[] = updateString.split(";");
-				updates[2] = updates[2].replace("\r\n", "");
-				// setup value for download and show
-				jarName = "GetTextFromHtml-V" + updates[0] + ".jar";
-				fileSize = updates[2];
-				try {
-					date = new SimpleDateFormat("yyyy/MM/dd").parse(updates[1]);
-				} catch (ParseException e) {
-					CommonExceptionHandle.HandleException(e, Messages.getGlobalString("error.convertDatetimeError"));
-				}
-				fileToDownload = CommonValue.getSourceForceDirectURL(jarName);
-				String[] newVersion = updates[0].split("\\.");
-				String[] currentVersion = CommonValue.APP_VERSION.split("\\.");
-				// compare Version
-				int current, newVer;
-				int tc = 0, tn = 0;
-				for (int i = 0; i < currentVersion.length; i++) {
-					current = Integer.parseInt(currentVersion[i]);
-					newVer = Integer.parseInt(newVersion[i]);
-					if (i == 0) {
-						tc += current * 10000;
-						tn += newVer * 10000;
-					} else if (i == 1) {
-						tc += current * 1000;
-						tn += newVer * 1000;
-					} else {
-						if (newVer > 9 && current > 9) {
-							tn += newVer;
-							tc += current;
-						} else if (newVer > 9) {
-							tn += newVer;
-							tc += current * 10;
-						} else if (current > 9) {
-							tn += newVer * 10;
-							tc += current;
+				if (updates.length > 3) {
+
+					updates[2] = updates[2].replace("\r\n", "");
+					// setup value for download and show
+					jarName = "GetTextFromHtml-V" + updates[0] + ".jar";
+					fileSize = updates[2];
+					try {
+						date = new SimpleDateFormat("yyyy/MM/dd").parse(updates[1]);
+					} catch (ParseException e) {
+						CommonExceptionHandle.HandleException(e,
+								Messages.getGlobalString("error.convertDatetimeError"));
+					}
+					fileToDownload = CommonValue.getSourceForceDirectURL(jarName);
+					String[] newVersion = updates[0].split("\\.");
+					String[] currentVersion = CommonValue.APP_VERSION.split("\\.");
+					// compare Version
+					int current, newVer;
+					int tc = 0, tn = 0;
+					for (int i = 0; i < currentVersion.length; i++) {
+						current = Integer.parseInt(currentVersion[i]);
+						newVer = Integer.parseInt(newVersion[i]);
+						if (i == 0) {
+							tc += current * 10000;
+							tn += newVer * 10000;
+						} else if (i == 1) {
+							tc += current * 1000;
+							tn += newVer * 1000;
 						} else {
-							tn += newVer;
-							tc += current;
+							if (newVer > 9 && current > 9) {
+								tn += newVer;
+								tc += current;
+							} else if (newVer > 9) {
+								tn += newVer;
+								tc += current * 10;
+							} else if (current > 9) {
+								tn += newVer * 10;
+								tc += current;
+							} else {
+								tn += newVer;
+								tc += current;
+							}
 						}
 					}
-				}
-				if (tn > tc) {
-					message = GetFileUtil.getStringContentFromURI(
-							CommonValue.getSourceForceDirectURL(Constant.SOURCEFORCE_NEWS_FILE));
+					if (tn > tc) {
+						message = GetFileUtil.getStringContentFromURI(
+								CommonValue.getSourceForceDirectURL(Constant.SOURCEFORCE_NEWS_FILE));
+					} else {
+						// app is updated
+						updateState = UpdateState.AppUpdated;
+					}
 				} else {
-					// app is updated
 					updateState = UpdateState.AppUpdated;
 				}
 			}

@@ -83,12 +83,7 @@ public class Constant {
 	/**
 	 * link direct to sourceforce.net/ghfu
 	 */
-	public static final String SOURCEFORCE_DIRECT_LINK = "http://master.dl.sourceforge.net/project/gethtmlfromurl/";
-
-	/**
-	 * link laster version online sourcefore
-	 */
-	public static final String SOURCEFORCE_DOWNLOAD_LASTEST_URL = "https://sourceforge.net/projects/gethtmlfromurl/files/latest/download?source=navbar";
+	public static final String SOURCEFORCE_DIRECT_LINK = "https://master.dl.sourceforge.net/project/gethtmlfromurl/";
 
 	/**
 	 * app title prefix
@@ -103,10 +98,15 @@ public class Constant {
 	/**
 	 * user-agent fake as an browser
 	 */
-	public static final String USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/71.0.3578.98 Safari/537.36";
+	public static final String USER_AGENT = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/87.0.4280.66 Safari/537.36";
 
 	/**
 	 * Size of cache list vip content leech size
 	 */
 	public static final int CACHE_VIP_SIZE = 30;
+
+	/**
+	 * System line separator
+	 */
+	public static final String LINE_BREAK = System.getProperty("line.separator");
 }

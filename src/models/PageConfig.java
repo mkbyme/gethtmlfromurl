@@ -23,6 +23,9 @@ public class PageConfig {
 	private Boolean isUseJsoupGet = true;
 	private Boolean isVietNameseHost = false;
 	private String scriptJS = "";
+	private Boolean byPassCloudFlare = false;
+	private String mainHost;
+	private Boolean useBruteForceMethod = false;
 
 	public PageConfig() {
 		isManualGet = false;
@@ -192,7 +195,8 @@ public class PageConfig {
 				: Messages.getGlobalString("const.locationInternational"));
 		String hostType = (isForumType ? Messages.getGlobalString("const.hostType.forum")
 				: Messages.getGlobalString("const.hostType.web"));
-		return this.pageCode + " - " + hostType + ": " + location;
+		String type = (isManualGet ? " - Manual" : "");
+		return this.pageCode + type + " - " + hostType + ": " + location;
 	}
 
 	/**
@@ -238,6 +242,30 @@ public class PageConfig {
 	 */
 	public void setScriptJS(String scriptJS) {
 		this.scriptJS = scriptJS;
+	}
+
+	public Boolean getByPassCloudFlare() {
+		return byPassCloudFlare;
+	}
+
+	public void setByPassCloudFlare(Boolean byPassCloudFlare) {
+		this.byPassCloudFlare = byPassCloudFlare;
+	}
+
+	public String getMainHost() {
+		return mainHost;
+	}
+
+	public void setMainHost(String mainHost) {
+		this.mainHost = mainHost;
+	}
+
+	public Boolean getUseBruteForceMethod() {
+		return useBruteForceMethod;
+	}
+
+	public void setUseBruteForceMethod(Boolean useBruteForceMethod) {
+		this.useBruteForceMethod = useBruteForceMethod;
 	}
 
 }

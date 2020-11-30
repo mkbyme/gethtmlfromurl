@@ -11,6 +11,7 @@ import java.nio.file.Paths;
 import common.CommonValue;
 import log.CommonLog;
 import log.CommonUILog;
+import mk.constant.Constant;
 import mkgethtml.GetHtmlCss;
 import models.Chapter;
 import models.PageConfig;
@@ -201,7 +202,7 @@ public class MutilDownload implements Runnable {
 					}
 					if (!c.getContent().contains(c.getTitle())) {
 						if (tAuto.extension == ".txt") {
-							c.setContent(c.getTitle() + TAuto.lineBreak + c.getContent());
+							c.setContent(c.getTitle() + Constant.LINE_BREAK + c.getContent());
 						} else {
 							c.setContent(c.getTitle() + "<br/>" + c.getContent());
 						}

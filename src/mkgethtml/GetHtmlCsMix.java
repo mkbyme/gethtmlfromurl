@@ -31,6 +31,7 @@ import mk.constant.Constant;
 import models.Chapter;
 import models.PageConfig;
 import resource.text.Messages;
+import utils.RequestUtil;
 import utils.UrlHandler;
 
 public class GetHtmlCsMix {
@@ -51,8 +52,7 @@ public class GetHtmlCsMix {
 		Chapter back = new Chapter();
 		Document htmlPage = null;
 		try {
-			htmlPage = Jsoup.connect(chapterUrl).userAgent(Constant.USER_AGENT).timeout(CommonValue.getTimeout())
-					.get();
+			htmlPage = RequestUtil.get(chapterUrl, pageConfig);
 			htmlPage.children().stream().close();
 		} catch (Exception e) {
 			CommonLog.logError(e);
@@ -119,8 +119,7 @@ public class GetHtmlCsMix {
 		Document htmlPage = null;
 
 		try {
-			htmlPage = Jsoup.connect(chapterUrl).userAgent(Constant.USER_AGENT).timeout(CommonValue.getTimeout())
-					.get();
+			htmlPage = RequestUtil.get(chapterUrl, pageConfig);
 		} catch (Exception e) {
 			CommonLog.logError(e);
 			return back;
@@ -138,13 +137,8 @@ public class GetHtmlCsMix {
 		String time = arr[2].split("=")[1].trim();
 		time = time.replaceAll("[\\-\\:\\s\\\"]", "");
 		String urlParam = "http://sstruyen.com/doc-truyen/index.php?ajax=ct&id=" + chapterID + "&t=" + time;
-		try {
-			content = Jsoup.connect(urlParam).userAgent(Constant.USER_AGENT).get().getAllElements();
-			htmlPage.children().stream().close();
-		} catch (IOException e) {
-			CommonLog.logError(e);
-			e.printStackTrace();
-		}
+		content = RequestUtil.get(urlParam, pageConfig).getAllElements(); // Jsoup.connect(urlParam).userAgent(Constant.USER_AGENT).get().getAllElements();
+		htmlPage.children().stream().close();
 
 		// get list img
 		Boolean hasImage = GetHtmlCss.injectChapterHasImageLink(content, null);
@@ -227,12 +221,13 @@ public class GetHtmlCsMix {
 	 * @return
 	 * @throws IOException
 	 */
-	public static ArrayList<String> getListChaptersOnPageTruyenCV(String url, String cssQuery) throws IOException {
+	public static ArrayList<String> getListChaptersOnPageTruyenCV(String url, PageConfig pageConfig)
+			throws IOException {
 		Document htmlPage = null;
-
+		String cssQuery = pageConfig.getCssQueryGetListChapter();
 		ArrayList<String> listChapter = new ArrayList<>();
 		try {
-			htmlPage = Jsoup.connect(url).userAgent(Constant.USER_AGENT).timeout(CommonValue.getTimeout()).get();
+			htmlPage = RequestUtil.get(url, pageConfig);
 		} catch (Exception e) {
 			CommonExceptionHandle.HandleException(e, "Lấy thông tin truyện trên truyencv thất bại");
 			return listChapter;
@@ -246,11 +241,8 @@ public class GetHtmlCsMix {
 		String ajaxUrl = "https://truyencv.com/index.php";
 		String urlParameters = "showChapter=1&media_id=" + media_id + "&number=9999&page=1&type=" + type;
 		HashMap<String, String> requestHeaders = new HashMap<>();
-
 		requestHeaders.put("Host", "truyencv.com");
-
-		htmlPage = Jsoup.parse(getContentFromAjaxRequest(ajaxUrl, urlParameters, requestHeaders, "POST"));
-
+		htmlPage = Jsoup.parse(RequestUtil.postFormData(ajaxUrl, urlParameters, requestHeaders, pageConfig));
 		htmlPage.select("a").forEach((a) -> {
 			listChapter.add(a.attr("href").toString());
 		});
@@ -333,14 +325,14 @@ public class GetHtmlCsMix {
 	 * @return
 	 * @throws IOException
 	 */
-	public static ArrayList<String> getListChaptersOnPageWikiDich(String url, String cssQuery, Boolean isUseJsoupGet)
+	public static ArrayList<String> getListChaptersOnPageWikiDich(String url, PageConfig pageConfig)
 			throws IOException {
 		Document htmlPage = null;
 
 		ArrayList<String> listChapter = new ArrayList<>();
 		try {
 			try {
-				htmlPage = Jsoup.parse(GetHtmlCss.getHtmlStringFromURLbyCharset(url, isUseJsoupGet));
+				htmlPage = Jsoup.parse(GetHtmlCss.getHtmlStringFromURLbyCharset(url, pageConfig));
 			} catch (Exception e) {
 				CommonExceptionHandle.HandleException(e, "Lấy thông tin truyện trên wikidich thất bại");
 				return listChapter;
@@ -362,7 +354,7 @@ public class GetHtmlCsMix {
 					for (int i = 0; i <= len; i++) {
 						String tempUrl = ajaxUrl + String.format(templateParas, bookId, size * i, size);
 						CommonUILog.info("GET " + tempUrl);
-						htmlPage = Jsoup.parse(GetHtmlCss.getHtmlStringFromURLbyCharset(tempUrl, isUseJsoupGet));
+						htmlPage = Jsoup.parse(GetHtmlCss.getHtmlStringFromURLbyCharset(tempUrl, pageConfig));
 						htmlPage.select("a.truncate").forEach((a) -> {
 							String link = a.attr("href").toString();
 							if (link.length() < 5) {
@@ -380,7 +372,7 @@ public class GetHtmlCsMix {
 					// not paging
 					String tempUrl = ajaxUrl + String.format(templateParas, bookId, 0, 501);
 					CommonUILog.info("GET " + tempUrl);
-					htmlPage = Jsoup.parse(GetHtmlCss.getHtmlStringFromURLbyCharset(tempUrl, isUseJsoupGet));
+					htmlPage = Jsoup.parse(GetHtmlCss.getHtmlStringFromURLbyCharset(tempUrl, pageConfig));
 					htmlPage.select("a.truncate").forEach((a) -> {
 						String link = a.attr("href").toString();
 						if (link.length() < 5) {
@@ -410,14 +402,14 @@ public class GetHtmlCsMix {
 	 * @return
 	 * @throws IOException
 	 */
-	public static ArrayList<String> getListChaptersOnPageTruyenTangThuVien(String url, String cssQuery,
-			Boolean isUseJsoupGet) throws IOException {
+	public static ArrayList<String> getListChaptersOnPageTruyenTangThuVien(String url, PageConfig pageConfig)
+			throws IOException {
 		Document htmlPage = null;
 
 		ArrayList<String> listChapter = new ArrayList<>();
 		try {
 			try {
-				htmlPage = Jsoup.connect(url).userAgent(Constant.USER_AGENT).timeout(CommonValue.getTimeout()).get();
+				htmlPage = RequestUtil.get(url, pageConfig);
 			} catch (Exception e) {
 				CommonExceptionHandle.HandleException(e, "Lấy thông tin truyện trên truyen.tangthuvien.com thất bại");
 				return listChapter;
@@ -430,7 +422,7 @@ public class GetHtmlCsMix {
 			String tempUrl = ajaxUrl + String.format(templateParas, bookId);
 
 			CommonUILog.info("GET " + tempUrl);
-			htmlPage = Jsoup.parse(GetHtmlCss.getHtmlStringFromURLbyCharset(tempUrl, false));
+			htmlPage = Jsoup.parse(GetHtmlCss.getHtmlStringFromURLbyCharset(tempUrl, pageConfig));
 			htmlPage.select("a").forEach((a) -> {
 				String link = a.attr("href").toString();
 				listChapter.add(link);
@@ -462,8 +454,7 @@ public class GetHtmlCsMix {
 		Chapter back = new Chapter();
 		Document htmlPage = null;
 		try {
-			htmlPage = Jsoup.connect(chapterUrl).userAgent(Constant.USER_AGENT).timeout(CommonValue.getTimeout())
-					.get();
+			htmlPage = RequestUtil.get(chapterUrl, pageConfig);
 			String title = htmlPage.select(cssChapterTitle).html();
 			String tempId = chapterUrl.substring(0, chapterUrl.lastIndexOf("chuong") - 1);
 			String id = tempId.substring(tempId.lastIndexOf("/") + 1);
@@ -515,14 +506,13 @@ public class GetHtmlCsMix {
 	 * @return
 	 * @throws IOException
 	 */
-	public static ArrayList<String> getListChaptersOnPageTangThuCacDotCom(String url, String cssQuery,
-			Boolean isUseJsoupGet) throws IOException {
+	public static ArrayList<String> getListChaptersOnPageTangThuCacDotCom(String url, PageConfig pageConfig)
+			throws IOException {
 		Document htmlPage = null;
-
 		ArrayList<String> listChapter = new ArrayList<>();
 		try {
 			try {
-				htmlPage = Jsoup.connect(url).userAgent(Constant.USER_AGENT).timeout(CommonValue.getTimeout()).get();
+				htmlPage = RequestUtil.get(url, pageConfig);
 			} catch (Exception e) {
 				CommonExceptionHandle.HandleException(e, "Lấy thông tin truyện trên tangthucac.com thất bại");
 				return listChapter;
@@ -574,12 +564,13 @@ public class GetHtmlCsMix {
 	 * @return
 	 * @throws IOException
 	 */
-	public static ArrayList<String> getListChaptersOnPageTruyenDichDotOrg(String url, String cssQuery,
-			Boolean isUseJsoupGet) throws IOException {
+	public static ArrayList<String> getListChaptersOnPageTruyenDichDotOrg(String url, PageConfig pageConfig)
+			throws IOException {
 		ArrayList<String> listChapter = new ArrayList<>();
 		try {
-			String urlGetId = "http://173.212.227.26:8080/api/item/%s";
-			String chapterUrl = "http://173.212.227.26:8080/api/chapter/";
+			String truyendichOrgHost = CommonValue.getTruyenDichOrgHost();
+			String urlGetId = truyendichOrgHost + "/api/item/%s";
+			String chapterUrl = truyendichOrgHost + "/api/chapter/";
 			String tempUrl = "";
 			url = url.trim();
 			if (url.endsWith("/")) {

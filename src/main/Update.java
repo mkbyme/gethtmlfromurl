@@ -25,6 +25,7 @@ import com.jgoodies.forms.layout.FormLayout;
 import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
+import common.CommonKey;
 import mk.constant.Constant;
 import resource.text.Messages;
 import utils.CheckUpdate;
@@ -154,7 +155,7 @@ public class Update {
 				// update process
 				try {
 					// open to count download on sourceforce
-					java.awt.Desktop.getDesktop().browse(new URI(Constant.SOURCEFORCE_DOWNLOAD_LASTEST_URL));
+					java.awt.Desktop.getDesktop().browse(new URI(CommonKey.LinkDownloadApp));
 
 					if (!checkUpdate.isAppUpdated) {
 						checkUpdate.updateApp(lblStatus);
@@ -175,11 +176,11 @@ public class Update {
 			public void actionPerformed(ActionEvent arg0) {
 				try {
 					if (!checkUpdate.isAppUpdated) {
-						java.awt.Desktop.getDesktop()
-								.browse(new URI("https://sourceforge.net/projects/gethtmlfromurl/"));
+						java.awt.Desktop.getDesktop().browse(new URI("https://mily.vn/gfhulastest"));
 					} else {
-						java.awt.Desktop.getDesktop().browse(new URI(
-								"https://sourceforge.net/projects/gethtmlfromurl/files/ghfuConfig.data/download"));
+						java.awt.Desktop.getDesktop()
+								.browse(new URI("https://sourceforge.net/projects/gethtmlfromurl/files/"
+										+ Constant.CONFIG_DATASITE_FILE + "/download"));
 					}
 				} catch (IOException e) {
 					e.printStackTrace();
