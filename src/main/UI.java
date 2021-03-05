@@ -420,7 +420,7 @@ public class UI {
 		});
 		jfrmUiGetHtml.setIconImage(Toolkit.getDefaultToolkit().getImage(UI.class.getResource("/resource/box-16.png")));
 		jfrmUiGetHtml.setTitle(CommonValue.getAppName() + " - by Mkbyme");
-		jfrmUiGetHtml.setBounds(100, 100, 630, 480);
+		jfrmUiGetHtml.setBounds(100, 100, 800, 600);
 		jfrmUiGetHtml.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
 
 		try {

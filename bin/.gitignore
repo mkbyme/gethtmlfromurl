@@ -1,5 +1,4 @@
-/common/
-/log/
+/Test.class
 /main/
 /mk/
 /mkbrowser/
@@ -9,4 +8,3 @@
 /resource/
 /thread/
 /utils/
-/Test.class
