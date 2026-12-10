@@ -53,8 +53,8 @@ public class GetHtmlCss {
 	 * @param listTagAUrl
 	 *            - HTML Element get all link of chapter on page
 	 * @param urlFisrtPage
-	 *            - some website will redirect to the firstpage when we over
-	 *            size paging
+	 *            - some website will redirect to the firstpage when we over size
+	 *            paging
 	 * @param urlLastPage
 	 *            - some website will redirect to the lastpage when we over size
 	 *            paging
@@ -170,8 +170,7 @@ public class GetHtmlCss {
 	 * give a Chapter obj contain title and content of chapter story
 	 *
 	 * @param chapterUrl
-	 *            - should check normalize Path if PageConfig is not absoluted
-	 *            link
+	 *            - should check normalize Path if PageConfig is not absoluted link
 	 * @param pageConfig
 	 *            - pageConfig
 	 * @return models.Chapter
@@ -207,6 +206,8 @@ public class GetHtmlCss {
 			}
 
 			htmlPage = Jsoup.parse(html, SettingOption.getString(EnumConfigKey.ENCODING, Constant.DEFAULT_ENCODING));
+			// keep orginal format
+			htmlPage.outputSettings().prettyPrint(false);
 
 			// check and checkVip content
 			VipContentLeech.leechVipContent(htmlPage, chapterUrl, pageConfig);
@@ -254,8 +255,7 @@ public class GetHtmlCss {
 	 * give a Chapter obj contain title and content of chapter story
 	 *
 	 * @param chapterUrl
-	 *            - should check normalize Path if PageConfig is not absoluted
-	 *            link
+	 *            - should check normalize Path if PageConfig is not absoluted link
 	 * @param pageConfig
 	 * @return models.Chapter
 	 * @throws IOException
@@ -328,8 +328,7 @@ public class GetHtmlCss {
 	}
 
 	/**
-	 * custom content before parse to keep formatting in some page using text
-	 * format
+	 * custom content before parse to keep formatting in some page using text format
 	 * 
 	 * @param html
 	 *            - html String

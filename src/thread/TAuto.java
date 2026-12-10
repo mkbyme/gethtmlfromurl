@@ -767,6 +767,7 @@ public class TAuto implements Runnable {
 			revertChapterList();
 		} catch (Exception e) {
 			CommonUILog.error(String.format(Messages.getGlobalString("error.errorMessage"), e.getMessage()));
+			CommonExceptionHandle.HandleException(e, "Lấy danh sách chương thất bại");
 			return -1;
 		}
 		return 0;

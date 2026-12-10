@@ -58,8 +58,6 @@ import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.ScrollPaneConstants;
 import javax.swing.SwingConstants;
-import javax.swing.UIManager;
-import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.WindowConstants;
 import javax.swing.border.CompoundBorder;
 import javax.swing.border.TitledBorder;
@@ -89,6 +87,7 @@ import resource.text.Messages;
 import thread.TAuto;
 import utils.CheckUpdate;
 import utils.FileUtil;
+import utils.UIUtil;
 import utils.UrlHandler;
 
 public class UI {
@@ -423,13 +422,8 @@ public class UI {
 		jfrmUiGetHtml.setBounds(100, 100, 800, 600);
 		jfrmUiGetHtml.setDefaultCloseOperation(WindowConstants.DO_NOTHING_ON_CLOSE);
 
-		try {
-			UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");
-		} catch (ClassNotFoundException | InstantiationException | IllegalAccessException
-				| UnsupportedLookAndFeelException e2) {
-			// TODO Auto-generated catch block
-			e2.printStackTrace();
-		}
+		//set theme
+		UIUtil.setTheme();
 
 		popupMenu = new JPopupMenu();
 		addPopup(jfrmUiGetHtml, popupMenu);

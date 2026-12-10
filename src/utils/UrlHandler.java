@@ -35,11 +35,7 @@ public class UrlHandler {
 				String arrHostPatternAndValue[] = hostPattern.split("\\&");
 				if (arrHostPatternAndValue.length > 1) {
 					String regex = arrHostPatternAndValue[0].split("\\=")[1];
-					String replacement = "";
-					if (arrHostPatternAndValue.length > 2) {
-						replacement = arrHostPatternAndValue[1].split("\\=")[1];
-					}
-
+					String replacement = arrHostPatternAndValue[1].split("\\=")[1];
 					return storyUrl.replaceAll(regex, replacement);
 				}
 			}

@@ -24,8 +24,6 @@ import javax.swing.JSpinner;
 import javax.swing.JTextField;
 import javax.swing.JTextPane;
 import javax.swing.SpinnerNumberModel;
-import javax.swing.UIManager;
-import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.WindowConstants;
 import javax.swing.border.EtchedBorder;
 import javax.swing.border.TitledBorder;
@@ -46,6 +44,7 @@ import mk.constant.Constant;
 import mkgethtml.Config;
 import mkgethtml.SettingOption;
 import resource.text.Messages;
+import utils.UIUtil;
 
 public class CopyRightInfo extends JFrame {
 
@@ -104,14 +103,9 @@ public class CopyRightInfo extends JFrame {
 	}
 
 	void init() {
-		try {
-			UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");
-			Locale.setDefault(new Locale(SettingOption.getString(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE)));
-		} catch (ClassNotFoundException | InstantiationException | IllegalAccessException
-				| UnsupportedLookAndFeelException e2) {
-			// TODO Auto-generated catch block
-			e2.printStackTrace();
-		}
+		//set theme
+		UIUtil.setTheme();
+		
 		Locale.setDefault(new Locale(SettingOption.getString(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE)));
 		addWindowListener(new WindowAdapter() {
 			@Override

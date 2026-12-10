@@ -5,7 +5,6 @@ import java.awt.Component;
 import java.awt.EventQueue;
 import java.awt.event.ActionEvent;
 import java.awt.event.ActionListener;
-import java.util.Locale;
 
 import javax.swing.ButtonGroup;
 import javax.swing.JButton;
@@ -17,8 +16,6 @@ import javax.swing.JRadioButton;
 import javax.swing.JTextArea;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
-import javax.swing.UIManager;
-import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.TitledBorder;
@@ -33,10 +30,8 @@ import com.jgoodies.forms.layout.FormLayout;
 import com.jgoodies.forms.layout.FormSpecs;
 import com.jgoodies.forms.layout.RowSpec;
 
-import common.Enumeration.EnumConfigKey;
-import mk.constant.Constant;
-import mkgethtml.SettingOption;
 import resource.text.Messages;
+import utils.UIUtil;
 
 public class FindAndReplace extends JDialog {
 
@@ -106,7 +101,8 @@ public class FindAndReplace extends JDialog {
 
 		if (currentPos > -1) {
 			if (lblStatus.isVisible() && JOptionPane.showConfirmDialog(null,
-					(rdbtnSearchDown.isSelected() == true ? Messages.getString("CopyRightInfo.endOfText"): Messages.getString("CopyRightInfo.startOfText"))
+					(rdbtnSearchDown.isSelected() == true ? Messages.getString("CopyRightInfo.endOfText")
+							: Messages.getString("CopyRightInfo.startOfText"))
 							+ Messages.getString("CopyRightInfo.stringNotFound"),
 					"Search", JOptionPane.YES_NO_OPTION, JOptionPane.QUESTION_MESSAGE) == JOptionPane.YES_OPTION) {
 				lblStatus.setVisible(false);
@@ -127,14 +123,8 @@ public class FindAndReplace extends JDialog {
 	}
 
 	void init() {
-		try {
-			UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");
-			Locale.setDefault(new Locale(SettingOption.getString(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE)));
-		} catch (ClassNotFoundException | InstantiationException | IllegalAccessException
-				| UnsupportedLookAndFeelException e2) {
-			// TODO Auto-generated catch block
-			e2.printStackTrace();
-		}
+		// set theme
+		UIUtil.setTheme();
 		setTitle(Messages.getString("FindAndReplace.this.title")); //$NON-NLS-1$
 		setResizable(false);
 		setBounds(100, 100, 453, 166);
@@ -199,7 +189,8 @@ public class FindAndReplace extends JDialog {
 		lblStatus.setVisible(false);
 
 		panel = new JPanel();
-		panel.setBorder(new TitledBorder(null, Messages.getString("FindAndReplace.panel.borderTitle"), TitledBorder.LEFT, TitledBorder.TOP, null, null)); //$NON-NLS-1$
+		panel.setBorder(new TitledBorder(null, Messages.getString("FindAndReplace.panel.borderTitle"), //$NON-NLS-1$
+				TitledBorder.LEFT, TitledBorder.TOP, null, null));
 		contentPane.add(panel, "4, 6, left, top");
 
 		rdbtnSearchDown = new JRadioButton(Messages.getString("FindAndReplace.rdbtnSearchDown.text")); //$NON-NLS-1$

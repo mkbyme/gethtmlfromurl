@@ -18,8 +18,6 @@ import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JSpinner;
 import javax.swing.SpinnerNumberModel;
-import javax.swing.UIManager;
-import javax.swing.UnsupportedLookAndFeelException;
 
 import org.eclipse.wb.swing.FocusTraversalOnArray;
 
@@ -33,6 +31,7 @@ import common.Enumeration.EnumConfigKey;
 import mk.constant.Constant;
 import mkgethtml.SettingOption;
 import resource.text.Messages;
+import utils.UIUtil;
 
 /**
  * frm show a dialog to prompt range of download chapter created by mkbyme
@@ -119,12 +118,10 @@ public class DownloadRange extends JDialog {
 		setTitle(Messages.getString("DownloadRange.this.title")); //$NON-NLS-1$
 		setResizable(false);
 		setBounds(100, 100, 309, 124);
-		try {
-			UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");
-		} catch (ClassNotFoundException | InstantiationException | IllegalAccessException
-				| UnsupportedLookAndFeelException e2) {
-			e2.printStackTrace();
-		}
+		
+		//set theme
+		UIUtil.setTheme();
+		
 		contentPane = new JPanel();
 		contentPane.setFocusable(false);
 		contentPane.setFocusTraversalKeysEnabled(false);

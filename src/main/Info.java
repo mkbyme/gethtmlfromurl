@@ -14,7 +14,6 @@ import java.awt.event.WindowEvent;
 import java.io.IOException;
 import java.net.URI;
 import java.net.URISyntaxException;
-import java.util.Locale;
 
 import javax.swing.JButton;
 import javax.swing.JDialog;
@@ -22,8 +21,6 @@ import javax.swing.JLabel;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextPane;
-import javax.swing.UIManager;
-import javax.swing.UnsupportedLookAndFeelException;
 import javax.swing.WindowConstants;
 import javax.swing.border.EmptyBorder;
 
@@ -34,11 +31,10 @@ import com.jgoodies.forms.layout.RowSpec;
 
 import common.CommonKey;
 import common.CommonValue;
-import common.Enumeration.EnumConfigKey;
 import mk.constant.Constant;
-import mkgethtml.SettingOption;
 import resource.text.Messages;
 import utils.GetFileUtil;
+import utils.UIUtil;
 
 public class Info extends JDialog {
 
@@ -84,18 +80,10 @@ public class Info extends JDialog {
 				}
 			}
 		});
-		try
-
-		{
-			UIManager.setLookAndFeel("com.sun.java.swing.plaf.windows.WindowsLookAndFeel");
-			Locale.setDefault(new Locale(SettingOption.getString(EnumConfigKey.LANGUAGE, Constant.DEFAULT_LANGUAGE)));
-		} catch (ClassNotFoundException | InstantiationException | IllegalAccessException
-				| UnsupportedLookAndFeelException e2) {
-			// TODO Auto-generated catch block
-			e2.printStackTrace();
-		}
 
 		setTitle("Infomation");
+		// set theme
+		UIUtil.setTheme();
 		setIconImage(Toolkit.getDefaultToolkit().getImage(Info.class.getResource("/resource/box-16.png")));
 		setBounds(100, 100, 561, 458);
 		getContentPane().setLayout(new BorderLayout());
